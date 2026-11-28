@@ -19,7 +19,10 @@
 % No line break after a multiplication sign: $5\cdot10^{-25}$ stays on one line.
 \let\cdotsign\cdot \DeclareRobustCommand{\cdot}{\cdotsign\nobreak}
 \let\timessign\times \DeclareRobustCommand{\times}{\timessign\nobreak}
-\newcommand{\doiline}{DOI: 10.5281/zenodo.24582301}
+
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham and Fable 5.2}}
+\newcommand{\recorddoi}{10.5281/zenodo.24632257}
 
 \markboth{}{}
 
@@ -28,13 +31,12 @@
 \title{The Capacitance of a Cube}
 
 \author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}) and Fable~5.2\\[3pt]
-November 27, 2026\\[3pt]
-\doiline}
-
+Version 8, November 28, 2026\\[3pt]
+\href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
 \maketitle
 
 \begin{abstract}
-The electrostatic capacitance of a metal cube has no known closed form. This paper gives two series for the capacitance, and two solvers for the second series. The first is an infinite series of positive terms for the capacitance, made of uniformly charged spherical shells. Each term is an algebraic number that follows from a closed formula and a recursion, with no integral. The series is exact, but too slow to give many decimals. The second is a fast series of the same structure, made of polynomial charge patches on the faces, graded toward the edges. All its integrals reduce to the error function. The fast series is the Galerkin boundary element method in its $hp$ form, and the paper gives the argument for its exponential convergence. The first solver is a Cholesky factorization of the matrix of the system, and it gives 18 digits. The second is a conjugate gradient solver that does not store the matrix. It removes the memory limit of the factorization. Each of its steps increases the lower bound, and the gains of the steps give the error of each step. This strict convergence has two conditions, the symmetry and the positivity of the system, and the paper tells how the program keeps them in floating point. The result is the capacitance of a cube of side $s$ as $4\pi\varepsilon_0 s\kappa$ with $\kappa = 0.660\,678\,154\,099\,567\,999\,16 \pm 10^{-20}$. The error is an estimate from the observed convergence, not a proved bound. Scaling laws give the cost of more digits.
+For a conducting cube at unit potential, the total charge and Coulomb energy of a trial distribution give a lower bound on the normalized capacitance. The gap equals the squared energy norm of the difference between the equilibrium and trial charge distributions. Nested spherical shells yield an infinite series of nonnegative algebraic terms. Extrapolation of a cheaper outer-shell sequence gives an absolute error of about $3\cdot10^{-8}$ on grids through 512 cells per edge. For higher accuracy, an $hp$ Galerkin boundary element method resolves the surface charge with patch widths and polynomial degrees chosen to balance the estimated local errors. A dense Cholesky solve gives 18 decimal places. A matrix-free conjugate gradient solve uses the same spatial integrals and preserves the symmetry of the trial charge. Two choices of mesh and polynomial degree give the normalized capacitance $0.660\,678\,154\,099\,567\,999\,16$ with an estimated absolute uncertainty of $10^{-20}$. The runs differ by $2.8\cdot10^{-21}$ and take 15--16 minutes on a 64~GB desktop. The uncertainty follows from convergence tests. A rigorous two-sided enclosure of the continuum value remains open here.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -42,59 +44,42 @@ Capacitance, cube, variational method, method of moments, boundary elements, $hp
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{metal} sphere of radius $r$ has the capacitance $4\pi\varepsilon_0 r$. For a metal cube no formula is known, only numbers. The best published value has 13 digits \cite{helsing}.
+\IEEEPARstart{T}{he} capacitance of an isolated conducting cube of side $s$ is determined by the dimensionless constant $\kappa$ in
 
-This paper has two series for that number, and two solvers for the second series. The first series has positive terms and is made of charged spherical shells. Each term is an algebraic number from a closed formula, with no integral. The series is exact, but too slow to give many decimals. The second series is fast. It has the same structure and is made of charged patches on the faces. The paper explains why it is fast: it is the Galerkin boundary element method in its $hp$ form, with errors that are nearly equal on all patches. The first solver stores the matrix of the patch system and factors it, the Cholesky method. It gives 18 digits. The second solver does not store the matrix, the conjugate gradient method. Each of its steps increases the lower bound. The paper gives the two conditions for this, symmetry and positivity, and tells how the program keeps them in floating point. This solver gives two more digits:
 \begin{align}
 C_{\text{cube}} &= 4\pi\varepsilon_0\, s\,\kappa, \nonumber\\
-\kappa &= 0.660\,678\,154\,099\,567\,999\,16 \pm 10^{-20}
+\kappa &= 0.660\,678\,154\,099\,567\,999\,16 \pm 10^{-20}.
 \label{eq:result}
 \end{align}
-for a cube of side $s$. The error is an estimate from the convergence, not a proved bound.
 
-The paper ends with an estimate of the cost of more digits.
+In units where a point charge $q$ has potential $q/r$ at distance $r$, $\kappa$ is the total charge of the unit cube at unit potential. The surface charge density diverges at edges and corners. Helsing and Perfekt obtained $0.66067815409957$ by solving a boundary integral equation \cite{helsing}.
 
-\section{The Problem}
-Put the unit cube $K$ at potential 1, in units where the potential of a point charge $q$ at distance $r$ is $q/r$. The charge moves to the surface and settles in an equilibrium distribution $\mu$. Its total is the number $\kappa$. In these units a sphere of radius $r$ holds the charge $r$, so $\kappa$ is the radius of the sphere that is equivalent to the cube.
-
-The density of $\mu$ is not known. It is infinite along the edges and still stronger at the corners, and this is the full difficulty of the problem.
-
-One classical fact makes the problem approachable without the density \cite{polya}. Take any charge distribution $\nu$ in the cube, not necessarily in equilibrium, with total charge $q(\nu)$ and energy
+\subsection{Gauss's minimum-energy principle}
+At fixed total charge, the equilibrium distribution minimizes Coulomb energy \cite[arts.~30--32]{gauss}. P\'olya and Szeg\H{o} call this form of Thomson's principle the \emph{principle of Gauss} \cite[Sec.~2.8]{polya}. Both methods use its unit-potential form. The equilibrium surface charge $\mu$ has total charge $q(\mu)=\kappa$. A trial distribution $\nu$ of finite energy in the closed cube has total charge $q(\nu)$, Coulomb integral $E(\nu)$ (twice the electrostatic energy), and capacitance bound $B(\nu)$,
+\begin{align}
+ E(\nu)&=\iint |x-y|^{-1}\,d\nu(x)\,d\nu(y),\nonumber\\
+ B(\nu)&=2q(\nu)-E(\nu)\le\kappa .
+\end{align}
+The equilibrium potential is one throughout the cube, so its integrals against $\nu$ and $\mu$ are $q(\nu)$ and $\kappa$, respectively. Define the Coulomb energy norm of a signed charge $\eta$ by $\lVert\eta\rVert_E=\sqrt{E(\eta)}$. Expansion gives the exact capacitance error,
 \begin{equation}
-E(\nu) = \iint \frac{d\nu(x)\, d\nu(y)}{|x-y|}.
+ \kappa-B(\nu)=E(\mu-\nu)=\lVert\mu-\nu\rVert_E^2 .
+ \label{eq:principle}
 \end{equation}
-Then
+Maximizing $B(\nu)$ therefore minimizes the energy norm of the charge error over the chosen trial space.
+
+Choose $N$ linearly independent charge distributions $\sigma_j$ as basis functions. In the trial distribution $\nu=\sum_{j=0}^{N-1}c_j\sigma_j$, each unknown coefficient $c_j$ scales one fixed distribution $\sigma_j$. Let $G_{ij}$ be the mutual energy of $\sigma_i$ and $\sigma_j$, and set $b_i=q(\sigma_i)$. Maximizing $B(\nu)=2b^{\T}c-c^{\T}Gc$ over the coefficient vector $c$ gives the system and its optimal capacitance bound,
 \begin{equation}
-2\,q(\nu) - E(\nu) = \kappa - E(\mu - \nu) \le \kappa .
-\label{eq:principle}
+ Gc=b,\qquad \kappa_N=b^{\T}G^{-1}b\le\kappa .
+ \label{eq:bound}
 \end{equation}
-The proof is one line. The potential of $\mu$ is 1 on the whole cube, thus the mutual energy of $\mu$ and $\nu$ is $q(\nu)$, and $E(\mu-\nu) = \kappa - 2q(\nu) + E(\nu)$ cannot be negative. Each guess $\nu$ gives a lower bound for $\kappa$, and the error of the bound is the energy of the error of the guess. A guess with an error of $10^{-8}$ gives $\kappa$ to $10^{-16}$.
+Each row tests the unit-potential condition against one trial shape. This is the Rayleigh--Ritz formulation \cite{maxwell,harrington}. Betcke, Haberl and Praetorius prove the surface Galerkin form of \eqref{eq:principle} in their normalization \cite[Prop.~4, Eq.~(17)]{betcke}.
 
-Now take $N$ fixed distributions $\sigma_1,\dots,\sigma_N$ of unit charge and let the guess be $\nu = \sum q_j \sigma_j$. The best charges $q_j$ follow from the linear system $Gq = \one$, and the bound becomes
-\begin{equation}
-\kappa_N = \one^{\T} G^{-1} \one \le \kappa, \qquad G_{ij} = E(\sigma_i, \sigma_j).
-\label{eq:bound}
-\end{equation}
+Equation \eqref{eq:bound} gives the nested shell bounds and the outer-shell bounds used for extrapolation. The extrapolated estimate can exceed $\kappa$. On face patches with a finite Gaussian kernel, Cholesky factorization maximizes the discrete $B$ directly. Conjugate gradient approaches the same maximum iteratively. Changes in mesh, degree and Gaussian sum test the resulting estimate of $\kappa$.
 
-The system has a physical meaning. The product $(Gq)_i$ is the potential of all the trial charges, averaged over $\sigma_i$. Thus $Gq = \one$ says: the potential is 1 on each $\sigma_i$ on average. This is the conductor condition, as far as the family can test it. The bound $\one^{\T} G^{-1} \one = \sum q_j$ is the total charge that does this. In Maxwell's words \cite{maxwell}, $G$ is the matrix of the coefficients of potential, and the sum of all entries of its inverse is the capacitance of the parts joined together.
-
-All that is necessary is a family $\sigma_j$ for which the energies $G_{ij}$ are easy.
-
-\section{The Shell Series}
-The easiest family is a uniformly charged spherical shell. By Newton's shell theorem, a shell of radius $R$ and unit charge has the potential $1/\max(R, d)$ at distance $d$ from its centre: outside it is a point charge, inside the potential is constant. The energy of two shells of radii $R$ and $S$, with centres at distance $d$, is then elementary:
-\begin{equation}
-\small
-G(R,S,d)=
-\begin{cases}
-\dfrac{1}{\max(R,S)}, & d \le |R-S|,\\[8pt]
-\dfrac{1}{d}\Big(1-\dfrac{(R+S-d)^2}{4RS}\Big), & |R-S| < d < R+S,\\[8pt]
-\dfrac{1}{d}, & d \ge R+S.
-\end{cases}
-\label{eq:shell}
-\end{equation}
-The three cases are: one shell inside the other, partial overlap, and shells apart.
-
-For the family, divide the cube into $n^3$ cells and put one shell into each cell, of radius $1/2n$. Do this for $n = 1, 2, 4, 8, \dots$ and keep all the shells of all the grids (Fig.~\ref{fig:shells}, left).
+\section{Algebraic Series from Nested Shells}
+\label{sec:shells}
+\subsection{Series and partial sums}
+On a grid of $n^3$ cells, each basis distribution spreads unit charge uniformly over a shell of radius $1/(2n)$ at a cell centre. Thus $b_j=1$, and the solution coefficient $c_j$ is the charge assigned to shell $j$. Retain the shells from all grids $n=1,2,4,\ldots$ (Fig.~\ref{fig:shells}). Newton's shell theorem gives the interaction of shells of radii $R,S$ and centre separation $d$ by \eqref{eq:shell} in Appendix~\ref{app:shell}.
 
 \begin{figure}[!t]
 \centering
@@ -135,23 +120,8 @@ Order the shells by grid, and in a grid by position. The matrix $G$ of the first
 \end{equation}
 Each new shell adds one term. The term is not negative, and the terms before it do not change.
 
-The three objects have a simple meaning. $G$ holds the energies of the shells. $L$ makes the shells independent: it is the Gram--Schmidt process with the energy as the scalar product, and it replaces the shells one by one with charge distributions $e_0, e_1, \dots$ that have unit energy and zero mutual energy. The number $z_j$ is the total charge of $e_j$. The series is then Parseval's identity: the equilibrium charge is $\sum z_j e_j$, and its energy $\kappa$ is $\sum z_j^2$.
-
-The series is also a recursion. Shell $n$ needs its energies $G_{nj}$ with the shells before it and the rows of $L$ before it:
-\begin{align}
-L_{nj} &= \frac{1}{L_{jj}}\Big(G_{nj} - \sum_{k<j} L_{nk} L_{jk}\Big), \quad j < n, \label{eq:rec1}\\
-L_{nn}^2 &= G_{nn} - \sum_{k<n} L_{nk}^2, \label{eq:rec2}\\
-z_n &= \frac{1}{L_{nn}}\Big(1 - \sum_{k<n} L_{nk}\, z_k\Big). \label{eq:rec3}
-\end{align}
-The sum in \eqref{eq:rec3} is the potential of the best charge so far, averaged over the new shell, so the numerator is what the potential there still lacks to 1. $L_{nn}^2$ is the energy of the part of the new shell that the earlier shells cannot imitate. The new term $z_n^2$ is the square of the first divided by the second. The recursion keeps all earlier rows: term $n$ costs about $n^2$ operations.
-
-By hand, for the first two shells: the inscribed sphere has $G_{00} = 1/R = 2$, thus $L_{00} = \sqrt2$ and $z_0 = 1/\sqrt2$. The second shell has the radius $\frac14$ and the distance $\frac{\sqrt3}{4}$ to the first one. They overlap, and \eqref{eq:shell} gives $G_{10} = 3 - 2/\sqrt3$ and $G_{11} = 4$. Then $L_{10} = G_{10}/\sqrt2$, $L_{11}^2 = 4 - G_{10}^2/2 = 2\sqrt3 - \frac76$ and $z_1 = (1 - G_{10}/2)/L_{11}$.
-
-The centres and radii are rational, the distances are square roots of rationals, and the recursion needs only arithmetic and square roots, so each $z_j$ is an algebraic number. The first two are
-\begin{equation}
-z_0^2 = \frac12, \qquad z_1^2 = \frac{\left(\frac1{\sqrt3}-\frac12\right)^2}{2\sqrt3-\frac76} = 0.002604\ldots
-\end{equation}
-The first term is the sphere inscribed in the cube. Table~\ref{tab:cumulative} gives the partial sums at the end of each grid. The series is exact and its terms are explicit, but eight times more terms halve the error. Twenty digits would need about $10^{59}$ terms.
+The entries of $G$ are algebraic because centres and radii are rational and distances are square roots of rationals. Cholesky factorization and forward substitution preserve this property. If $\nu_N$ is the optimal charge on the first $N$ shells, \eqref{eq:principle} gives $\kappa-\kappa_N=E(\mu-\nu_N)$. Appendix~\ref{app:shell} gives the first two terms and the argument that this energy tends to zero.
+Table~\ref{tab:cumulative} shows the practical limit of direct summation. Between grids 32 and 64 the term count increases about eightfold while the error decreases from 0.011 to 0.0057. Extrapolating that rate to 20 digits would require about $10^{59}$ terms.
 
 \begin{table}[!t]
 \caption{Partial Sums of the Shell Series}
@@ -172,12 +142,13 @@ Grid & Terms & Partial sum & Error\\
 \end{tabular}
 \end{table}
 
-\section{Why the Shell Series Is Slow}
-The charge is on the surface, so the shells deep in the cube do little. Keep only the outer layer of one grid (Fig.~\ref{fig:shells}, right). These shells have equal radii and do not overlap, and the matrix becomes very simple:
+\subsection{Acceleration of the outer-shell sequence}
+For numerical extrapolation, retain only the outer layer of each grid (Fig.~\ref{fig:shells}, right). These single-grid spaces differ from the cumulative spaces in \eqref{eq:series}. The shells have a common radius and disjoint interiors. Their variational values are
+
 \begin{equation}
 Q_n = \frac1n\, \one^{\T} M^{-1} \one, \quad M_{kk} = 2, \quad M_{k\ell} = \frac{1}{|k-\ell|},
 \end{equation}
-where $k$ and $\ell$ are the integer positions of the cells. The cube has 48 symmetries, so the system has one unknown for each orbit of cells: 8\,256 unknowns for the 390\,152 shells of $n = 256$. Table~\ref{tab:boundary} gives the values.
+where $k$ and $\ell$ are integer cell positions and the last formula applies to $k\ne\ell$. The cube has 48 symmetries, so the system has one unknown for each orbit of cells: 8\,256 unknowns for the 390\,152 shells of $n = 256$. Table~\ref{tab:boundary} gives the values.
 
 \begin{table}[!t]
 \caption{Boundary Shells}
@@ -197,12 +168,38 @@ $n$ & Shells & $Q_n$ & Error\\
 \end{tabular}
 \end{table}
 
-The error is close to $0.43/n$. Richardson extrapolation removes an error term $c\,n^{-p}$ from two values, $(2^p Q_{2n} - Q_n)/(2^p-1)$. The data show the powers $1$ and $4/3$ clearly, and then the powers come close to each other. With the powers $1, 4/3, 5/3, 2$ the values up to $n = 256$ give $0.66067827$, with an error of $1.2\cdot10^{-7}$, and up to $n = 512$ the error is $3\cdot10^{-8}$. More powers gave 8 digits, not more.
+The raw error is close to $0.43/n$ on the finer grids. For a finest grid $n$, initialize $R_{0,i}=Q_{2^i n/16}$ for $0\le i\le4$. For each $j=1,\ldots,4$, form the shorter column
+\begin{equation}
+ R_{j,i}=\frac{2^{p_j}R_{j-1,i+1}-R_{j-1,i}}{2^{p_j}-1},
+ \quad 0\le i\le4-j .
+ \label{eq:rich}
+\end{equation}
+Here $(p_1,p_2,p_3,p_4)=(1,4/3,5/3,2)$. Each Richardson step cancels a term of the indicated order in the remaining error \cite{richardson1911,richardson,sidi}. The output is $R_{4,0}$. Table~\ref{tab:rich} lists the finest available value after each pass on grids 16 through 256.
 
-The reason is the edges. Near an edge the density grows like $d^{-1/3}$, where $d$ is the distance to the edge, and at a corner it grows faster, with an irrational power. Each of these adds its own sequence of fractional powers of $1/n$ to the error. A sphere has the same size in all directions. To follow the density at distance $d$ from an edge, the shells there must have a radius near $d$, and then $1/d$ of them are necessary along the edge. No arrangement of shells escapes this count.
+\begin{table}[!t]
+\caption{Richardson Extrapolation on Grids 16, 32, 64, 128 and 256}
+\label{tab:rich}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Pass & $p_j$ & Values left & Finest estimate\\
+\midrule
+Input & -- & 5 & 0.65903344\\
+1 & 1 & 4 & 0.66059814\\
+2 & $4/3$ & 3 & 0.66067750\\
+3 & $5/3$ & 2 & 0.66067796\\
+4 & 2 & 1 & 0.66067827\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Patches}
-The cure is to let the trial charges become thin. Put the charge on the faces, on rectangular patches that are a fixed fraction of the neighbour patch in the direction of each edge (Fig.~\ref{fig:patches}). Twenty-three layers reach from the centre of a face to $10^{-13}$ from the edge. On each patch the density is a polynomial, of a higher degree on the large patches in the middle and of a low degree on the small ones near the edges.
+The five grids through 256 give $0.66067827$, about $1.2\cdot10^{-7}$ above \eqref{eq:result}. The five through 512 give $0.66067819$, about $3\cdot10^{-8}$ high. Extrapolation gives up the lower-bound property. The first two error powers are well resolved in these data, but the later powers are difficult to separate. Further extrapolation gave about eight digits. Near an edge the density varies as $d^{-1/3}$ with distance $d$. Isotropic shells of radius comparable to $d$ require order $1/d$ charges along an edge of unit length. This motivates the use of anisotropic surface patches.
+
+\section{Galerkin Boundary Element Discretization}
+\label{sec:galerkin}
+For a fixed number of coefficients the design objective is to balance the estimated local errors across the face patches. Error equidistribution is an optimality criterion in idealized models of graded finite-element approximation \cite{rheinboldt,bonito}. For the cube, the Coulomb energy in \eqref{eq:principle} couples distinct patches. We select the mesh in advance using an edge model (Appendix~\ref{app:mesh}).
+
+The $hp$ Galerkin boundary element method varies the patch width $h$ and polynomial degree $p$ \cite{nedelec,hsiao,gui,sauter}. The $\tanh$ map gives nearly geometric widths close to an edge, where the charge density varies as $d^{-1/3}$ with distance $d$. The degree decreases toward the edge as the charge per layer falls. Together these choices balance the estimated effect of the polynomial misfit on successive layers (Fig.~\ref{fig:patches}). Heuer, Maischak and Stephan analyse geometric grading with variable degree for boundary integral equations on open surfaces \cite{heuer}. An earlier cube calculation with constant densities on 36 squares per face gave 0.6555 \cite{reitan}.
 
 \begin{figure}[!t]
 \centering
@@ -232,130 +229,18 @@ The cure is to let the trial charges become thin. Put the charge on the faces, o
 \label{fig:patches}
 \end{figure}
 
-The energies of two patches are fourfold integrals of $1/r$, and they must be accurate to all digits. One identity makes them easy \cite{stenger,beylkin}:
-\begin{equation}
-\frac1r = \frac{2}{\sqrt\pi}\int_0^\infty e^{-t^2 r^2}\,dt \approx \sum_k w_k\, e^{-t_k^2 r^2}.
-\label{eq:gauss}
-\end{equation}
-With $t = e^u$ the integrand is smooth and decreases fast in both directions, and the plain trapezoidal rule with a step $h$ in $u$ is enough. Its relative error is the same for all distances $r$. The Fourier transform of the integrand is a gamma function, and this gives the bound $2\sqrt2\, e^{-\pi^2/2h}$. The step $h = 0.12$ is the largest round step with a bound below the target: $4\cdot10^{-18}$. The work grows like $1/h$, so a smaller step only costs time. The measured error is smaller than the bound, because it changes sign with $\ln r$ and averages out: the steps $0.2$, $0.15$ and $0.12$ move $\kappa$ by $2\cdot10^{-13}$, $8\cdot10^{-17}$ and $5\cdot10^{-22}$.
+On a patch of widths $h_i,h_j$, introduce local coordinates $\xi,\eta\in[-1,1]$. With $P_n$ the Legendre polynomial of degree $n$, the charge density is
 
-A Gaussian of $r$ is a product of Gaussians of the coordinates. Thus each energy is a sum of products of integrals in one variable,
-\begin{equation}
-\iint p(x)\, q(x')\, e^{-t^2 (x-x')^2}\, dx\, dx',
-\end{equation}
-with polynomials $p$ and $q$ on two intervals. The polynomials are not unknowns. They are fixed before the calculation: the Legendre polynomials $P_0, P_1, \dots$ up to the chosen degree, each moved to one interval of the mesh. Only the amount of charge on each of them is unknown.
-
-Integration by parts moves all derivatives to the polynomials, and what stays are repeated integrals of the Gaussian at the differences of the interval ends. These are combinations of $\erf$ and $\exp$. Again there is no numerical integration over the cube.
-
-\section{The Recipe}
-\label{sec:recipe}
-The full construction has four steps. All formulas are explicit.
-
-\subsection{The Gaussians}
-Take $t_k = e^{0.12\,k}$ and $w_k = \frac{2}{\sqrt\pi}\, 0.12\, t_k$ for $k = -350, \dots, 366$. These are the values of \texttt{patches.jl}. They are sufficient for 18 digits. The conjugate gradient runs use a smaller step and a wider range.
-
-\subsection{One Edge}
-Choose functions $\varphi_1, \dots, \varphi_N$ of one variable on the edge $[-\frac12, \frac12]$. Here each is a Legendre polynomial on one interval of the mesh, and zero outside it. With the mesh nodes $x_0 < x_1 < \dots$ and the interval $[x_i, x_{i+1}]$ of length $h_i$, the function of degree $n$ on this interval is
-\begin{equation}
-\varphi_{i,n}(x) = \frac{1}{h_i}\, P_n(\xi), \qquad \xi = \frac{2x - x_i - x_{i+1}}{h_i},
-\end{equation}
-where $P_0 = 1$, $P_1 = \xi$, $P_2 = \frac12(3\xi^2 - 1)$, and so on. The variable $\xi$ stretches the interval to $[-1, 1]$, where the Legendre polynomials live. The index $a$ counts the pairs $(i, n)$. The function of degree 0 is the uniform charge 1 on the interval. The higher degrees have the total charge 0, because $\int_{-1}^{1} P_n = 0$ for $n \ge 1$: they only move charge inside the interval, as a slope, a curvature, and so on.
-
-The nodes are $x_i = \pm\frac12 \tanh(16\, i/I)$ for $I$ layers on each half of the edge, and the last node is the end of the edge. The distance of a node to the edge is $\frac12 - \frac12\tanh u = 1/(1 + e^{2u})$, which is $e^{-2u}$ for large $u$. Equal steps in $u$ thus give distances in a fixed ratio, $e^{-32/I}$ from one node to the next. The density near an edge is a power, $d^{-1/3}$, and a power looks the same at each scale. So each scale needs the same number of intervals, and that is a mesh with a fixed ratio. In the middle of the face the density is smooth, and there $\tanh u \approx u$ gives nearly equal intervals. The function $\tanh$ is a convenient choice, not a necessary one. The number 16 sets the smallest interval, $e^{-32}$. The density is the same on both halves of the edge, so the program uses each function together with its mirror image, $\varphi(x) + \varphi(-x)$, as one function.
-
-For each $t = t_k$ make two tables and note the charges:
-\begin{align}
-A_{ac} &= \iint \varphi_a(x)\, \varphi_c(x')\, e^{-t^2 (x-x')^2}\, dx\, dx', \\
-s_a &= \int \varphi_a(y)\, e^{-t^2 (1/2-y)^2}\, dy, \\
-m_a &= \int \varphi_a(y)\, dy .
-\end{align}
-
-\subsection{One Face}
-The trial charges on a face are the products $\varphi_a(x)\,\varphi_b(y)$, and the density is $\sum C_{ab}\, \varphi_a(x)\, \varphi_b(y)$. The numbers $C_{ab}$ are the only unknowns. All six faces carry the same density. The energy of the product $(a,b)$ on one face with the product $(c,d)$ on all six faces is
-\begin{multline}
-H_{ab,cd} = \sum_k w_k \Big[ \big(1 + e^{-t_k^2}\big) A_{ac} A_{bd} \\
-+ 2\, A_{ac}\, s_b\, s_d + 2\, s_a\, A_{bc}\, s_d \Big].
-\label{eq:H}
-\end{multline}
-The first term is the face itself and the opposite face, at distance 1. The other two are the four adjacent faces.
-
-\subsection{The System}
-Solve $H C = m$, where $m_{ab} = m_a m_b$. Then $\kappa_N = 6\, m^{\T} C$.
-
-\subsection{The Smallest Case, Almost by Hand}
-Take one function, $\varphi = 1$ on the full edge: a uniformly charged cube. The two tables are
-\begin{equation}
-A(t) = \frac{\sqrt\pi\, t\, \erf t + e^{-t^2} - 1}{t^2}, \qquad s(t) = \frac{\sqrt\pi\, \erf t}{2t},
-\end{equation}
-for example $A(1) = 0.861528$ and $s(1) = 0.746824$. The system is one equation, and
-\begin{align}
-h &= \sum_k w_k \Big[ \big(1 + e^{-t_k^2}\big) A(t_k)^2 + 4\, A(t_k)\, s(t_k)^2 \Big] \nonumber\\
-  &= 9.2475851, \\
-\kappa_1 &= \frac6h = 0.648818 .
-\end{align}
-A coarse sum with the step $0.5$ and 33 terms, from $t = e^{-8}$ to $e^{8}$, already gives $0.6490$. So the first term of the fast series is $0.6488$, where the first term of the shell series was $0.5$. Each further function $\varphi$ adds rows to $H$ and terms to the series, by the same four steps.
-
-\section{How the System Is Solved}
-Why $HC = m$? It is the same statement as $Gq = \one$ for the shells. Add a small charge $\delta$ of the shape $\varphi_a\varphi_b$ to the faces. The bound $2q - E$ changes in proportion to $\delta\,(m_{ab} - (HC)_{ab})$, and at the best $C$ no such change can help, so all these differences are zero.
-
-Physically, $(HC)_{ab}$ is the potential of the full trial charge on a face, weighted with $\varphi_a\varphi_b$ and integrated, and $m_{ab}$ is the same integral of the potential 1. So the system says: the surface is at potential 1, as far as the trial functions can test it. For the functions of degree 0 this means that the mean potential over each patch is exactly 1. The higher degrees also remove its mean slope and curvature over the patch. A conductor has the potential 1 at every point of its surface. The system asks for this in as many ways as there are unknowns.
-
-The matrix $H$ is symmetric and positive definite, and it is full: each patch acts on each other patch. The density must not change when $x$ and $y$ change places, so $C_{ab} = C_{ba}$, and $N$ functions on the edge give $N(N+1)/2$ unknowns. The largest run has $N = 343$ and 58\,996 unknowns.
-
-The solution has three stages.
-\begin{enumerate}
-\item Scale $H$ to a unit diagonal, because the energies of the small patches near the edges are much larger than the energies of the large ones.
-\item Factor $H = LL^{\T}$ with Cholesky in double precision, and solve $Lz = m$. Then
-\begin{equation}
-\kappa_N = 6\, m^{\T} H^{-1} m = 6 \sum_j z_j^2 .
-\end{equation}
-\item Refine. Double precision gives $\kappa_N$ to about $10^{-16}$, and the last digits need more. Compute the residual $m - HC$ in double-double arithmetic (31 digits), solve for the correction with the same factor $L$, and add it. Two rounds bring the residual to $10^{-30}$.
-\end{enumerate}
-
-The residual does not need the matrix $H$ in high precision. With the tables as matrices, the product $HC$ for one Gaussian is $(1 + e^{-t^2})\,A C A + 2\,(A C s)\,s^{\T} + 2\,s\,(A C s)^{\T}$, three small matrix products. As with the shells, the result is a lower bound and a sum of positive terms, one term for each trial function.
-
-\section{Convergence of the Patch Series}
-Table~\ref{tab:patches} gives the convergence. Each row is a lower bound for the system with this Gaussian sum. The sum is a little short, and this makes the values about $3\cdot10^{-19}$ too high, as the section on the conjugate gradient method shows. So the digits beyond the 18th are not lower bounds of $\kappa$. The errors are differences from the last row, and they fall by a factor of 100 to 2000 from row to row. Sixteen digits need about 17\,000 unknowns. The shells gave 3 digits with 1.5 million.
-
-\begin{table}[!t]
-\caption{Patches: Layers, Top Degree, Unknowns, Lower Bound, Error and Time}
-\label{tab:patches}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{rrrllr}
-\toprule
-$I$ & Deg. & Unkn. & $\kappa_N$ & $\kappa-\kappa_N$ & Time, s\\
-\midrule
-8 & 2 & 190 & 0.660605384086 & $7\cdot10^{-5}$ & 6\\
-12 & 4 & 903 & 0.660678004068 & $1.5\cdot10^{-7}$ & 14\\
-16 & 6 & 2\,701 & 0.660678153932361 & $2\cdot10^{-10}$ & 30\\
-20 & 8 & 6\,328 & 0.660678154099484426 & $8\cdot10^{-14}$ & 59\\
-23 & 10 & 16\,653 & 0.660678154099567955 & $4\cdot10^{-17}$ & 159\\
-23 & 12 & 19\,503 & 0.660678154099567999066 & $3\cdot10^{-19}$ & 203\\
-32 & 14 & 58\,996 & 0.660678154099567999411 & & 1\,123\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Why the Patch Series Is Fast}
-\subsection{The Name of the Method}
-The patch method is the Galerkin boundary element method in its $hp$ form. Each part of the name says one thing.
-
-\emph{Boundary element.} The unknown is the charge on the surface only, and the surface is divided into elements, here the patches. The equation is an integral equation: the potential of the surface charge is 1 on the surface. A finite element method has its unknowns in the full volume and solves a differential equation there. Its matrix is sparse, because only adjacent elements interact. Here the matrix is full, but the unknowns cover only a surface.
-
-\emph{Galerkin.} The equation is tested with the same functions that build the solution: one trial function, one equation. This is the system $HC = m$. It makes $H$ symmetric, and it gives the lower bound.
-
-\emph{$h$ and $p$.} The letter $h$ is the size of the elements and $p$ is the degree of the polynomials. The $h$ version makes the elements smaller at a fixed degree. The $p$ version increases the degree on a fixed mesh. The $hp$ version does both: small elements of low degree where the solution is singular, large elements of high degree where it is smooth.
-
-The Galerkin method with finite elements on a surface goes back to N\'ed\'elec and Planchard \cite{nedelec} and to Hsiao and Wendland \cite{hsiao}. Uniform patches on the cube are older: Reitan and Higgins \cite{reitan} divided each face into 36 squares and found $0.6555$. The $hp$ idea is from Gui and Babu\v{s}ka \cite{gui}. Its exponential convergence for boundary elements was proved for polygons \cite{babuska} and for surfaces in space \cite{heuer}. A modern textbook is \cite{sauter}.
-
-\subsection{The Density on One Patch}
-A patch is the product of the interval $i$ in $x$ and the interval $j$ in $y$. On it the density is
 \begin{equation}
 \sigma(x, y) = \frac{1}{h_i h_j} \sum_{n=0}^{p_i} \sum_{m=0}^{p_j} C_{(i,n)(j,m)}\, P_n(\xi)\, P_m(\eta),
 \end{equation}
-where $\xi$ and $\eta$ are $x$ and $y$ stretched to $[-1, 1]$ on the patch. The products $P_n(\xi) P_m(\eta)$ are fixed shapes, and each has its own coefficient. Their sum is one polynomial, of degree $p_i$ in $x$ and $p_j$ in $y$. A patch of degree 10 in both directions has $11 \times 11 = 121$ products. Only the product $n = m = 0$ has a total charge, and its coefficient is the charge of the patch. All the others have the total charge 0 and only move charge inside the patch. Nothing joins the polynomials of two adjacent patches: the density can jump at a patch border, and it can be negative at a point. The lower bound \eqref{eq:principle} is true for each trial charge, so neither does harm.
+
+Each coefficient multiplies a fixed product basis function. The constant product carries the charge of the patch. All other products integrate to zero. The Galerkin equations test the unit-potential boundary condition with the same basis. Let $m$ contain the basis integrals on one face and let $H$ give its interactions with all six faces. The surface form of \eqref{eq:bound} is
+\begin{equation}
+ HC=m,\qquad \kappa_M=6m^{\T}C .
+ \label{eq:discrete}
+\end{equation}
+We use $C$ both for the coefficient array and for its vector in the symmetry-reduced system. Reflection and interchange of coordinates give $C_{ab}=C_{ba}$, so $N$ functions in one coordinate give $M=N(N+1)/2$ independent coefficients. Every pair of patches interacts. Appendix~\ref{sec:recipe} gives the Gaussian approximation to the kernel and the closed-form spatial integrals shared by both solvers.
 
 \begin{figure}[!t]
 \centering
@@ -375,19 +260,236 @@ where $\xi$ and $\eta$ are $x$ and $y$ stretched to $[-1, 1]$ on the patch. The 
 \label{fig:density}
 \end{figure}
 
-Fig.~\ref{fig:density} shows the result. The density is $0.068$ in the centre of the face, and its mean over the corner patch is $10^6$. The bands bend inside the patches: the density is not uniform there. They go across the patch borders almost without a step, so the density is almost continuous, but only because that is the best fit. In the last two layers the degree is 0, and the bands are straight. The density is positive at all the 65\,536 points that were tested. The white cross in the centre is the mirror: the mesh is made for one half of the edge, so the middle of the face is four patches, not one.
+Figure~\ref{fig:density} shows the computed density with 16 layers and degree 6. It rises from 0.068 at the face centre to a mean of $10^6$ on the corner patch. At degree zero, 32 layers give an error of $2.9\cdot10^{-5}$ with 528 unknowns. With top degree 4, 12 layers give $1.5\cdot10^{-7}$ with 903 unknowns. The grading argument gives an error of order $\exp(-bM^{1/4})$ when both degree and layer count increase. Appendix~\ref{app:mesh} compares the meshes and states the assumptions behind this estimate.
 
-\subsection{Equal Errors, Not Equal Charges}
-The large patches hold much more charge than the small ones. This is not a bad distribution of the work. The error of a patch does not come from its charge. It comes from the misfit of the polynomial, and the misfit depends on one number: the size of the patch divided by its distance to the edge. On a mesh with a fixed ratio $q$ between the layers this number is the same for all patches. The best polynomial of degree $p$ for the power $d^{-1/3}$ on such a patch has a relative error near $\rho^{-p}$, with
+\section{Direct and Iterative Solvers}
+\subsection{Dense Cholesky factorization}
+The direct solver assembles $H$. Diagonal scaling balances the self-energies of patches of different sizes. In the scaled coordinates, factor $H=LL^{\T}$ in double precision and solve $Lz=m$. The discrete capacitance is $6\lVert z\rVert^2$. Two rounds of refinement use double-double residuals and reuse the factor for the correction.
+
+\begin{table}[!t]
+\caption{Dense Cholesky Results. Gaps Refer to the Last Row}
+\label{tab:patches}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrllr}
+\toprule
+$I$ & Deg. & Unkn. & $\kappa_M$ & Gap & Time, s\\
+\midrule
+8 & 2 & 190 & 0.660605384086 & $7\cdot10^{-5}$ & 6\\
+12 & 4 & 903 & 0.660678004068 & $1.5\cdot10^{-7}$ & 14\\
+16 & 6 & 2\,701 & 0.660678153932361 & $2\cdot10^{-10}$ & 30\\
+20 & 8 & 6\,328 & 0.660678154099484426 & $8\cdot10^{-14}$ & 59\\
+23 & 10 & 16\,653 & 0.660678154099567955 & $4\cdot10^{-17}$ & 159\\
+23 & 12 & 19\,503 & 0.660678154099567999066 & $3\cdot10^{-19}$ & 203\\
+32 & 14 & 58\,996 & 0.660678154099567999411 & & 1\,123\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest dense run in Table~\ref{tab:patches} has 58\,996 unknowns. Its matrix takes 28~GB, and factorization costs order $M^3$. The capacitance estimate from these runs is $0.660\,678\,154\,099\,568\,000 \pm 10^{-18}$. The truncated Gaussian sum raises the values by about $3\cdot10^{-19}$. The printed digits beyond the 18th therefore cannot establish continuum lower bounds.
+
+\subsection{Matrix-free conjugate gradient}
+The dense solver computes its refinement residual from the one-coordinate Gaussian tables. The iterative solver uses that same product throughout. For a symmetric coefficient array $C$, one Gaussian contributes, before multiplication by its weight,
+\begin{align}
+ u &= ACs,\nonumber\\
+ H_t C &= (1+e^{-t^2})ACA+2us^{\T}+2su^{\T}.
+\end{align}
+The matrix $A$ and vector $s$ are defined in Appendix~\ref{sec:recipe}. For $K$ Gaussians the product costs about $4KN^3$ operations and stores order $KN^2$ entries. For fixed $K$ this storage grows linearly in $M$.
+
+On the symmetric trial space, mutual energy is reciprocal and every nonzero charge has positive energy. Each Gaussian has a positive Fourier transform and a positive weight, so the finite sum retains these properties. Diagonal preconditioning preserves positive definiteness. The conjugate gradient method \cite{hestenes} requires only one product per iteration. With residual $r_k=m-HC_k$, preconditioned residual $z_k$, and step length $\alpha_k$, its energy functional and gain are
+\begin{align}
+ B_k &= 6(2m^{\T}C_k-C_k^{\T}HC_k), \label{eq:bk}\\
+ B_{k+1}-B_k &=6\alpha_k r_k^{\T}z_k>0 . \label{eq:gain}
+\end{align}
+Here $B_k$ is the lower bound on the discrete capacitance $\kappa_M$ obtained with the trial coefficients $C_k$. In exact arithmetic each nonzero step raises the bound. Summing the subsequent gains up to convergence gives the discrete solver error $\kappa_M-B_k$ \cite{golub,golubbook}. Appendix~\ref{app:arithmetic} gives the iteration, the condition-number bound and the tests of symmetry and positivity in floating point.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=1.25cm]
+\foreach \y in {0,-1,-2,-3,-4} \draw[gray!40, very thin] (0,\y) -- (7,\y);
+\foreach \x in {0,...,7} \draw[gray!40, very thin] (\x,0) -- (\x,-4);
+\foreach \y/\l in {0/1, -1/10^{-10}, -2/10^{-20}, -3/10^{-30}, -4/10^{-40}}
+  \node[left, font=\scriptsize] at (0,\y) {$\l$};
+\foreach \x/\l in {0/0, 1/100, 2/200, 3/300, 4/400, 5/500, 6/600, 7/700}
+  \node[below, font=\scriptsize] at (\x,-4) {\l};
+\draw[thick] (0,-4) -- (7,-4);
+\begin{scope}
+\clip (0,-4) rectangle (7,0);
+\draw[red!75!black, thick] plot coordinates {(0.01,-0.066) (0.02,-0.111) (0.03,-0.148) (0.04,-0.168) (0.05,-0.210) (0.06,-0.222) (0.07,-0.245) (0.08,-0.254) (0.09,-0.277) (0.10,-0.286) (0.11,-0.299) (0.12,-0.308) (0.13,-0.321) (0.14,-0.329) (0.15,-0.337) (0.16,-0.342) (0.17,-0.349) (0.18,-0.356) (0.19,-0.360) (0.20,-0.372) (0.21,-0.378) (0.25,-0.432) (0.29,-0.458) (0.33,-0.479) (0.37,-0.493) (0.41,-0.517) (0.45,-0.551) (0.49,-0.577) (0.53,-0.599) (0.57,-0.623) (0.61,-0.652) (0.65,-0.690) (0.69,-0.719) (0.73,-0.742) (0.77,-0.760) (0.81,-0.785) (0.85,-0.809) (0.89,-0.831) (0.93,-0.852) (0.97,-0.879) (1.01,-0.913) (1.05,-0.938) (1.09,-0.956) (1.13,-0.978) (1.17,-1.005) (1.21,-1.030) (1.25,-1.049) (1.29,-1.070) (1.33,-1.093) (1.37,-1.118) (1.41,-1.139) (1.45,-1.162) (1.49,-1.184) (1.53,-1.207) (1.57,-1.231) (1.61,-1.251) (1.65,-1.270) (1.69,-1.289) (1.73,-1.310) (1.77,-1.335) (1.81,-1.358) (1.85,-1.378) (1.89,-1.398) (1.93,-1.419) (1.97,-1.441) (2.01,-1.463) (2.05,-1.480) (2.09,-1.500) (2.13,-1.521) (2.17,-1.542) (2.21,-1.564) (2.25,-1.583) (2.29,-1.604) (2.33,-1.622) (2.37,-1.639) (2.41,-1.661) (2.45,-1.688) (2.49,-1.708) (2.53,-1.725) (2.57,-1.742) (2.61,-1.760) (2.65,-1.781) (2.69,-1.799) (2.73,-1.817) (2.77,-1.837) (2.81,-1.856) (2.85,-1.872) (2.89,-1.890) (2.93,-1.906) (2.97,-1.927) (3.01,-1.947) (3.05,-1.962) (3.09,-1.976) (3.13,-1.993) (3.17,-2.009) (3.21,-2.027) (3.25,-2.047) (3.29,-2.065) (3.33,-2.080) (3.37,-2.092) (3.41,-2.106) (3.45,-2.121) (3.49,-2.138) (3.53,-2.152) (3.57,-2.167) (3.61,-2.184) (3.65,-2.202) (3.69,-2.217) (3.73,-2.231) (3.77,-2.249) (3.81,-2.264) (3.85,-2.276) (3.89,-2.291) (3.93,-2.307) (3.97,-2.323) (4.01,-2.339) (4.05,-2.357) (4.09,-2.374) (4.13,-2.396) (4.17,-2.415) (4.21,-2.431) (4.25,-2.439) (4.29,-2.448) (4.33,-2.458) (4.37,-2.471) (4.41,-2.484) (4.45,-2.501) (4.49,-2.518) (4.53,-2.537) (4.57,-2.549) (4.61,-2.563) (4.65,-2.577) (4.69,-2.590) (4.73,-2.601) (4.77,-2.614) (4.81,-2.630) (4.85,-2.648) (4.89,-2.668) (4.93,-2.686) (4.97,-2.704) (5.01,-2.718) (5.05,-2.732) (5.09,-2.743) (5.13,-2.753) (5.17,-2.769) (5.21,-2.785) (5.25,-2.801) (5.29,-2.819) (5.33,-2.838) (5.37,-2.856) (5.41,-2.870) (5.45,-2.885) (5.49,-2.901) (5.53,-2.917) (5.57,-2.932) (5.61,-2.947) (5.65,-2.960) (5.69,-2.973) (5.73,-2.988) (5.77,-3.002) (5.81,-3.018) (5.85,-3.035) (5.89,-3.050) (5.93,-3.063) (5.97,-3.075) (6.01,-3.090) (6.05,-3.104) (6.09,-3.115) (6.13,-3.129) (6.17,-3.146) (6.21,-3.163) (6.25,-3.178) (6.29,-3.192) (6.33,-3.206) (6.37,-3.219) (6.41,-3.234) (6.45,-3.249) (6.49,-3.265) (6.53,-3.280) (6.57,-3.297) (6.61,-3.315) (6.65,-3.334) (6.69,-3.352) (6.73,-3.370) (6.77,-3.386) (6.81,-3.405) (6.85,-3.425) (6.89,-3.446) (6.93,-3.478) (6.97,-3.558)};
+\draw[gray, dashed] plot coordinates {(0.00,0.000) (0.20,-0.025) (0.40,-0.092) (0.60,-0.159) (0.80,-0.226) (1.00,-0.294) (1.20,-0.361) (1.40,-0.428) (1.60,-0.495) (1.80,-0.562) (2.00,-0.629) (2.20,-0.697) (2.40,-0.764) (2.60,-0.831) (2.80,-0.898) (3.00,-0.965) (3.20,-1.032) (3.40,-1.099) (3.60,-1.167) (3.80,-1.234) (4.00,-1.301) (4.20,-1.368) (4.40,-1.435) (4.60,-1.502) (4.80,-1.570) (5.00,-1.637) (5.20,-1.704) (5.40,-1.771) (5.60,-1.838) (5.80,-1.905) (6.00,-1.973) (6.20,-2.040) (6.40,-2.107) (6.60,-2.174) (6.80,-2.241)};
+\end{scope}
+\draw[blue!70!black, densely dotted] (4.21,0) -- (4.21,-4);
+\node[blue!70!black, font=\scriptsize, anchor=north west] at (4.21,0) {second round};
+\node[red!75!black, font=\scriptsize, anchor=north east] at (2.9,-2.0) {error of the bound};
+\node[gray, font=\scriptsize, anchor=south west] at (3.0,-1.05) {bound \eqref{eq:cgbound}};
+\node[font=\footnotesize] at (3.5,-4.45) {step of the conjugate gradient method};
+\end{tikzpicture}
+\caption{Remaining solver error after each step, for the run with 27 layers and top degree 14 (36\,046 unknowns). The error is the sum of the gains \eqref{eq:gain} of all later steps. Its average factor per step is 0.89, 20 steps for one digit, and it is below $10^{-20}$ after 315 steps. The bound \eqref{eq:cgbound} with the condition number 2\,680 gives the factor 0.93.}
+\label{fig:cg}
+\end{figure}
+
+For 27 layers and top degree 14, the measured condition number after diagonal scaling is 2\,680. Figure~\ref{fig:cg} places the remaining solver error below $10^{-20}$ after 315 steps. The first round continues to a relative preconditioned residual of $10^{-13}$. A second round corrects the solution from a double-double residual. The program evaluates \eqref{eq:bk} in double-double arithmetic to obtain the final discrete value.
+
+\section{Numerical Results and Accuracy}
+\label{sec:results}
+Runs A and B use the same 1\,161 Gaussians, with log step 0.10 and endpoints $e^{-56}$ and $e^{60}$. Run A uses finer edge resolution and B increases the top degree (Table~\ref{tab:runs}). After the second correction the two discrete values are
+
+\begin{align}
+\kappa_A &= 0.660\,678\,154\,099\,567\,999\,152\,95, \\
+\kappa_B &= 0.660\,678\,154\,099\,567\,999\,155\,72 .
+\end{align}
+
+\begin{table}[!t]
+\caption{Two Runs of the Conjugate Gradient Method}
+\label{tab:runs}
+\centering
+\begin{tabular}{lrr}
+\toprule
+ & Run A & Run B\\
+\midrule
+Layers, top degree & 27, 14 & 26, 15\\
+Nominal edge scale & $e^{-38}$ & $e^{-36}$\\
+Edge functions $N$ & 268 & 259\\
+Unknowns & 36\,046 & 33\,670\\
+Tables & 374 s & 395 s\\
+Steps, first round & 421 & 415\\
+Steps, second round & 277 & 259\\
+One product & 0.85 s & 0.73 s\\
+One product, double-double & 14 s & 14 to 15 s\\
+Total & 16 min & 15 min\\
+Peak memory & 24 GB & 22 GB\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The second correction changes the values by $5\cdot10^{-25}$ and $3\cdot10^{-25}$, respectively. The two discretizations differ by $2.8\cdot10^{-21}$. At 20 decimal places, A rounds to a final pair of digits 15 and B to 16. The estimated degree error in A is about $3\cdot10^{-21}$ and the estimated mesh error in B is about $10^{-21}$. These estimates and the kernel tests in Appendix~\ref{sec:recipe} support the uncertainty in \eqref{eq:result}. The variational principle bounds the discrete iteration from above by $\kappa_M$. Neither that inequality nor agreement of the runs supplies a rigorous two-sided continuum error bound.
+
+With the same Gaussian sum the direct and iterative solvers agree to 24 digits on the 12-layer, degree-4 test. On the 20-layer, degree-8 test they agree in the 18 digits shown in Table~\ref{tab:patches}. A repeat of run A reproduced all 23 digits printed above. It required 421 and 278 steps and supplied the 24~GB peak in Table~\ref{tab:runs}. Parallel summation order accounts for small changes in step count.
+
+Run A stored 2.0~GB of tables in double and double-double precision. A dense matrix on the same mesh would occupy about 10~GB. Peak process memory was higher while 32 threads evaluated the tables in 1024-bit arithmetic. On a Core i9-13900K with 64~GB, table generation took 374~s of the 16-minute run. Most remaining time went into repeated matrix products. Appendix~\ref{app:cost} gives reproduction parameters and cost estimates for finer meshes.
+
+\section{Conclusion}
+The nested shell series represents the capacitance by algebraic terms. Extrapolation improves the outer-shell estimates, but the isotropic trial functions resolve edges slowly. Graded polynomial patches reduce this spatial error. For those patches Cholesky factorization supplies a direct check, while matrix-free conjugate gradient uses the positive-definite energy to measure progress at each step. The 20-decimal estimate in \eqref{eq:result} rests on changing the mesh and degree after the iteration error has fallen below their effect.
+
+\appendices
+\section{Shell Energies and the Algebraic Recursion}
+\label{app:shell}
+Newton's theorem gives potential $1/\max(R,d)$ at distance $d$ from the centre of a unit-charge shell of radius $R$. For a second shell of radius $S$, write $a=|R-S|$ and $b=R+S$. Averaging its potential gives
+
 \begin{equation}
-\rho = \frac{1 + \sqrt q}{1 - \sqrt q},
-\label{eq:rho}
+G(R,S,d)=
+\begin{cases}
+\dfrac{1}{\max(R,S)}, & d \le a,\\[8pt]
+\dfrac{1}{d}\Big(1-\dfrac{(b-d)^2}{4RS}\Big), & a < d < b,\\[8pt]
+\dfrac{1}{d}, & d \ge b.
+\end{cases}
+\label{eq:shell}
 \end{equation}
-which is 3 for $q = \frac14$, the ratio of the runs with 23 layers. Each degree thus divides the misfit by 3, on a large patch and on a small one.
+The cases correspond to containment, partial overlap and disjoint interiors.
 
-The share of a patch in the error of $\kappa$ is an energy: about the square of the relative misfit times the square of the charge of the patch. With one degree more the first factor falls 9 times. One layer nearer to the edge, the charge falls by $q^{2/3}$ and its square by $q^{4/3}$, which is $0.16$. The two effects balance when the degree falls by about $0.8$ for each layer toward the edge. The runs with 23 layers use the slope $0.75$. This is the reason for the falling degree: the small patches need less, because they hold less. The shares are then nearly equal, and few unknowns are wasted.
+In the energy inner product, Cholesky factorization is Gram--Schmidt orthogonalization of the shell charges. Each resulting basis distribution has unit energy and zero mutual energy with all earlier ones. Its charge is $z_j$. The series is Parseval's identity for the equilibrium charge in this basis.
 
-A model with one edge shows the size of the effect. Take the density $d^{-1/3}$, fit it on each interval, and take the interval length times the integral of the squared misfit as the error of the interval. Table~\ref{tab:model} compares three meshes with 182 unknowns each, the first with the 23 layers and the degrees of the runs. On the first mesh the charge of an interval changes by 8 orders of magnitude from the centre to the edge, and the error stays between $10^{-20}$ and $10^{-15}$. On the meshes of equal charge it is the opposite, and the interval at the edge holds almost all of the error. The reason is the count: $n$ intervals of equal charge have their nodes at $d \propto (i/n)^{3/2}$, so the smallest is $n^{-3/2}$, and $10^{-13}$ would need some $10^{8}$ intervals. Equal charge is a good rule for a fixed low degree. With polynomials it is worse than no rule.
+The series is also a recursion. Shell $n$ needs its energies $G_{nj}$ with the shells before it and the rows of $L$ before it:
+\begin{align}
+L_{nj} &= \frac{1}{L_{jj}}\Big(G_{nj} - \sum_{k<j} L_{nk} L_{jk}\Big), \quad j < n, \label{eq:rec1}\\
+L_{nn}^2 &= G_{nn} - \sum_{k<n} L_{nk}^2, \label{eq:rec2}\\
+z_n &= \frac{1}{L_{nn}}\Big(1 - \sum_{k<n} L_{nk}\, z_k\Big). \label{eq:rec3}
+\end{align}
+The numerator in \eqref{eq:rec3} is the remaining potential deficit on shell $n$. The denominator squared is the energy of the component of that shell orthogonal to earlier shells. Forming row $n$ takes order $n^2$ operations.
+
+For the inscribed sphere, $G_{00}=2$ and $z_0=1/\sqrt2$. The next shell has radius $1/4$ and centre separation $\sqrt3/4$. Equations \eqref{eq:shell}--\eqref{eq:rec3} give $G_{10}=3-2/\sqrt3$, $G_{11}=4$ and $L_{11}^2=2\sqrt3-7/6$.
+
+The first two increments are
+\begin{equation}
+z_0^2 = \frac12, \qquad z_1^2 = \frac{\left(\frac1{\sqrt3}-\frac12\right)^2}{2\sqrt3-\frac76} = 0.002604\ldots
+\end{equation}
+
+For the limit in \eqref{eq:series}, contract $\mu$ slightly into the cube and smooth it. Both operations can make arbitrarily small changes in the Coulomb energy norm. Place each cell's smoothed charge on its inscribed shell. For bounded smooth density and cell width $h$, each charge is $O(h^3)$ and the shell self-energies sum to $O(h^{-3}h^6/h)=O(h^2)$. The kernel is smooth for separated pairs and $1/r$ is locally integrable for close pairs. Thus the shell charges approach the smoothed distribution in energy norm. The fitted weights minimize this distance to $\mu$. By \eqref{eq:principle}, $\kappa-\kappa_N=\lVert\mu-\nu_N\rVert_E^2\to0$.
+
+\section{Patch Integrals and Gaussian Truncation}
+\label{sec:recipe}
+For basis functions $f$ and $g$ on patches $P$ and $Q$, the interaction is a four-dimensional integral
+\begin{equation}
+ \int_P\!\int_Q f(x)g(y)|x-y|^{-1}\,dS_y\,dS_x .
+\end{equation}
+We approximate the kernel by a finite Gaussian sum \cite{stenger,beylkin},
+
+\begin{equation}
+\frac1r = \frac{2}{\sqrt\pi}\int_0^\infty e^{-t^2 r^2}\,dt \approx \sum_k w_k\, e^{-t_k^2 r^2}.
+\label{eq:gauss}
+\end{equation}
+
+After $t=e^u$, the trapezoidal rule with log step $h$ gives nodes $t_k=e^{kh}$ and weights $w_k=2ht_k/\sqrt{\pi}$. For the infinite grid the relative discretization error oscillates in $\ln r$ and its leading bound is $2\sqrt{2}\exp(-\pi^2/(2h))$. Truncation at the two endpoints gives a separate error. For each retained Gaussian, the spatial integrals have closed forms.
+
+\subsection{Endpoint evaluation}
+The Cartesian factors are independent. A typical factor is
+
+\begin{equation}
+\iint p(x)\, q(x')\, e^{-t^2 (x-x')^2}\, dx\, dx',
+\end{equation}
+
+where the polynomial factors are fixed on their intervals. Repeated integration by parts terminates when their derivatives vanish. The remaining terms contain primitives of $e^{-t^2v^2}$ at endpoint differences $v$. The first primitive from zero to $v$ is $\sqrt{\pi}\,\erf(tv)/(2t)$. Higher primitives are combinations of this function, $\exp(-t^2v^2)$ and polynomials. Thus spatial integration is analytic at each Gaussian node, including for coincident patches.
+
+\subsection{One Edge}
+Choose functions $\varphi_1, \dots, \varphi_N$ of one variable on the edge $[-\frac12, \frac12]$. Here each is a Legendre polynomial on one interval of the mesh, and zero outside it. With the mesh nodes $x_0 < x_1 < \dots$ and the interval $[x_i, x_{i+1}]$ of length $h_i$, the function of degree $n$ on this interval is
+\begin{equation}
+\varphi_{i,n}(x) = \frac{1}{h_i}\, P_n(\xi), \qquad \xi = \frac{2x - x_i - x_{i+1}}{h_i},
+\end{equation}
+where $P_0=1$, $P_1=\xi$, and $P_2=(3\xi^2-1)/2$. The index $a=(i,n)$ specifies interval and degree. The constant function on one interval has unit integral. Orthogonality to $P_0$ gives zero integral to each higher degree.
+
+The nodes and local degrees are specified in Appendix~\ref{app:mesh}. The tables use the even basis $\varphi(x)+\varphi(-x)$, with integral $m_a=2$ for degree zero and $m_a=0$ otherwise.
+
+With the reflected basis denoted by $\varphi_a$, the factors for each $t=t_k$ are
+\begin{align}
+A_{ac} &= \iint \varphi_a(x)\, \varphi_c(x')\, e^{-t^2 (x-x')^2}\, dx\, dx', \\
+s_a &= \int \varphi_a(y)\, e^{-t^2 (1/2-y)^2}\, dy, \\
+m_a &= \int \varphi_a(y)\, dy .
+\end{align}
+
+\subsection{One Face}
+The trial charges on a face are the products $\varphi_a(x)\,\varphi_b(y)$, and the density is $\sum C_{ab}\, \varphi_a(x)\, \varphi_b(y)$. The numbers $C_{ab}$ are the only unknowns. All six faces carry the same density. The energy of the product $(a,b)$ on one face with the product $(c,d)$ on all six faces is
+\begin{multline}
+H_{ab,cd} = \sum_k w_k \Big[ \big(1 + e^{-t_k^2}\big) A_{ac} A_{bd} \\
++ 2\, A_{ac}\, s_b\, s_d + 2\, s_a\, A_{bc}\, s_d \Big].
+\label{eq:H}
+\end{multline}
+The first term is the face itself and the opposite face, at distance 1. The other two are the four adjacent faces.
+
+\subsection{Constant-density example}
+
+Take one function, $\varphi = 1$ on the full edge: a uniformly charged cube. The two tables are
+\begin{equation}
+A(t) = \frac{\sqrt\pi\, t\, \erf t + e^{-t^2} - 1}{t^2}, \qquad s(t) = \frac{\sqrt\pi\, \erf t}{2t},
+\end{equation}
+for example $A(1) = 0.861528$ and $s(1) = 0.746824$. The system is one equation, and
+\begin{align}
+h &= \sum_k w_k \Big[ \big(1 + e^{-t_k^2}\big) A(t_k)^2 + 4\, A(t_k)\, s(t_k)^2 \Big] \nonumber\\
+  &= 9.2475851, \\
+\kappa_1 &= \frac6h \approx 0.648818 .
+\end{align}
+
+With a uniform charge over all six faces, the system therefore has a single unknown. A coarse log step of 0.5 with 33 Gaussians from $e^{-8}$ to $e^8$ gives 0.6490.
+
+\subsection{Step and endpoint tests}
+The dense runs use $h=0.12$, $k=-350,\ldots,366$. Tests with $h=0.20$, 0.15 and 0.12 changed the capacitance by $2\cdot10^{-13}$, $8\cdot10^{-17}$ and $5\cdot10^{-22}$ relative to a finer sum. The log nodes are rational before exponentiation in 1024-bit arithmetic. On the 12-layer test, moving the lower endpoint from $e^{-42}$ to $e^{-56}$ decreased the capacitance by $2.7\cdot10^{-19}$. Moving it further to $e^{-70}$ left all 24 tested digits unchanged. Moving the upper end from approximately $e^{44}$ to $e^{52}$ shifted the result by $2.8\cdot10^{-20}$. The wider sum used in Table~\ref{tab:runs} addresses both tails.
+
+\section{Mesh Grading and Convergence}
+\label{app:mesh}
+\subsection{Layer widths and degrees}
+On a half-edge with $I$ intervals and mesh depth $T$, the interior nodes are $x_i=\tfrac12\tanh(iT/I)$ for $0\le i<I$. The endpoint is $x_I=1/2$. The map is nearly linear at the centre. The interior distances $d_i=(1+e^{2iT/I})^{-1}$ approach a geometric progression of ratio $q=e^{-2T/I}$ towards the edge. Thus a layer width is proportional to its distance from the edge. The scale $e^{-2T}$ specifies the nominal depth. The width of the interval touching the edge is $d_{I-1}$.
+
+Number the intervals $e=1,\ldots,I$ from the centre to the edge. The code rounds $\gamma(I-e)$ to the nearest integer and caps the result at the chosen maximum degree. It applies this rule in each coordinate separately. The slope $\gamma$ governs the change in degree per layer.
+
+\subsection{Error balance in the edge model}
+On geometrically similar intervals the model density $d^{-1/3}$ has the same relative variation. A degree-$p$ polynomial has relative misfit on the scale $\rho^{-p}$, where
+\begin{equation}
+ \rho=\frac{1+\sqrt q}{1-\sqrt q}.
+ \label{eq:rho}
+\end{equation}
+Layer charge per unit edge length scales as $d^{2/3}$. The local model weights the squared relative misfit by squared layer charge. One layer toward the edge, this weight falls by $q^{4/3}$ while the reduction in degree increases the squared misfit by about $\rho^{2\gamma}$. Balancing the factors gives $q^{4/3}\rho^{2\gamma}\approx 1$. With $I=23$ and $T=16$, $q\simeq1/4$ and $\rho\simeq3$. The model predicts $\gamma\simeq0.8$. The 23-layer runs use $\gamma=0.75$.
+
+Table~\ref{tab:model} uses a one-dimensional model of $d^{-1/3}$. Its error measure is the interval length times the integrated squared misfit, summed over intervals. With 182 unknowns the geometric mesh keeps interval errors between $10^{-20}$ and $10^{-15}$ across eight orders of magnitude in interval charge. With equal charges, the edge interval dominates. Its width scales as $n^{-3/2}$ for $n$ intervals, so reaching $10^{-13}$ would require order $10^8$ intervals. These are model errors.
 
 \begin{table}[!t]
 \caption{A Model With One Edge: Three Meshes With 182 Unknowns}
@@ -407,7 +509,7 @@ Equal charge, degree 0 & 182 & $2\cdot10^{-4}$ & $1\cdot10^{-5}$\\
 \end{table}
 
 \subsection{Uniform Patches}
-Can the polynomials be left out? The program can do it: degree 0 on all patches, and more layers on the same $\tanh$ mesh (Table~\ref{tab:uniform}). Four times more unknowns divide the error by about $8.5$. This is a power law, near $M^{-1.6}$ for $M$ unknowns, and sixteen digits would need about $10^{10}$ unknowns. The error of a uniform patch is in proportion to its size divided by its distance to the edge, and only a smaller step from layer to layer can decrease it. The table does this: the smallest patch is fixed, so more layers make all steps smaller. More layers at a fixed step would only extend the mesh toward the edge, and would not help. With the polynomials, 903 unknowns give $1.5\cdot10^{-7}$.
+With degree zero throughout, a fourfold increase in unknowns reduces the measured cube error by about 8.5 (Table~\ref{tab:uniform}). The fitted power law $M^{-1.6}$ would require order $10^{10}$ unknowns for 16 decimals. Here more layers reduce the spacing ratio at fixed nominal mesh depth. By comparison, 903 unknowns with top degree 4 give an error of $1.5\cdot10^{-7}$.
 
 \begin{table}[!t]
 \caption{Uniform Patches: Degree 0 on All Patches}
@@ -425,20 +527,17 @@ Layers & Unknowns & $\kappa_N$ & $\kappa-\kappa_N$\\
 \end{table}
 
 \subsection{Exponential Convergence}
-Take $L$ layers and a top degree in proportion to $L$. The error has two sources. The first is the last layer, which touches the edge. No polynomial fits a power at its singular point, so this error stays, but the layer is small, $q^{L}$, and its share falls like a power of $q^{L}$. The second is the misfit on all other patches, which falls like $\rho^{-2p}$ with $p$ in proportion to $L$. Both are $e^{-cL}$ for some $c$. Now count the unknowns. The edge has about $L \cdot p/2$ functions, which is in proportion to $L^2$, and the face has one unknown for each pair of them, in proportion to $L^4$. Thus
+For $L$ geometric layers the unresolved edge interval has width proportional to $q^L$. Its energy contribution falls as a power of this width. On the remaining layers the squared polynomial misfit scales as $\rho^{-2p}$. Increasing the top degree in proportion to $L$ with graded local degrees balances these contributions at order $e^{-cL}$. There are order $L^2$ functions per coordinate and $M=O(L^4)$ coefficients on a face. This gives the mesh argument
 \begin{equation}
-\kappa - \kappa_M \approx e^{-b\, M^{1/4}}
+\kappa - \kappa_M \approx e^{-b\, M^{1/4}},
 \label{eq:exponential}
 \end{equation}
-for $M$ unknowns. A fixed degree gives only a power of $M$. In the first four rows of Table~\ref{tab:patches}, the logarithm of the error falls by $3.5$ to $4.6$ for each unit of $M^{1/4}$. This subsection is an argument, not a proof. The proofs for meshes of this type are in \cite{babuska,heuer}.
+for $M$ unknowns. A fixed degree gives only a power of $M$. In the first four rows of Table~\ref{tab:patches}, the logarithm of the error falls by $3.5$ to $4.6$ for each unit of $M^{1/4}$. This subsection is an argument, not a proof. Related results have been proved for polygons and open surfaces \cite{babuska,heuer}.
 
-\section{Matrix-Free Conjugate Gradients}
-The Cholesky method stores the matrix $H$. For $M$ unknowns it has $M^2$ entries: 28~GB for the largest run of Table~\ref{tab:patches}, and a computer with 64~GB stops near 85\,000 unknowns. The work of the factorization grows like $M^3$. But the matrix is not necessary.
+\section{Conjugate Gradient and Finite Precision}
+\label{app:arithmetic}
+\subsection{Iteration on the symmetric trial space}
 
-\subsection{The Product}
-The refinement of the Cholesky method already makes the product $HC$ without $H$. For one Gaussian it is $(1 + e^{-t^2})\,A C A + 2\,(A C s)\,s^{\T} + 2\,s\,(A C s)^{\T}$, where $C$ is the symmetric $N\times N$ matrix of the unknowns. One product for $K$ Gaussians costs about $4KN^3$ operations, and it needs only the tables: $KN^2$ numbers. There are $M = N(N+1)/2$ unknowns, so the memory grows like $M$ and not like $M^2$.
-
-\subsection{The Method}
 The conjugate gradient method \cite{hestenes} solves a system with a symmetric positive definite matrix, and it needs only such products. Start with no charge, $C_0 = 0$. The residual $r = m - HC$ is what the potential still lacks to 1, tested with each trial function. Divide it by the diagonal of $H$ to get $z$: this is the scaling to a unit diagonal of the Cholesky method. The first direction is $d_0 = z_0$, and each step is
 \begin{align}
 \alpha_k &= \frac{r_k^{\T} z_k}{d_k^{\T} H d_k}, \\
@@ -447,46 +546,35 @@ d_{k+1} &= z_{k+1} + \frac{r_{k+1}^{\T} z_{k+1}}{r_k^{\T} z_k}\, d_k .
 \end{align}
 One step needs one product $Hd_k$ and some sums.
 
-\subsection{The Two Conditions}
-The method converges strictly on two conditions. Strictly means that the bound of each step is above the bound of the step before it, and that no bound is above $\kappa_M$, the value of the full system. The conditions are
+For the one-face representation the required energy relations are
 \begin{align}
 D^{\T} H C &= C^{\T} H D && \text{(symmetry)}, \label{eq:sym}\\
 C^{\T} H C &> 0 \ \text{ for } C \ne 0 && \text{(positivity)}, \label{eq:pos}
 \end{align}
-for all trial charges $C$ and $D$. A matrix with the two properties is named symmetric positive definite. Here the two are statements about energy. The number $6\,D^{\T} H C$ is the mutual energy of the charges $C$ and $D$, and a mutual energy does not depend on the order of the two charges. The number $6\,C^{\T} H C$ is the energy of the charge $C$, and the energy of a charge is positive. But the system of Section~\ref{sec:recipe} does not have the two properties by itself. Each needs one more fact.
+for trial arrays in the cube-symmetric subspace. The terms are, up to the factor six, mutual energy and self-energy.
 
-\emph{Symmetry needs a symmetric $C$.} The formula \eqref{eq:H} is not symmetric: its last term, $s_a A_{bc} s_d$, changes when $(a,b)$ and $(c,d)$ change places. The product $D^{\T}HC$ is the energy of $D$ on one face with $C$ on all six faces. It is one sixth of the mutual energy of the two full charges only if the charge has all the symmetries of the cube, and that needs $C_{ab} = C_{ba}$. So \eqref{eq:sym} is true for symmetric $C$ and $D$ only, and all charges, residuals and directions of the method must be symmetric. For 12 layers and degree 4, the two sides of \eqref{eq:sym} agree to 15 digits for two random symmetric matrices, and they differ by 16\% for two random matrices that are not symmetric.
+The last term in \eqref{eq:H} is asymmetric on unrestricted arrays. For $C=C^{\T}$ and $D=D^{\T}$, $6D^{\T}HC$ is the mutual energy of the full cube charges, so exchanging the charges leaves it invariant. On the 12-layer, degree-4 test the two orders agreed to 15 digits for random symmetric arrays and differed by 16\% for unrestricted random arrays.
 
-\emph{Positivity needs a positive sum of Gaussians.} The program does not have $1/r$. It has the finite sum \eqref{eq:gauss}, and the energy in \eqref{eq:pos} is the energy with that sum. Each Gaussian gives a positive energy by itself. For a charge density $\rho$ with the Fourier transform $\hat\rho$,
+For a nonzero charge $\rho$, the Fourier transform of a Gaussian gives
 \begin{multline}
 \iint \rho(x)\,\rho(y)\, e^{-t^2 |x-y|^2}\, dx\, dy \\
 = \frac{1}{8\,\pi^{3/2}\, t^3} \int |\hat\rho(k)|^2\, e^{-|k|^2/4t^2}\, dk > 0 .
 \label{eq:fourier}
 \end{multline}
-The weights $w_k$ are positive, so a sum of any number of Gaussians gives a positive energy. The step and the range of the sum change the value of $\kappa_M$, but they cannot break \eqref{eq:pos}. The trial functions are independent, so a $C$ that is not zero is a charge that is not zero.
+Every $w_k$ is positive. Linear independence of the trial functions then gives \eqref{eq:pos} for the finite sum, at any step and truncation range.
 
-\subsection{Strict Convergence}
-With the two conditions the method has three properties, and the capacitance gives each of them a meaning.
+\subsection{Energy convergence}
+The product and preconditioner must map symmetric arrays back to this subspace in floating point.
+The energy error relative to its initial value is bounded by
 
-\emph{Each step increases the bound.} Each $C_k$ is a trial charge, so it has its own lower bound $\kappa_k = 6\,(2\,m^{\T}C_k - C_k^{\T}HC_k)$. One step changes it by
-\begin{equation}
-\kappa_{k+1} - \kappa_k = 6\,\alpha_k\, r_k^{\T} z_k > 0 .
-\label{eq:gain}
-\end{equation}
-By the symmetry \eqref{eq:sym} the residual is in proportion to the gradient of the bound, so the step goes in a direction in which the bound rises. The positivity \eqref{eq:pos} makes $d^{\T}Hd$ positive: it is the energy of the direction. The number $r^{\T}z$ is a sum of squares, each divided by a diagonal entry of $H$, and such an entry is an energy too. So the step size $\alpha_k$ and the gain are positive while the residual is not zero. The bounds increase at each step. They cannot oscillate, and they cannot pass $\kappa_M$.
-
-\emph{Each step is the best one.} $C_k$ has the smallest energy of the error among all charges that $k$ products can build from the right side. In exact arithmetic the method ends with the exact solution after $M$ steps at most.
-
-\emph{The error falls at least geometrically.} The energy of the error, which is the error of $\kappa$, is not more than
 \begin{equation}
 4 \left( \frac{\sqrt c - 1}{\sqrt c + 1} \right)^{2k}
 \label{eq:cgbound}
 \end{equation}
-times its first value, where $c$ is the condition number of the scaled matrix.
 
-These properties are known, also in this form. The value $m^{\T}H^{-1}m$ is a quadratic form of the inverse matrix. Golub and Meurant \cite{golub,golubbook} show that the conjugate gradient steps are a Gauss quadrature rule for such a form, and that this rule gives a lower bound. That is the series of gains \eqref{eq:gain}. They also give an upper bound, from a Gauss--Radau rule and a lower bound of the smallest eigenvalue. Here it would enclose the error of the solver from the two sides. It would be an upper bound of $\kappa_M$, the value of the system, and not of $\kappa$. It was not used.
+where $c$ is the condition number after scaling. Golub and Meurant interpret the iterates as Gauss quadrature for the inverse quadratic form. A Gauss--Radau estimate with a lower bound for the smallest eigenvalue can enclose the discrete solver error \cite{golub,golubbook}.
 
-The condition number is small and grows slowly (Table~\ref{tab:condition}). It was measured from the step sizes, and for the two smallest sizes also from the full matrix, with the same result. It is about 10 to 15 times $N$, so the steps grow like $\sqrt N$, which is $M^{1/4}$. The diagonal is the only preconditioner that is necessary.
+Table~\ref{tab:condition} gives condition numbers estimated from the step coefficients. Full-matrix eigenvalues agreed at the two smallest sizes. Across the table the condition number is approximately $10N$ to $15N$, consistent with an iteration count of order $\sqrt N=O(M^{1/4})$ at fixed tolerance.
 
 \begin{table}[!t]
 \caption{Condition Number of the Scaled Matrix and Steps to a Residual of $10^{-13}$}
@@ -506,108 +594,40 @@ $I$ & Deg. & $N$ & Unknowns & Cond. & Steps\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}[x=1.1cm,y=1.25cm]
-\foreach \y in {0,-1,-2,-3,-4} \draw[gray!40, very thin] (0,\y) -- (7,\y);
-\foreach \x in {0,...,7} \draw[gray!40, very thin] (\x,0) -- (\x,-4);
-\foreach \y/\l in {0/1, -1/10^{-10}, -2/10^{-20}, -3/10^{-30}, -4/10^{-40}}
-  \node[left, font=\scriptsize] at (0,\y) {$\l$};
-\foreach \x/\l in {0/0, 1/100, 2/200, 3/300, 4/400, 5/500, 6/600, 7/700}
-  \node[below, font=\scriptsize] at (\x,-4) {\l};
-\draw[thick] (0,-4) -- (7,-4);
-\begin{scope}
-\clip (0,-4) rectangle (7,0);
-\draw[red!75!black, thick] plot coordinates {(0.01,-0.066) (0.02,-0.111) (0.03,-0.148) (0.04,-0.168) (0.05,-0.210) (0.06,-0.222) (0.07,-0.245) (0.08,-0.254) (0.09,-0.277) (0.10,-0.286) (0.11,-0.299) (0.12,-0.308) (0.13,-0.321) (0.14,-0.329) (0.15,-0.337) (0.16,-0.342) (0.17,-0.349) (0.18,-0.356) (0.19,-0.360) (0.20,-0.372) (0.21,-0.378) (0.25,-0.432) (0.29,-0.458) (0.33,-0.479) (0.37,-0.493) (0.41,-0.517) (0.45,-0.551) (0.49,-0.577) (0.53,-0.599) (0.57,-0.623) (0.61,-0.652) (0.65,-0.690) (0.69,-0.719) (0.73,-0.742) (0.77,-0.760) (0.81,-0.785) (0.85,-0.809) (0.89,-0.831) (0.93,-0.852) (0.97,-0.879) (1.01,-0.913) (1.05,-0.938) (1.09,-0.956) (1.13,-0.978) (1.17,-1.005) (1.21,-1.030) (1.25,-1.049) (1.29,-1.070) (1.33,-1.093) (1.37,-1.118) (1.41,-1.139) (1.45,-1.162) (1.49,-1.184) (1.53,-1.207) (1.57,-1.231) (1.61,-1.251) (1.65,-1.270) (1.69,-1.289) (1.73,-1.310) (1.77,-1.335) (1.81,-1.358) (1.85,-1.378) (1.89,-1.398) (1.93,-1.419) (1.97,-1.441) (2.01,-1.463) (2.05,-1.480) (2.09,-1.500) (2.13,-1.521) (2.17,-1.542) (2.21,-1.564) (2.25,-1.583) (2.29,-1.604) (2.33,-1.622) (2.37,-1.639) (2.41,-1.661) (2.45,-1.688) (2.49,-1.708) (2.53,-1.725) (2.57,-1.742) (2.61,-1.760) (2.65,-1.781) (2.69,-1.799) (2.73,-1.817) (2.77,-1.837) (2.81,-1.856) (2.85,-1.872) (2.89,-1.890) (2.93,-1.906) (2.97,-1.927) (3.01,-1.947) (3.05,-1.962) (3.09,-1.976) (3.13,-1.993) (3.17,-2.009) (3.21,-2.027) (3.25,-2.047) (3.29,-2.065) (3.33,-2.080) (3.37,-2.092) (3.41,-2.106) (3.45,-2.121) (3.49,-2.138) (3.53,-2.152) (3.57,-2.167) (3.61,-2.184) (3.65,-2.202) (3.69,-2.217) (3.73,-2.231) (3.77,-2.249) (3.81,-2.264) (3.85,-2.276) (3.89,-2.291) (3.93,-2.307) (3.97,-2.323) (4.01,-2.339) (4.05,-2.357) (4.09,-2.374) (4.13,-2.396) (4.17,-2.415) (4.21,-2.431) (4.25,-2.439) (4.29,-2.448) (4.33,-2.458) (4.37,-2.471) (4.41,-2.484) (4.45,-2.501) (4.49,-2.518) (4.53,-2.537) (4.57,-2.549) (4.61,-2.563) (4.65,-2.577) (4.69,-2.590) (4.73,-2.601) (4.77,-2.614) (4.81,-2.630) (4.85,-2.648) (4.89,-2.668) (4.93,-2.686) (4.97,-2.704) (5.01,-2.718) (5.05,-2.732) (5.09,-2.743) (5.13,-2.753) (5.17,-2.769) (5.21,-2.785) (5.25,-2.801) (5.29,-2.819) (5.33,-2.838) (5.37,-2.856) (5.41,-2.870) (5.45,-2.885) (5.49,-2.901) (5.53,-2.917) (5.57,-2.932) (5.61,-2.947) (5.65,-2.960) (5.69,-2.973) (5.73,-2.988) (5.77,-3.002) (5.81,-3.018) (5.85,-3.035) (5.89,-3.050) (5.93,-3.063) (5.97,-3.075) (6.01,-3.090) (6.05,-3.104) (6.09,-3.115) (6.13,-3.129) (6.17,-3.146) (6.21,-3.163) (6.25,-3.178) (6.29,-3.192) (6.33,-3.206) (6.37,-3.219) (6.41,-3.234) (6.45,-3.249) (6.49,-3.265) (6.53,-3.280) (6.57,-3.297) (6.61,-3.315) (6.65,-3.334) (6.69,-3.352) (6.73,-3.370) (6.77,-3.386) (6.81,-3.405) (6.85,-3.425) (6.89,-3.446) (6.93,-3.478) (6.97,-3.558)};
-\draw[gray, dashed] plot coordinates {(0.00,0.000) (0.20,-0.025) (0.40,-0.092) (0.60,-0.159) (0.80,-0.226) (1.00,-0.294) (1.20,-0.361) (1.40,-0.428) (1.60,-0.495) (1.80,-0.562) (2.00,-0.629) (2.20,-0.697) (2.40,-0.764) (2.60,-0.831) (2.80,-0.898) (3.00,-0.965) (3.20,-1.032) (3.40,-1.099) (3.60,-1.167) (3.80,-1.234) (4.00,-1.301) (4.20,-1.368) (4.40,-1.435) (4.60,-1.502) (4.80,-1.570) (5.00,-1.637) (5.20,-1.704) (5.40,-1.771) (5.60,-1.838) (5.80,-1.905) (6.00,-1.973) (6.20,-2.040) (6.40,-2.107) (6.60,-2.174) (6.80,-2.241)};
-\end{scope}
-\draw[blue!70!black, densely dotted] (4.21,0) -- (4.21,-4);
-\node[blue!70!black, font=\scriptsize, anchor=north west] at (4.21,0) {second round};
-\node[red!75!black, font=\scriptsize, anchor=north east] at (2.9,-2.0) {error of the bound};
-\node[gray, font=\scriptsize, anchor=south west] at (3.0,-1.05) {bound \eqref{eq:cgbound}};
-\node[font=\footnotesize] at (3.5,-4.45) {step of the conjugate gradient method};
-\end{tikzpicture}
-\caption{The error of the lower bound after each step, for the run with 27 layers and top degree 14 (36\,046 unknowns). The error is the sum of the gains \eqref{eq:gain} of all later steps. It falls by a factor of 0.89 for each step, 20 steps for one digit, and it is below $10^{-20}$ after 315 steps. The bound \eqref{eq:cgbound} with the condition number 2\,680 gives the factor 0.93.}
-\label{fig:cg}
-\end{figure}
-
 \subsection{Symmetry in Floating Point}
 The symmetry \eqref{eq:sym} needs symmetric matrices, and rounding does not keep a matrix symmetric. The program keeps all matrices of the method symmetric in all bits, in three places.
 
-\emph{The product.} For symmetric $A$ and $C$ the computed $ACA$ is not exactly symmetric. With the parameters of run A of Table~\ref{tab:runs}, 33\,339 of the 35\,778 pairs of entries $(a,b)$ and $(b,a)$ of the first product differ, by up to $8\cdot10^{-8}$ of their size. After each product the program replaces the entries $(a,b)$ and $(b,a)$ by their mean. All other operations of a step work on one entry at a time, so the charge, the residual and the direction then stay symmetric in all bits.
+In the first product of run A, rounding made 33\,339 of the 35\,778 off-diagonal pairs of $ACA$ unequal, with relative differences up to $8\cdot10^{-8}$. The code replaces each pair by its mean. Entrywise updates then preserve symmetry.
 
-\emph{The scaling.} The method divides the entry $(a,b)$ of the residual by $P_{ab}$, the diagonal entry of $H$ for the charge $\varphi_a\varphi_b + \varphi_b\varphi_a$. The program calculates $P_{ab}$ and $P_{ba}$ with the same operations, so they are equal in all bits.
-
-\emph{The residual in double-double.} The program calculates one triangle of the product and copies it to the other.
+The preconditioner computes $P_{ab}$ and $P_{ba}$ in the same order, and the double-double residual product copies one computed triangle to the other. Both operations preserve bitwise symmetry.
 
 \subsection{Positivity in Floating Point}
-The condition \eqref{eq:pos} is true for the exact tables. The program must keep it for the rounded ones.
+Rounding the integral tables can affect positive definiteness. The following checks test the systems used here.
 
-\emph{The tables.} The integrals in one variable are sums of large terms that cancel. The program calculates them with 1024-bit numbers. With 2048-bit numbers the bound is the same in all 26 digits that the program prints. This was tested for 12 layers and degree 4, and for 16 layers with the top degree 14, the slope 1 and the smallest patch $e^{-38}$ of run A.
+Cancellation in the endpoint sums requires 1024-bit arithmetic. Increasing precision to 2048 bits left all 26 printed digits unchanged for 12 layers and degree 4, and for 16 layers, degree 14, slope 1 and nominal edge scale $e^{-38}$.
 
-\emph{The scaling.} The diagonal entries of $H$ are the energies of the trial functions. A small patch has a large energy, and in run A the largest entry is $1.4\cdot10^{20}$ times the smallest. Double precision has 16 digits. The division by the diagonal removes this range: the condition number of the scaled matrix is 2\,680 in run A. For 12 layers and degree 4, where the full matrix was made, the eigenvalues of the scaled matrix are between $0.018$ and $11.5$, far above the rounding errors.
+In run A the diagonal spans a factor of $1.4\cdot10^{20}$. Scaling gives condition number 2\,680. On the 12-layer, degree-4 mesh the eigenvalues of the scaled matrix range from 0.018 to 11.5.
 
-\emph{The test.} The gain \eqref{eq:gain} of a step has the sign of the energy $d^{\T}Hd$. All 674 gains of run B are positive, and all 699 gains of a second run with the parameters of run A. For 12 layers and degree 4, the bound of each of the 191 steps of the first round was also calculated directly from its charge, with the product in double-double. Each bound is above the bound before it. The rise of the first step agrees with its gain to 16 digits. The last rises, near $10^{-26}$, agree with their gains to about 3 digits: they are differences of two bounds that are equal in 25 digits.
+All 674 gains in run B and all 699 in the repeat of A were positive. Direct double-double evaluation of \eqref{eq:bk} confirmed strict increase over the 191 first-round steps at 12 layers and degree 4. Differences between successive values agreed with the gains to 16 digits at the first step and about three digits near the final gains of $10^{-26}$.
 
 \subsection{More Digits Than Double Precision}
-The steps run in double precision. Three more facts give $\kappa$ beyond its 16 digits.
+The two rounds use double precision for the steps and one double-double product after each round. Evaluating \eqref{eq:bk} for the final charge retains the residual term. In run A the change in capacitance after the second round was $5\cdot10^{-25}$.
 
-\emph{The last bound does not depend on the steps.} The program calculates $6\,(2\,m^{\T}C - C^{\T}HC)$ for the last charge with the product in double-double. This is a lower bound for each symmetric $C$. An error of the steps can decrease it, but cannot put it above $\kappa_M$.
+Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this orthogonality. Figure~\ref{fig:cg} instead reconstructs the progress up to the last iterate by summing later gains \cite{strakos}. This avoids subtracting two nearly equal capacitances to resolve a small solver error.
 
-\emph{The error of $\kappa$ is the square of the error of $C$.} The first round of steps, in double precision, brings the residual to $10^{-13}$, and that gives $\kappa$ to $5\cdot10^{-25}$ in run A. A second round starts from the residual of the first, computed in double-double, and adds its result. Two products in double-double are all the high precision that the solver needs.
+\section{Programs and Cost Estimates}
+\label{app:cost}
+\subsection{Reproducibility}
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{Julia sources} and the \href{https://doi.org/\recorddoi}{archived paper and programs} document the runs. Version 8 introduces both methods through Gauss's minimum-energy principle and moves the integral formulas, mesh analysis and floating-point checks to appendices.
 
-\emph{The bound of a step is the last bound less the gains of the later steps.} In exact arithmetic it is also $6\,m^{\T}C_k$, because $C_k^{\T} r_k = 0$. Floating point does not keep this orthogonality, so the program does not use the short formula. The sum of the gains \eqref{eq:gain} stays correct \cite{strakos}. The gains are small numbers with full relative accuracy, so their sum gives the error of a step also where it is far below the rounding of $\kappa$. Fig.~\ref{fig:cg} uses this.
+With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines.
 
-The two methods agree: to 24 digits for 12 layers and degree 4, with the same Gaussian sum, and in all 18 digits of Table~\ref{tab:patches} for 20 layers and degree 8.
+On a 32-thread desktop (Core i9-13900K, 64~GB) the shell tables take about 2 minutes, most of it for $n = 512$, and the first six rows of Table~\ref{tab:patches} take 8 minutes. The last row needs 19 minutes and about 30~GB. Run A of Table~\ref{tab:runs} takes 16 minutes with Julia 1.13, and run B takes 15 minutes.
 
-\subsection{A Wider Gaussian Sum}
-More digits need more of the Gaussian sum. The sum of the Cholesky runs starts at $t = e^{-42}$. The part below that is about $e^{-42}$ of each energy, and it is positive. Without it the energies are too small and $\kappa_N$ is too large. With the start at $e^{-56}$ the value for 12 layers decreases by $2.7\cdot10^{-19}$, and a start at $e^{-70}$ changes nothing more. The upper end has the same effect, $2.8\cdot10^{-20}$ for an end at $e^{52}$ in place of $e^{44}$. So the values of Table~\ref{tab:patches} are about $3\cdot10^{-19}$ too high. This is inside the error of $10^{-18}$ that was stated for them, but beyond the 18th digit those values are not lower bounds. The new program sums from $e^{-56}$ to $e^{60}$ with the step $0.1$: 1\,161 Gaussians.
+\subsection{Scaling beyond 20 decimals}
+Only the 20-digit row of Table~\ref{tab:digits} was measured. For a target of $D$ decimal places, the model uses top degree $D-6$, allowing one degree per extra digit. The outermost layer contributes an error proportional to its width to the power $4/3$. Each extra digit therefore requires an increase of $0.86$ in mesh depth $T$, with $1.44$ layers per unit of $T$.
 
-\subsection{The Runs}
-The program \texttt{cg.jl} takes the tables from \texttt{patches.jl}, so the two programs cannot differ in the system. Table~\ref{tab:runs} gives two runs with different meshes and degrees. Each value is the bound of the last charge after the second round. The two rounds differ by $5\cdot10^{-25}$ in run A and by $3\cdot10^{-25}$ in run B. The bounds are
-\begin{align}
-\kappa_A &= 0.660\,678\,154\,099\,567\,999\,152\,95, \\
-\kappa_B &= 0.660\,678\,154\,099\,567\,999\,155\,72 .
-\end{align}
-Both are lower bounds, and they differ by $2.8\cdot10^{-21}$. This agrees with the laws of the section before: run A has an error of about $3\cdot10^{-21}$ from its degree, and run B an error of about $10^{-21}$ from its mesh.
-
-A second run with the parameters of run A gave the same bound in all 23 digits. It needed 421 and 278 steps, and the peak memory in Table~\ref{tab:runs} is from it. The number of steps can change by a few from run to run, because the tasks add the Gaussians in a different order and the rounding differs.
-
-\begin{table}[!t]
-\caption{Two Runs of the Conjugate Gradient Method}
-\label{tab:runs}
-\centering
-\begin{tabular}{lrr}
-\toprule
- & Run A & Run B\\
-\midrule
-Layers, top degree & 27, 14 & 26, 15\\
-Smallest patch & $e^{-38}$ & $e^{-36}$\\
-Edge functions $N$ & 268 & 259\\
-Unknowns & 36\,046 & 33\,670\\
-Tables & 374 s & 395 s\\
-Steps, first round & 421 & 415\\
-Steps, second round & 277 & 259\\
-One product & 0.85 s & 0.73 s\\
-One product, double-double & 14 s & 14 to 15 s\\
-Total & 16 min & 15 min\\
-Peak memory & 24 GB & 22 GB\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Memory}
-The tables are $KN^2$ numbers, in double-double and in double: 24 bytes each. For run A this is 2.0~GB, where the matrix $H$ would need 10~GB. For the largest Cholesky run it would be 3.3~GB in place of 28~GB. The peak of a run is higher, 22 to 24~GB, because the integrals in one variable are made with 1024-bit numbers on 32 threads. The memory is no limit now. The time is.
-
-\section{More Digits}
-What would more digits cost on the same computer? Table~\ref{tab:digits} gives estimates from scaling laws. These runs were not made.
-\begin{itemize}
-\item Each degree gains a factor of about 10: the top degree is the number of digits minus 6.
-\item The share of the last layer is its size to the power $4/3$: each digit needs the mesh depth $T$ larger by $0.86$, and $1.44$ layers for each unit of $T$.
-\item The edge functions $N$ then grow like the square of the digits, and the unknowns like the 4th power.
-\item The step of the Gaussian sum decreases like 1/digits and its range grows like the digits, so the Gaussians grow like the square.
-\item The table time grows like the 9th power of the digits, the time of the steps like the 10th, and the memory like the 6th.
-\end{itemize}
+Under these assumptions the number of functions along an edge grows as $D^2$ and the number of independent coefficients as $D^4$. The Gaussian log step scales as $1/D$ and its log range as $D$, giving order $D^2$ Gaussians. The projected costs grow as $D^9$ for table construction, $D^{10}$ for the iterations and $D^6$ for table storage.
 
 \begin{table}[!t]
 \caption{Estimates for More Digits. Only the First Row Was Run}
@@ -628,56 +648,37 @@ Digits & $I$, deg. & Unknowns & Gauss. & Tables & Steps & Memory & Total\\
 \end{tabular}
 \end{table}
 
-The Cholesky method would need 50~GB, 200~GB, 1.9~TB and 10~TB for the matrix of the last four rows. The rows for 25 and 30 digits are possible with the program as it is: one hour, and one night. From 31 digits on, double-double is not sufficient for the last residual. The rows for 40 and 50 digits do not fit into 64~GB. They would need the tables in double precision only, half of each symmetric table, and the high precision tables made again for the last residual: about 13~GB and 48~GB. The products of \texttt{cg.jl} reach about a quarter of the speed of the processor, so the time of the steps can decrease 3 to 4 times. The time of the tables cannot decrease so easily. Forty digits are a project of days, and fifty digits are not practical with this method on one desktop. And each of these values needs a second run with a different mesh before its digits can be trusted.
+Dense storage for the four projected meshes would require 50~GB, 200~GB, 1.9~TB and 10~TB. The matrix-free estimates for 25 and 30 digits fit in 64~GB. Beyond 30 digits the final residual would need higher precision. Storing only one triangle in double precision and rebuilding the high-precision tables for refinement would reduce the 40- and 50-digit storage estimates to about 13 and 48~GB. The current matrix products reach about a quarter of processor peak. Even faster products leave table construction as a significant cost. Each projected value would require a second mesh to assess accuracy.
 
-\section{The Result}
-The result is \eqref{eq:result}. The two conjugate gradient runs give the lower bounds $\kappa_A$ and $\kappa_B$. Each is a little low: the first by about $3\cdot10^{-21}$ from its degree, the second by about $10^{-21}$ from its mesh. These two numbers are estimates from the scaling laws, not measurements. From the bounds and the estimates we take the value \eqref{eq:result} and assume an error of $10^{-20}$. It is an estimate, not a proved bound. The nearest double is 0.660678154099568.
-
-The Cholesky runs agree with this. Their result, in version 1 of this paper, was $0.660\,678\,154\,099\,568\,000 \pm 10^{-18}$, and the new value is inside that range. The best of them, less the $3\cdot10^{-19}$ of its short Gaussian sum, is about $5\cdot10^{-20}$ below the new value. That is the effect of its larger smallest patch, $e^{-32}$.
-
-These numerical parameters could spoil the last digits.
-\begin{itemize}
-\item The smallest patch. The mesh of the Cholesky runs stops at $e^{-32}$ from the edge, and with two more layers their result moves by $2\cdot10^{-19}$. The two new runs stop at $e^{-38}$ and $e^{-36}$. Their difference of $2.8\cdot10^{-21}$ contains this effect.
-\item The step of the Gaussian sum. The steps $0.12$ and $0.10$ agree to $5\cdot10^{-22}$, and the new runs use $0.10$, with an error bound 4\,000 times smaller than that of $0.12$. The nodes $t_k$ are exact: the programs keep $\ln t_k$ as a rational number and calculate $t_k$ with 1024-bit numbers.
-\item The range of the Gaussian sum. The range $e^{-42} \le t \le e^{44}$ of the Cholesky runs makes their values $3\cdot10^{-19}$ too high. The new range is $e^{-56} \le t \le e^{60}$. For 12 layers a start at $e^{-70}$ changes no digit of 24.
-\item The solver. The two rounds of the conjugate gradient method differ by $5\cdot10^{-25}$ in run A and by $3\cdot10^{-25}$ in run B.
-\end{itemize}
-The value agrees with the best published one, $0.66067815409957$ \cite{helsing}, in all its digits.
-
-\section{The Programs}
-The three programs are plain Julia with threads, without packages. They are at \url{https://github.com/ahrvoje/blog/tree/main/cube}, and with this paper in its record at the DOI above. The program \texttt{shells.jl} makes Tables~\ref{tab:cumulative} and \ref{tab:boundary}. The matrix is assembled over the orbits of the 48 symmetries. The values $Q_n$ are refined to 28 digits with double-double residuals, so that the extrapolation does not amplify rounding errors. The program \texttt{patches.jl} makes Table~\ref{tab:patches}. The integrals in one variable cancel strongly and use 1024-bit numbers. The matrix $H$ and its Cholesky factor are in double precision, and the solution is refined with double-double residuals. The program \texttt{cg.jl} makes Table~\ref{tab:runs}. It includes \texttt{patches.jl} for the mesh and the tables, and it adds the products without the matrix, the steps in double precision and the residual in double-double.
-
-On a 32-thread desktop (Core i9-13900K, 64~GB) the shell tables take about 2 minutes, most of it for $n = 512$, and the first six rows of Table~\ref{tab:patches} take 8 minutes. The last row needs 19 minutes and about 30~GB. Run A of Table~\ref{tab:runs} takes 16 minutes with Julia 1.13, and run B takes 15 minutes.
-
-\section{Prior Art}
-Is this new? The idea is not. It is the Rayleigh--Ritz method: restrict a variational problem to a finite family and solve a linear system. Each part has a name and a history.
-
-The energy principle \eqref{eq:principle} is due to Gauss and Thomson; for the capacity it is the base of \cite{polya}. A finite family with the matrix of energies is Maxwell's method of subareas \cite{maxwell}, in electrical engineering the method of moments \cite{harrington}, and with the energy as the scalar product the Galerkin boundary element method. The formula \eqref{eq:bound} with its error identity is in \cite{betcke}. The energy \eqref{eq:shell} of two overlapping shells is, up to a factor, the trace of the Rotne--Prager--Yamakawa tensor of hydrodynamics \cite{zuk}; there the same sum over the inverse matrix gives the hydrodynamic radius of a chain of beads. The series \eqref{eq:series} is Cholesky, Gram--Schmidt and Parseval. Patches graded in a fixed ratio toward the edges, with polynomials on them, are the $hp$ boundary element method \cite{gui,sauter}, which is known to converge exponentially for such densities \cite{babuska,heuer}. The conjugate gradient method is from \cite{hestenes}, and a solver that uses only products with the matrix is the usual way to solve a large boundary element system \cite{sauter}. That its steps give lower bounds of $m^{\T}H^{-1}m$, and how to get upper bounds, is in \cite{golub,golubbook}. The sum of Gaussians \eqref{eq:gauss} is a standard tool as well \cite{stenger,beylkin}.
-
-What can be particular to this paper is the combination: the nested shell family in this order as an explicit series, and the patch system with all integrals reduced to $\erf$. We did not find the shell series in the literature, and a short search showed no published value of $\kappa$ with more than 14 digits. Neither search was complete, and we do not claim that anything here is new.
-
-The lower bounds are exact statements about exact arithmetic. That the bounds converge to $\kappa$, and how many digits are final, rests here on the numbers: on the agreement of runs with different meshes, degrees and parameters, on the agreement of the two solvers, and on the agreement with the 13 digits of \cite{helsing}.
+\subsection{Relation to earlier formulations}
+Restricting Gauss's principle to a finite charge basis yields Maxwell's method of subareas \cite{maxwell}, an instance of the method of moments \cite{harrington}. The overlapping-shell interaction is proportional to the trace of the Rotne--Prager--Yamakawa tensor \cite{zuk}. Here the grid order fixes the shell series, and each Gaussian spatial integral for the graded patches reduces to endpoint values.
 
 \begin{thebibliography}{99}
 \bibitem{helsing} J. Helsing and K.-M. Perfekt, ``On the polarizability and capacitance of the cube,'' \emph{Appl. Comput. Harmon. Anal.}, vol.~34, no.~3, pp.~445--468, 2013.
-\bibitem{polya} G. P\'olya and G. Szeg\H{o}, \emph{Isoperimetric Inequalities in Mathematical Physics}. Princeton, NJ, USA: Princeton Univ. Press, 1951.
+\bibitem{gauss} C. F. Gauss, \href{https://textgridrep.org/browse/4bj80.0}{\emph{Allgemeine Lehrs\"atze in Beziehung auf die im verkehrten Verh\"altnisse des Quadrats der Entfernung wirkenden Anziehungs- und Abstossungs-Kr\"afte}}. Leipzig, Germany: Weidmannsche Buchhandlung, 1840, arts.~30--32.
+\bibitem{polya} G. P\'olya and G. Szeg\H{o}, \href{https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55}{\emph{Isoperimetric Inequalities in Mathematical Physics}}. Princeton, NJ, USA: Princeton Univ. Press, 1951, Secs.~2.8--2.9.
 \bibitem{maxwell} J. C. Maxwell, \emph{A Treatise on Electricity and Magnetism}. Oxford, U.K.: Clarendon Press, 1873.
 \bibitem{harrington} R. F. Harrington, \emph{Field Computation by Moment Methods}. New York, NY, USA: Macmillan, 1968.
-\bibitem{betcke} T. Betcke, A. Haberl, and D. Praetorius, ``Adaptive boundary element methods for the computation of the electrostatic capacity on complex polyhedra,'' \emph{J. Comput. Phys.}, vol.~397, Art. no. 108837, 2019.
-\bibitem{zuk} P. J. Zuk, E. Wajnryb, K. A. Mizerski, and P. Szymczak, ``Rotne--Prager--Yamakawa approximation for different-sized particles in application to macromolecular bead models,'' \emph{J. Fluid Mech.}, vol.~741, Art. no. R5, 2014.
-\bibitem{stenger} F. Stenger, \emph{Numerical Methods Based on Sinc and Analytic Functions}. New York, NY, USA: Springer, 1993.
-\bibitem{beylkin} G. Beylkin and L. Monz\'on, ``Approximation by exponential sums revisited,'' \emph{Appl. Comput. Harmon. Anal.}, vol.~28, no.~2, pp.~131--149, 2010.
+\bibitem{betcke} T. Betcke, A. Haberl, and D. Praetorius, ``\href{https://arxiv.org/pdf/1901.08393}{Adaptive boundary element methods for the computation of the electrostatic capacity on complex polyhedra},'' \emph{J. Comput. Phys.}, vol.~397, Art. no. 108837, 2019.
+\bibitem{richardson1911} L. F. Richardson, ``The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam,'' \emph{Phil. Trans. Roy. Soc. A}, vol.~210, pp.~307--357, 1911, doi: 10.1098/rsta.1911.0009.
+\bibitem{richardson} L. F. Richardson and J. A. Gaunt, ``The deferred approach to the limit,'' \emph{Phil. Trans. Roy. Soc. A}, vol.~226, pp.~299--361, 1927, doi: 10.1098/rsta.1927.0008.
+\bibitem{sidi} A. Sidi, \emph{Practical Extrapolation Methods: Theory and Applications}. Cambridge, U.K.: Cambridge Univ. Press, 2003, ch.~1.
+\bibitem{rheinboldt} I. Babu\v{s}ka and W. C. Rheinboldt, ``Error estimates for adaptive finite element computations,'' \emph{SIAM J. Numer. Anal.}, vol.~15, no.~4, pp.~736--754, 1978, doi: \href{https://doi.org/10.1137/0715049}{10.1137/0715049}.
+\bibitem{bonito} A. Bonito, C. Canuto, R. H. Nochetto, and A. Veeser, ``Adaptive finite element methods,'' \emph{Acta Numer.}, vol.~33, pp.~163--485, 2024, doi: \href{https://doi.org/10.1017/S0962492924000011}{10.1017/S0962492924000011}.
 \bibitem{nedelec} J.-C. N\'ed\'elec and J. Planchard, ``Une m\'ethode variationnelle d'\'el\'ements finis pour la r\'esolution num\'erique d'un probl\`eme ext\'erieur dans $\mathbf{R}^3$,'' \emph{Rev. Fran\c{c}aise Automat. Informat. Recherche Op\'erationnelle}, vol.~7, no.~R3, pp.~105--129, 1973.
 \bibitem{hsiao} G. C. Hsiao and W. L. Wendland, ``A finite element method for some integral equations of the first kind,'' \emph{J. Math. Anal. Appl.}, vol.~58, no.~3, pp.~449--481, 1977.
-\bibitem{reitan} D. K. Reitan and T. J. Higgins, ``Calculation of the electrical capacitance of a cube,'' \emph{J. Appl. Phys.}, vol.~22, no.~2, pp.~223--226, 1951.
 \bibitem{gui} W. Gui and I. Babu\v{s}ka, ``The $h$, $p$ and $h$-$p$ versions of the finite element method in 1 dimension. Part II,'' \emph{Numer. Math.}, vol.~49, pp.~613--657, 1986.
-\bibitem{babuska} I. Babu\v{s}ka, B. Q. Guo, and E. P. Stephan, ``On the exponential convergence of the $h$-$p$ version for boundary element Galerkin methods on polygons,'' \emph{Math. Methods Appl. Sci.}, vol.~12, pp.~413--427, 1990.
-\bibitem{heuer} N. Heuer, M. Maischak, and E. P. Stephan, ``Exponential convergence of the $hp$-version for the boundary element method on open surfaces,'' \emph{Numer. Math.}, vol.~83, pp.~641--666, 1999.
 \bibitem{sauter} S. A. Sauter and C. Schwab, \emph{Boundary Element Methods}. Berlin, Germany: Springer, 2011.
+\bibitem{heuer} N. Heuer, M. Maischak, and E. P. Stephan, ``Exponential convergence of the $hp$-version for the boundary element method on open surfaces,'' \emph{Numer. Math.}, vol.~83, pp.~641--666, 1999.
+\bibitem{reitan} D. K. Reitan and T. J. Higgins, ``Calculation of the electrical capacitance of a cube,'' \emph{J. Appl. Phys.}, vol.~22, no.~2, pp.~223--226, 1951.
 \bibitem{hestenes} M. R. Hestenes and E. Stiefel, ``Methods of conjugate gradients for solving linear systems,'' \emph{J. Res. Nat. Bur. Standards}, vol.~49, no.~6, pp.~409--436, 1952.
-\bibitem{strakos} Z. Strako\v{s} and P. Tich\'y, ``On error estimation in the conjugate gradient method and why it works in finite precision computations,'' \emph{Electron. Trans. Numer. Anal.}, vol.~13, pp.~56--80, 2002.
 \bibitem{golub} G. H. Golub and G. Meurant, ``Matrices, moments and quadrature II; how to compute the norm of the error in iterative methods,'' \emph{BIT}, vol.~37, no.~3, pp.~687--705, 1997.
 \bibitem{golubbook} G. H. Golub and G. Meurant, \emph{Matrices, Moments and Quadrature with Applications}. Princeton, NJ, USA: Princeton Univ. Press, 2010.
+\bibitem{stenger} F. Stenger, \emph{Numerical Methods Based on Sinc and Analytic Functions}. New York, NY, USA: Springer, 1993.
+\bibitem{beylkin} G. Beylkin and L. Monz\'on, ``Approximation by exponential sums revisited,'' \emph{Appl. Comput. Harmon. Anal.}, vol.~28, no.~2, pp.~131--149, 2010.
+\bibitem{babuska} I. Babu\v{s}ka, B. Q. Guo, and E. P. Stephan, ``On the exponential convergence of the $h$-$p$ version for boundary element Galerkin methods on polygons,'' \emph{Math. Methods Appl. Sci.}, vol.~12, pp.~413--427, 1990.
+\bibitem{strakos} Z. Strako\v{s} and P. Tich\'y, ``On error estimation in the conjugate gradient method and why it works in finite precision computations,'' \emph{Electron. Trans. Numer. Anal.}, vol.~13, pp.~56--80, 2002.
+\bibitem{zuk} P. J. Zuk, E. Wajnryb, K. A. Mizerski, and P. Szymczak, ``Rotne--Prager--Yamakawa approximation for different-sized particles in application to macromolecular bead models,'' \emph{J. Fluid Mech.}, vol.~741, Art. no. R5, 2014.
 \end{thebibliography}
 
 \end{document}
