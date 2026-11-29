@@ -22,7 +22,7 @@
 
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
 \hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham and Fable 5.2}}
-\newcommand{\recorddoi}{10.5281/zenodo.24632257}
+\newcommand{\recorddoi}{10.5281/zenodo.24665293}
 
 \markboth{}{}
 
@@ -31,16 +31,16 @@
 \title{The Capacitance of a Cube}
 
 \author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}) and Fable~5.2\\[3pt]
-Version 8, November 28, 2026\\[3pt]
+Version 9, November 30, 2026\\[3pt]
 \href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
 \maketitle
 
 \begin{abstract}
-For a conducting cube at unit potential, the total charge and Coulomb energy of a trial distribution give a lower bound on the normalized capacitance. The gap equals the squared energy norm of the difference between the equilibrium and trial charge distributions. Nested spherical shells yield an infinite series of nonnegative algebraic terms. Extrapolation of a cheaper outer-shell sequence gives an absolute error of about $3\cdot10^{-8}$ on grids through 512 cells per edge. For higher accuracy, an $hp$ Galerkin boundary element method resolves the surface charge with patch widths and polynomial degrees chosen to balance the estimated local errors. A dense Cholesky solve gives 18 decimal places. A matrix-free conjugate gradient solve uses the same spatial integrals and preserves the symmetry of the trial charge. Two choices of mesh and polynomial degree give the normalized capacitance $0.660\,678\,154\,099\,567\,999\,16$ with an estimated absolute uncertainty of $10^{-20}$. The runs differ by $2.8\cdot10^{-21}$ and take 15--16 minutes on a 64~GB desktop. The uncertainty follows from convergence tests. A rigorous two-sided enclosure of the continuum value remains open here.
+For a conducting cube at unit potential, the total charge and Coulomb energy of a trial distribution give a lower bound on the normalized capacitance. The gap equals the squared energy norm of the difference between the equilibrium and trial charge distributions. Nested spherical shells yield an infinite series of nonnegative algebraic terms. Extrapolation of a cheaper outer-shell sequence gives an absolute error of about $3\cdot10^{-8}$ on grids through 512 cells per edge. For higher accuracy, an $hp$ Galerkin boundary element method resolves the surface charge with patch widths and polynomial degrees chosen to balance the estimated local errors. A dense Cholesky solve gives 18 decimal places. A matrix-free conjugate gradient solve uses the same spatial integrals and preserves the symmetry of the trial charge. Two choices of mesh and polynomial degree agree to $2.8\cdot10^{-21}$ and take 15--16 minutes on a 64~GB desktop. The matrix products are then moved to a consumer graphics processor as exact 8-bit integer products by the Ozaki scheme~II. Six finer meshes, two of which measure the mesh error directly, give the normalized capacitance $0.660\,678\,154\,099\,567\,999\,156\,290\,15$ with an estimated absolute uncertainty of $10^{-27}$. The uncertainty follows from convergence tests. A rigorous two-sided enclosure of the continuum value remains open here.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Capacitance, cube, variational method, method of moments, boundary elements, $hp$ version, Cholesky factorization, conjugate gradient method, series acceleration.
+Capacitance, cube, variational method, method of moments, boundary elements, $hp$ version, Cholesky factorization, conjugate gradient method, series acceleration, graphics processing unit, Ozaki scheme.
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -48,7 +48,7 @@ Capacitance, cube, variational method, method of moments, boundary elements, $hp
 
 \begin{align}
 C_{\text{cube}} &= 4\pi\varepsilon_0\, s\,\kappa, \nonumber\\
-\kappa &= 0.660\,678\,154\,099\,567\,999\,16 \pm 10^{-20}.
+\kappa &= 0.660\,678\,154\,099\,567\,999\,156\,290\,15 \pm 10^{-27}.
 \label{eq:result}
 \end{align}
 
@@ -363,14 +363,63 @@ Peak memory & 24 GB & 22 GB\\
 \end{tabular}
 \end{table}
 
-The second correction changes the values by $5\cdot10^{-25}$ and $3\cdot10^{-25}$, respectively. The two discretizations differ by $2.8\cdot10^{-21}$. At 20 decimal places, A rounds to a final pair of digits 15 and B to 16. The estimated degree error in A is about $3\cdot10^{-21}$ and the estimated mesh error in B is about $10^{-21}$. These estimates and the kernel tests in Appendix~\ref{sec:recipe} support the uncertainty in \eqref{eq:result}. The variational principle bounds the discrete iteration from above by $\kappa_M$. Neither that inequality nor agreement of the runs supplies a rigorous two-sided continuum error bound.
+The second correction changes the values by $5\cdot10^{-25}$ and $3\cdot10^{-25}$, respectively. The two discretizations differ by $2.8\cdot10^{-21}$. At 20 decimal places, A rounds to a final pair of digits 15 and B to 16. The estimated degree error in A is about $3\cdot10^{-21}$ and the estimated mesh error in B is about $10^{-21}$. These estimates and the kernel tests in Appendix~\ref{sec:recipe} support the 20-decimal value $0.660\,678\,154\,099\,567\,999\,16$ with an uncertainty of $10^{-20}$. The variational principle bounds the discrete iteration from above by $\kappa_M$. Neither that inequality nor agreement of the runs supplies a rigorous two-sided continuum error bound.
 
 With the same Gaussian sum the direct and iterative solvers agree to 24 digits on the 12-layer, degree-4 test. On the 20-layer, degree-8 test they agree in the 18 digits shown in Table~\ref{tab:patches}. A repeat of run A reproduced all 23 digits printed above. It required 421 and 278 steps and supplied the 24~GB peak in Table~\ref{tab:runs}. Parallel summation order accounts for small changes in step count.
 
 Run A stored 2.0~GB of tables in double and double-double precision. A dense matrix on the same mesh would occupy about 10~GB. Peak process memory was higher while 32 threads evaluated the tables in 1024-bit arithmetic. On a Core i9-13900K with 64~GB, table generation took 374~s of the 16-minute run. Most remaining time went into repeated matrix products. Appendix~\ref{app:cost} gives reproduction parameters and cost estimates for finer meshes.
 
+\section{Exact Integer Products on a Graphics Processor}
+\label{sec:gpu}
+The conjugate gradient solver spends its time in the products $A_tCA_t$, and its final residual needs quadruple precision. A consumer graphics processor (GPU) has little double-precision throughput. Scheme~II of Ozaki, Uchino and Imamura \cite{ozaki2,uchino} obtains both precisions from 8-bit integer (INT8) matrix products. It follows the error-free transformation of \cite{ozaki1}. The matrices are scaled to integers and multiplied modulo pairwise coprime moduli $p_j\le256$, with INT8 residues and exact 32-bit sums. The Chinese remainder theorem then gives the exact integer product. The number of products grows linearly with the number of bits.
+
+\subsection{One integer sum over all Gaussians}
+A diagonal matrix $D$ of powers of two scales the system to a diagonal near one. With $\hat A_t=\sqrt{2w_t(1+e^{-t^2})}\,DA_tD$ and $\hat C=D^{-1}CD^{-1}$, the rounded matrices $2^a\hat A_t$ and $2^c\hat C$ are integer matrices, and
+\begin{equation}
+\sum_t \hat A_t\,\hat C\,\hat A_t
+\end{equation}
+is evaluated without rounding. The $K$ tables are stacked in one tall matrix $Q$. The first product $V=Q\hat C$ gives all $\hat A_t\hat C$. The matrix $V$ is reordered to a tall matrix $X$ whose row index is the pair (Gaussian, column), and the second product $X^{\T}Q$ then also performs the sum over $t$. Between the two products the GPU only reduces the 32-bit sums to residues. The Chinese remainder theorem is applied once, to the final $N\times N$ matrix. Because the integer sum is exact, the product of a symmetric matrix is symmetric in all bits and does not depend on the order of parallel summation.
+
+The steps use 60-bit tables and a 60-bit search direction, which requires 25 moduli. The residual in quadruple precision uses all 54 pairwise coprime moduli up to 256. Their product has 363 bits and allows 118 bits for the tables and for the charge. The 32-bit sums limit one chunk of the second product to about 300 Gaussians. A bound on the integer sum, computed from the row sums of the tables, fixes the number of moduli. The two rank-2 terms cost $KN^2$ operations and use a batched double-precision product on the GPU. The charge is accumulated in double-double. When the recursive residual reaches $10^{-6}$ and $10^{-11}$ of its initial value, the true residual in quadruple precision replaces it and the iteration continues without restart \cite{vorst}. The integrals in one variable remain on the processor.
+
+On an NVIDIA GeForce RTX 4080 with 16~GB, the two INT8 products of one chunk run at 70 and 83~TFLOPs, counting two operations per multiplication with addition. The same products run at 31 and 20~TFLOPs in single precision and at 0.75 and 0.72~TFLOPs in double precision.
+
+\subsection{Runs and accuracy}
+Table~\ref{tab:gpu} lists six runs. C and D follow the scaling rules of Appendix~\ref{app:cost} for 24 digits. E repeats C with the top degree lowered by one, and F repeats D with the mesh depth $T$ lowered by one. G and H are finer in degree and in depth. The Gaussian sum extends from $e^{-64}$ to $e^{60}$ in runs C--F and from $e^{-66}$ to $e^{66}$ in G and H. Every run ends when the true residual in quadruple precision is below $3\cdot10^{-15}$ of its initial value. The finest runs give
+
+\begin{align}
+\kappa_G &= 0.660\,678\,154\,099\,567\,999\,156\,290\,144\,4, \nonumber\\
+\kappa_H &= 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,5 .
+\end{align}
+
+\begin{table}[!t]
+\caption{Six Runs with Exact Integer Products on the GPU}
+\label{tab:gpu}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Run & $I$, deg., $T$ & Unknowns & Gauss. & Steps & Solver & $\kappa_H-\kappa_M$\\
+\midrule
+C & 32, 18, 22 & 73\,536 & 1\,365 & 594 & 150 s & $1.22\cdot10^{-25}$\\
+D & 31, 19, 21 & 68\,635 & 1\,489 & 585 & 148 s & $1.17\cdot10^{-25}$\\
+E & 32, 17, 22 & 70\,500 & 1\,365 & 587 & 150 s & $1.27\cdot10^{-24}$\\
+F & 31, 19, 20 & 68\,635 & 1\,489 & 582 & 170 s & $1.47\cdot10^{-24}$\\
+G & 34, 20, 23 & 96\,141 & 1\,717 & 632 & 243 s & $1.12\cdot10^{-27}$\\
+H & 35, 21, 24 & 108\,811 & 1\,585 & 647 & 265 s & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each run is a lower bound of its discrete system, so the question is the distance of run H from $\kappa$. Run E lies $1.15\cdot10^{-24}$ below C. With the factor of about 11 per degree seen in Table~\ref{tab:patches}, the degree of C leaves $1.1\cdot10^{-25}$. Run F lies $1.35\cdot10^{-24}$ below D. With the factor $e^{8/3}=14.4$ per unit of mesh depth from Appendix~\ref{app:cost}, the edge resolution of D leaves $1.0\cdot10^{-25}$. These two measured numbers predict the remaining runs. They place C and D $1.1\cdot10^{-25}$ below $\kappa$, and run H exceeds them by $1.2\cdot10^{-25}$. They place G $1.3\cdot10^{-27}$ and H $1.1\cdot10^{-28}$ below $\kappa$, which predicts a difference of $1.2\cdot10^{-27}$ between G and H. The measured difference is $1.12\cdot10^{-27}$.
+
+The estimated mesh error of run H is therefore $10^{-28}$. Its other errors are smaller. The iteration leaves about $2\cdot10^{-29}$ by the square of the final residual. For a random symmetric matrix the product in quadruple precision differs from the double-double product of the processor program by $5\cdot10^{-29}$ of its size. The ends of the Gaussian sum omit about $2\cdot10^{-29}$ and $10^{-29}$, and G and H use the different log steps $1/13$ and $1/12$. Run H already exceeds $\ldots290\,145$, so the value rounds to $\ldots290\,15$ at 26 places, and a change of that digit would require an error 90 times the estimate. The uncertainty in \eqref{eq:result} is ten times the estimate. As before, the argument is a convergence test and not a two-sided enclosure, and all runs share one discretization and one table program.
+
+Run H takes 647 steps of 0.275~s and three products in quadruple precision of 22~s. It uses 14.6~GB of the 16~GB of GPU memory, of which 8.8~GB hold the INT8 residue tables of the steps, and 20.7~GB of main memory. On the same mesh the processor program needs 8.0~s for one double-precision product and 154~s for one double-double product on 32 threads. This gives an estimate of 94 minutes for the same iteration, against 4.2 minutes measured on the GPU. The tables of run H take 13 minutes on the processor.
+
 \section{Conclusion}
-The nested shell series represents the capacitance by algebraic terms. Extrapolation improves the outer-shell estimates, but the isotropic trial functions resolve edges slowly. Graded polynomial patches reduce this spatial error. For those patches Cholesky factorization supplies a direct check, while matrix-free conjugate gradient uses the positive-definite energy to measure progress at each step. The 20-decimal estimate in \eqref{eq:result} rests on changing the mesh and degree after the iteration error has fallen below their effect.
+The nested shell series represents the capacitance by algebraic terms. Extrapolation improves the outer-shell estimates, but the isotropic trial functions resolve edges slowly. Graded polynomial patches reduce this spatial error. For those patches Cholesky factorization supplies a direct check, while matrix-free conjugate gradient uses the positive-definite energy to measure progress at each step. The 20-decimal estimate of Section~\ref{sec:results} rests on changing the mesh and degree after the iteration error has fallen below their effect. Exact integer products on a graphics processor extend the same solver to meshes of $10^5$ unknowns. Runs that change one mesh property at a time measure the discretization error and give the 26-decimal value in \eqref{eq:result}.
 
 \appendices
 \section{Shell Energies and the Algebraic Recursion}
@@ -618,9 +667,9 @@ Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this o
 \section{Programs and Cost Estimates}
 \label{app:cost}
 \subsection{Reproducibility}
-The \href{https://github.com/ahrvoje/blog/tree/main/cube}{Julia sources} and the \href{https://doi.org/\recorddoi}{archived paper and programs} document the runs. Version 8 introduces both methods through Gauss's minimum-energy principle and moves the integral formulas, mesh analysis and floating-point checks to appendices.
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{Julia sources} and the \href{https://doi.org/\recorddoi}{archived paper and programs} document the runs. Version 8 introduced both methods through Gauss's minimum-energy principle and moved the integral formulas, mesh analysis and floating-point checks to appendices. Version 9 adds Section~\ref{sec:gpu}, the solver with exact integer matrix products on a graphics processor, and extends the result from 20 to 26 decimal places.
 
-With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines.
+With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines. For Table~\ref{tab:gpu}, \texttt{tables3.jl} writes the tables and \texttt{ozaki.jl} solves on the GPU with the package CUDA.jl. Run H is \texttt{tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280} followed by \texttt{ozaki.jl tH.bin 35 21 0.75}.
 
 On a 32-thread desktop (Core i9-13900K, 64~GB) the shell tables take about 2 minutes, most of it for $n = 512$, and the first six rows of Table~\ref{tab:patches} take 8 minutes. The last row needs 19 minutes and about 30~GB. Run A of Table~\ref{tab:runs} takes 16 minutes with Julia 1.13, and run B takes 15 minutes.
 
@@ -648,7 +697,7 @@ Digits & $I$, deg. & Unknowns & Gauss. & Tables & Steps & Memory & Total\\
 \end{tabular}
 \end{table}
 
-Dense storage for the four projected meshes would require 50~GB, 200~GB, 1.9~TB and 10~TB. The matrix-free estimates for 25 and 30 digits fit in 64~GB. Beyond 30 digits the final residual would need higher precision. Storing only one triangle in double precision and rebuilding the high-precision tables for refinement would reduce the 40- and 50-digit storage estimates to about 13 and 48~GB. The current matrix products reach about a quarter of processor peak. Even faster products leave table construction as a significant cost. Each projected value would require a second mesh to assess accuracy.
+Dense storage for the four projected meshes would require 50~GB, 200~GB, 1.9~TB and 10~TB. The matrix-free estimates for 25 and 30 digits fit in 64~GB. Beyond 30 digits the final residual would need higher precision. Storing only one triangle in double precision and rebuilding the high-precision tables for refinement would reduce the 40- and 50-digit storage estimates to about 13 and 48~GB. The current matrix products reach about a quarter of processor peak. Even faster products leave table construction as a significant cost. Each projected value would require a second mesh to assess accuracy. Section~\ref{sec:gpu} replaces these processor estimates for 24 to 26 digits by measured runs on a GPU.
 
 \subsection{Relation to earlier formulations}
 Restricting Gauss's principle to a finite charge basis yields Maxwell's method of subareas \cite{maxwell}, an instance of the method of moments \cite{harrington}. The overlapping-shell interaction is proportional to the trace of the Rotne--Prager--Yamakawa tensor \cite{zuk}. Here the grid order fixes the shell series, and each Gaussian spatial integral for the graded patches reduces to endpoint values.
@@ -679,6 +728,10 @@ Restricting Gauss's principle to a finite charge basis yields Maxwell's method o
 \bibitem{babuska} I. Babu\v{s}ka, B. Q. Guo, and E. P. Stephan, ``On the exponential convergence of the $h$-$p$ version for boundary element Galerkin methods on polygons,'' \emph{Math. Methods Appl. Sci.}, vol.~12, pp.~413--427, 1990.
 \bibitem{strakos} Z. Strako\v{s} and P. Tich\'y, ``On error estimation in the conjugate gradient method and why it works in finite precision computations,'' \emph{Electron. Trans. Numer. Anal.}, vol.~13, pp.~56--80, 2002.
 \bibitem{zuk} P. J. Zuk, E. Wajnryb, K. A. Mizerski, and P. Szymczak, ``Rotne--Prager--Yamakawa approximation for different-sized particles in application to macromolecular bead models,'' \emph{J. Fluid Mech.}, vol.~741, Art. no. R5, 2014.
+\bibitem{ozaki1} K. Ozaki, T. Ogita, S. Oishi, and S. M. Rump, ``Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications,'' \emph{Numer. Algorithms}, vol.~59, no.~1, pp.~95--118, 2012.
+\bibitem{ozaki2} K. Ozaki, Y. Uchino, and T. Imamura, ``\href{https://arxiv.org/abs/2504.08009}{Ozaki scheme II: A GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique},'' arXiv:2504.08009, 2025.
+\bibitem{uchino} Y. Uchino, K. Ozaki, and T. Imamura, ``\href{https://arxiv.org/abs/2508.03984}{High-performance and power-efficient emulation of matrix multiplication using INT8 matrix engines},'' arXiv:2508.03984, 2025.
+\bibitem{vorst} H. A. van der Vorst and Q. Ye, ``Residual replacement strategies for Krylov subspace iterative methods for the convergence of true residuals,'' \emph{SIAM J. Sci. Comput.}, vol.~22, no.~3, pp.~835--852, 2000.
 \end{thebibliography}
 
 \end{document}

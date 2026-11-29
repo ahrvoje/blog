@@ -2,7 +2,7 @@
 title: The capacitance of a cube
 date: 2026-11-22
 author: Hrvoje Abraham, Fable 5.2
-doi: 10.5281/zenodo.24632257
+doi: 10.5281/zenodo.24665293
 ---
 
 The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. No formula is known for $\kappa$, only numbers. I get
@@ -11,25 +11,27 @@ $$
 \small
 \begin{gathered}
 C_{\rm cube} = 4\pi\varepsilon_0 s\,\kappa,\\
-\kappa = 0.660\,678\,154\,099\,567\,999\,16 .
+\kappa = 0.660\,678\,154\,099\,567\,999\,156\,290\,15 .
 \end{gathered}
 $$
 
-I estimate an absolute uncertainty of $10^{-20}$ from two different meshes. [Technical paper (PDF)](cube_capacitance.pdf)
+The value is rounded to 26 places. I estimate an absolute uncertainty of $10^{-27}$, from six meshes that differ in polynomial degree and in edge resolution. The solver ran on one desktop graphics card, an NVIDIA GeForce RTX 4080 with 16 GB. [Technical paper (PDF)](cube_capacitance.pdf)
 
-The post has one principle and two results.
+The post has one principle and three results.
 
-**The energy principle.** Put any trial charge into the cube. Twice its total charge minus its Coulomb energy is a lower bound on $\kappa$, and the gap to $\kappa$ is the energy of the charge error. This is Gauss’s minimum-energy principle. Both parts look for the trial charge with the largest bound.
+**The energy principle.** Put any trial charge into the cube. Twice its total charge minus its Coulomb energy is a lower bound on $\kappa$, and the gap to $\kappa$ is the energy of the charge error. This is Gauss’s minimum-energy principle. All three parts use it: each looks for the trial charge with the largest bound.
 
 **[Part I](#part-i-an-algebraic-series-for-the-capacitance) is an algebraic infinite series.** The trial charge is on nested spherical shells. Each new shell adds one positive term, and the sum of all terms is $\kappa$. Each term is an algebraic number: it comes from rational numbers by arithmetic and square roots, with no integral. The series is too slow for decimals. After 299 593 terms the error is $0.0057$.
 
 **[Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) is a numerical hunt for decimals.** The trial charge is on rectangular patches on the faces, with a polynomial density on each patch. The patches become thin near the edges, where the density grows without bound. A dense Cholesky solver gives 18 decimals. A matrix-free conjugate gradient solver gives 20.
 
+**[Part III](#part-iii-twenty-six-decimals-on-a-graphics-card) moves the solver to a graphics card.** The same solver does its matrix products with 8-bit integers, exactly, by the Ozaki scheme II. Six finer meshes measure their own error and give 26 decimals. The solver takes 4 minutes for a mesh of 100 000 unknowns.
+
 ## A lower bound on the capacitance of the cube
 
 How much charge does it take to hold a unit cube at potential 1? In units where a point charge $q$ produces potential $q/r$ at distance $r$, the answer is the normalized capacitance $\kappa$. Let $\mu$ denote the equilibrium charge distribution. It tells us where the charge lies on the surface. Its total is $\kappa$, and its density grows without bound at the edges and corners.
 
-Both parts of this calculation use **Gauss’s minimum-energy principle for charge**, a form of Thomson’s principle. For a fixed amount of charge on an isolated conductor, the equilibrium distribution has the least Coulomb energy. Here the potential is fixed at 1 and the total charge is unknown. The same principle then gives a lower bound on $\kappa$ for each trial charge distribution. [Gauss (1840), §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő (1951), §2.8](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
+All three parts of this calculation use **Gauss’s minimum-energy principle for charge**, a form of Thomson’s principle. For a fixed amount of charge on an isolated conductor, the equilibrium distribution has the least Coulomb energy. Here the potential is fixed at 1 and the total charge is unknown. The same principle then gives a lower bound on $\kappa$ for each trial charge distribution. [Gauss (1840), §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő (1951), §2.8](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
 
 Choose a trial charge distribution $\nu$ in the cube or on its surface. Write $q(\nu)$ for its total charge. For the energy $E(\nu)$, use the Coulomb integral below. It counts each pair of charges in both orders, so it is twice the usual electrostatic energy.
 
@@ -62,7 +64,7 @@ $$
 
 For example, if $\sigma_j$ spreads one unit of charge uniformly over a shell, then $c_j$ is the total charge assigned to that shell. Which weights give the largest $B(\nu)$? Let $G_{ij}$ be the interaction energy of shapes $\sigma_i$ and $\sigma_j$, and let $b_i$ be the total charge of $\sigma_i$. The weights form the vector $c$ that solves $Gc=b$. At this solution the lower bound equals the total trial charge $b^{\mathsf T}c$.
 
-[Part I](#part-i-an-algebraic-series-for-the-capacitance) uses this bound twice. Nested shells give an increasing sequence of lower bounds. Using only the outer shells gives a cheaper sequence of bounds to extrapolate. The extrapolated estimate can exceed $\kappa$. [Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) places charge on surface patches and uses a finite Gaussian sum to approximate the Coulomb interaction. Dense Cholesky factorization maximizes the resulting discrete form of $B$. Conjugate gradient approaches the same maximum step by step. I vary the mesh and the Gaussian sum to estimate the remaining error in $\kappa$.
+[Part I](#part-i-an-algebraic-series-for-the-capacitance) uses this bound twice. Nested shells give an increasing sequence of lower bounds. Using only the outer shells gives a cheaper sequence of bounds to extrapolate. The extrapolated estimate can exceed $\kappa$. [Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) places charge on surface patches and uses a finite Gaussian sum to approximate the Coulomb interaction. Dense Cholesky factorization maximizes the resulting discrete form of $B$. Conjugate gradient approaches the same maximum step by step. Part III keeps the trial charge and the solver of Part II and does the matrix products with exact integer arithmetic on a graphics card, for finer meshes. I vary the mesh and the Gaussian sum to estimate the remaining error in $\kappa$.
 
 ## Part I. An algebraic series for the capacitance
 
@@ -689,6 +691,190 @@ The change on the second solver round is $5\cdot10^{-25}$ for A and $3\cdot10^{-
 
 Run A used 2.0 GB for its Gaussian tables. A dense matrix on that mesh would take about 10 GB. Peak memory reached 24 GB while the threads built the tables at 1024-bit precision. Of the 16 minutes, about six went into these tables and ten into the solve. The mesh resolves the charge where it changes fastest, and the matrix-free product lets each iteration reuse that work. [Programs and cost estimates](#e-programs-and-estimates-for-finer-meshes)
 
+## Part III. Twenty-six decimals on a graphics card
+
+The solver of Part II spends its time in matrix products. Part III keeps the method: the same patches, the same Gaussian sum, the same conjugate gradient steps. It moves the triple products $A_tCA_t$ to a graphics card (GPU), an NVIDIA GeForce RTX 4080 with 16 GB. There they are sums of 8-bit integers, and they are exact. A mesh of 100 000 unknowns then takes about 4 minutes on the GPU, and two such meshes give 26 decimals.
+
+### The Ozaki scheme II
+
+The *Ozaki scheme* makes an accurate matrix product from fast inexact ones. Ozaki, Ogita, Oishi and Rump (2012) split each matrix into slices of few bits, so that the floating-point product of two slices has no rounding error. They name this an *error-free transformation*. For $k$ slices it needs $k(k+1)/2$ products. [Ozaki, Ogita, Oishi and Rump (2012)](https://doi.org/10.1007/s11075-011-9478-1)
+
+*Scheme II* of Ozaki, Uchino and Imamura (2025) replaces the slices by remainders. It has three steps.
+
+1. *Scale.* Multiply the rows and the columns by powers of two and round, so that the two matrices have integer entries.
+2. *Multiply modulo small numbers.* Take moduli $p_1,\dots,p_s$ that have no common factors. For each $p_j$, replace each entry by its remainder after division by $p_j$, and multiply the two remainder matrices. For $p_j\le256$ a remainder is an 8-bit integer (INT8), and a product of INT8 matrices is exact in 32-bit integers.
+3. *Join.* The Chinese remainder theorem gives one integer from its $s$ remainders, if the integer is below half the product of the moduli. This integer matrix is the exact product.
+
+The number of products is the number of moduli, so it grows in proportion to the number of bits and not to its square. The paper gives 16 moduli for the 53 bits of double precision. [Ozaki, Uchino and Imamura (2025)](https://arxiv.org/abs/2504.08009) and, for INT8 on GPUs, [Uchino, Ozaki and Imamura (2025)](https://arxiv.org/abs/2508.03984)
+
+### Why this fits the RTX 4080
+
+A consumer card is made for 32-bit floating point (FP32) and for INT8. Double precision (FP64) is its weak point. I measured the two matrix products of one step on this card, for a tall matrix of 130 560 by 384 and a square one of 384 by 384. The unit is TFLOPs, $10^{12}$ operations in one second. One multiplication with one addition is 2 operations, also for the integers.
+
+| Number type | Product 1 | Product 2 |
+|:---|---:|---:|
+| INT8, exact in INT32 | 70 TFLOPs | 83 TFLOPs |
+| FP32 | 31 TFLOPs | 20 TFLOPs |
+| FP64 | 0.75 TFLOPs | 0.72 TFLOPs |
+
+On this card FP64 is about 100 times slower than INT8. The calculation needs two precisions, and the scheme gives both from the fast number type.
+
+- *The steps* need about double precision. That is 25 moduli, so the INT8 route does 25 products where FP64 does one, and it is still 3 times faster than the FP64 products of the card.
+- *The last residual* needs quadruple precision. In FP64 that is double-double arithmetic: about 20 operations for one multiplication with addition, and no library product does it. In scheme II it is the same INT8 product with 54 moduli.
+- *Exact means symmetric and repeatable.* The integer sum has no rounding. The product of a symmetric matrix is symmetric in all bits, and the order of the parallel sums cannot change the result. In Part II the program must repair the symmetry after each product.
+
+### How the solver uses the GPU
+
+**One integer sum for all Gaussians.** The diagonal of the system covers 20 decades, and fixed-point integers cannot. The program scales first: $\hat A_t=\sqrt{2w_t(1+e^{-t^2})}\,DA_tD$ and $\hat C=D^{-1}CD^{-1}$, with a diagonal matrix $D$ of powers of two that brings the diagonal of the system near 1. Then all entries of the tables are below 1, and the weight of each Gaussian is inside its table. The rounded tables $2^a\hat A_t$ and the rounded $2^c\hat C$ are integer matrices, and
+
+$$
+\sum_t \hat A_t\,\hat C\,\hat A_t
+$$
+
+is one exact integer matrix. The program stacks the $K$ tables into one tall matrix $Q$. Product 1 is $V=Q\hat C$: it gives all $\hat A_t\hat C$ at once. Then the program reorders $V$ to a tall matrix $X$ with the pair (Gaussian, column) as its row index. Product 2 is $X^{\mathsf T}Q$. Its inner index is this pair, so the matrix product does the sum over the Gaussians too.
+
+**Remainders stay remainders.** Between the two products the GPU only takes the remainder of each INT32 again, in the same pass that reorders $V$. The Chinese remainder theorem runs one time, on the final matrix of $N\times N$ numbers, on the processor.
+
+**The form of each product is measured.** cuBLAS does the same INT8 product at very different speeds in different forms. As the transpose of a tall matrix times a tall one, product 2 runs at 83 TFLOPs. As a wide matrix times a tall one it runs at 11 TFLOPs. The speed also changes with the edge size of the matrices, so the program tries the sizes from $N$ upward, tests that the products are exact, and pads the matrices to the fastest size.
+
+**Limits are calculated.** A sum of INT8 products must stay below $2^{31}$. That limits one chunk of product 2 to about 300 Gaussians, and the program calculates the chunk from this. It also calculates a bound of the integer sum from the row sums of the tables and takes as many moduli as the bound needs. With too few moduli it stops.
+
+**Two precisions, one program.** The steps use tables of 60 bits and a direction of 60 bits: 25 moduli. Their remainder tables stay in the GPU memory as INT8. The residual in quadruple precision uses all 54 moduli up to 256 that have no common factors. Their product has 363 bits, and that gives tables and a charge of 118 bits. These remainder tables stay in the main memory and go to the GPU one modulus at a time. A fixed-point table gives all entries the same absolute error, so it needs more bits than a floating-point table. For a random symmetric matrix on the mesh of run H below, the step product has a relative error of $2.8\cdot10^{-10}$, and the product in quadruple precision differs from the double-double product of `cg.jl` by $4.9\cdot10^{-29}$ of its size.
+
+**No restart.** Part II runs two rounds of steps, and the second round starts from zero knowledge. Here the charge is summed in double-double, and when the residual of the steps reaches $10^{-6}$ and $10^{-11}$ of its first value, the true residual in quadruple precision replaces it. The steps keep their direction and go on. This is *residual replacement*. [Van der Vorst and Ye (2000)](https://doi.org/10.1137/S1064827599353865)
+
+**The other parts.** The two terms of rank 2 of the product cost only $KN^2$ operations. They are a batched FP64 product on the GPU. The tables need high-precision numbers, as before, and stay on the processor. A new table program sums in two stages and calculates one half of each symmetric table. Its entries are equal in all bits to those of `patches.jl`, for all entries above $10^{-60}$ of the largest entry of their Gaussian, on two test meshes.
+
+### The runs
+
+There are six runs. C and D are the two meshes that the scaling rules of [Appendix E](#e-programs-and-estimates-for-finer-meshes) give for 24 digits. E and F each change one property of one of them, to measure the mesh error. G and H are finer in the degree and at the edge. The nominal edge scale of a mesh is $e^{-2T}$ for the depth $T$.
+
+| Run | Layers, top degree, depth $T$ | Unknowns | Gaussians, log step | Tables | Steps | Solver |
+|:---|:---|---:|---:|---:|---:|---:|
+| C | 32, 18, 22 | 73 536 | 1 365, 1/11 | 299 s | 594 | 150 s |
+| D | 31, 19, 21 | 68 635 | 1 489, 1/12 | 324 s | 585 | 148 s |
+| E | 32, 17, 22 | 70 500 | 1 365, 1/11 | 285 s | 587 | 150 s |
+| F | 31, 19, 20 | 68 635 | 1 489, 1/12 | 306 s | 582 | 170 s |
+| G | 34, 20, 23 | 96 141 | 1 717, 1/13 | 568 s | 632 | 243 s |
+| H | 35, 21, 24 | 108 811 | 1 585, 1/12 | 788 s | 647 | 265 s |
+
+The Gaussian sum goes from $t=e^{-64}$ to $e^{60}$ in runs C to F, and from $e^{-66}$ to $e^{66}$ in G and H. The tables use 1024-bit numbers in C to F and 1280-bit numbers in G and H. During the tables of H the processor also did other work. Each run ends by itself when the true residual, calculated in quadruple precision, is below $3\cdot10^{-15}$ of its first value. The last column is the full time of the solver, with the reading of the tables.
+
+| Run | Lower bound | Below run H by |
+|:---|:---|---:|
+| C | 0.660678154099567999156290023892 | $1.22\cdot10^{-25}$ |
+| D | 0.660678154099567999156290028304 | $1.17\cdot10^{-25}$ |
+| E | 0.660678154099567999156288873364 | $1.27\cdot10^{-24}$ |
+| F | 0.660678154099567999156288676741 | $1.47\cdot10^{-24}$ |
+| G | 0.660678154099567999156290144416 | $1.12\cdot10^{-27}$ |
+| H | 0.660678154099567999156290145534 | |
+
+Run H has 466 edge functions. Its matrices are padded to the edge size 480, in 6 chunks of 272 Gaussians. One step takes 0.275 s, and one product in quadruple precision takes 22 s. The true residual replaces the residual of the steps at steps 151 and 390, and at the end it is $9.3\cdot10^{-16}$. All 647 gains are positive.
+
+<figure>
+<svg viewBox="0 0 720 372" width="720" role="img" aria-label="The error of the lower bound falls in a nearly straight line on a logarithmic scale, from 1 at the first step to 2e-30 at step 646. Two dotted lines mark the steps where the residual in quadruple precision replaces the residual of the steps." style="max-width:100%;height:auto;font-family:inherit">
+<g fill="none" stroke-width="1">
+<line x1="78" y1="20.0" x2="696" y2="20.0" stroke="var(--rule)"/>
+<line x1="78" y1="68.3" x2="696" y2="68.3" stroke="var(--rule)"/>
+<line x1="78" y1="116.7" x2="696" y2="116.7" stroke="var(--rule)"/>
+<line x1="78" y1="165.0" x2="696" y2="165.0" stroke="var(--rule)"/>
+<line x1="78" y1="213.3" x2="696" y2="213.3" stroke="var(--rule)"/>
+<line x1="78" y1="261.7" x2="696" y2="261.7" stroke="var(--rule)"/>
+<line x1="78" y1="310.0" x2="696" y2="310.0" stroke="var(--rule)"/>
+<line x1="78.0" y1="20" x2="78.0" y2="310" stroke="var(--rule)"/>
+<line x1="166.3" y1="20" x2="166.3" y2="310" stroke="var(--rule)"/>
+<line x1="254.6" y1="20" x2="254.6" y2="310" stroke="var(--rule)"/>
+<line x1="342.9" y1="20" x2="342.9" y2="310" stroke="var(--rule)"/>
+<line x1="431.1" y1="20" x2="431.1" y2="310" stroke="var(--rule)"/>
+<line x1="519.4" y1="20" x2="519.4" y2="310" stroke="var(--rule)"/>
+<line x1="607.7" y1="20" x2="607.7" y2="310" stroke="var(--rule)"/>
+<line x1="696.0" y1="20" x2="696.0" y2="310" stroke="var(--rule)"/>
+<line x1="78" y1="310" x2="696" y2="310" stroke="var(--ink)" stroke-width="2"/>
+<line x1="211.3" y1="20" x2="211.3" y2="310" stroke="var(--code-function)" stroke-dasharray="2 4" stroke-width="1.4"/>
+<line x1="422.3" y1="20" x2="422.3" y2="310" stroke="var(--code-function)" stroke-dasharray="2 4" stroke-width="1.4"/>
+<polyline points="78.9,25.9 79.8,30.5 80.6,33.1 81.5,35.7 82.4,39.2 83.3,40.5 84.2,42.6 85.1,43.5 85.9,45.9 86.8,46.5 87.7,47.9 88.6,48.5 89.5,50.3 90.4,50.8 91.2,52.0 92.1,52.4 93.0,53.6 93.9,54.0 94.8,54.7 95.7,55.2 96.5,55.7 97.4,56.2 98.3,56.5 99.2,57.2 100.1,57.4 101.0,57.9 101.8,58.3 102.7,58.5 103.6,59.2 104.5,59.9 105.4,60.3 106.3,61.5 107.1,62.3 108.0,63.2 108.9,64.3 109.8,64.9 110.7,65.9 111.5,66.6 112.4,67.0 113.3,67.7 114.2,68.1 115.1,68.5 116.0,68.9 116.8,69.2 117.7,69.6 118.6,70.0 119.5,70.3 120.4,70.6 121.3,71.0 122.1,71.2 123.0,71.5 123.9,71.8 124.8,72.1 125.7,72.4 126.6,72.8 127.4,73.2 128.3,73.6 129.2,74.4 130.1,75.1 131.0,75.7 131.9,76.5 132.7,77.1 133.6,77.7 134.5,78.7 135.4,79.3 136.3,79.9 137.2,80.8 138.0,81.4 138.9,82.1 139.8,82.6 140.7,83.2 141.6,83.8 142.4,84.6 143.3,85.0 144.2,85.5 145.1,86.0 146.0,86.6 146.9,86.9 147.7,87.2 148.6,87.5 149.5,87.9 150.4,88.2 151.3,88.6 152.2,88.9 153.0,89.5 153.9,90.3 154.8,90.9 155.7,91.5 156.6,92.2 157.5,93.2 158.3,93.7 159.2,94.2 160.1,94.8 161.0,95.3 161.9,96.0 162.8,96.5 163.6,96.9 164.5,97.5 165.4,98.1 166.3,98.6 167.2,99.0 168.1,99.4 168.9,99.8 169.8,100.1 170.7,100.5 171.6,100.8 172.5,101.1 173.3,101.6 174.2,101.8 175.1,102.1 176.0,102.6 176.9,103.0 177.8,103.5 178.6,104.2 179.5,104.7 180.4,105.3 181.3,106.0 182.2,106.7 183.1,107.5 183.9,108.1 184.8,108.6 185.7,109.1 186.6,109.6 187.5,110.1 188.4,110.6 189.2,110.9 190.1,111.5 191.0,111.9 191.9,112.3 192.8,112.7 193.7,113.0 194.5,113.4 195.4,113.8 196.3,114.2 197.2,114.6 198.1,115.3 199.0,115.8 199.8,116.2 200.7,116.6 201.6,117.3 202.5,118.1 203.4,118.5 204.2,119.1 205.1,119.6 206.0,120.1 206.9,120.6 207.8,121.1 208.7,121.5 209.5,122.0 210.4,122.4 211.3,122.7 212.2,123.2 213.1,123.7 214.0,124.0 214.8,124.4 215.7,124.9 216.6,125.3 217.5,125.6 218.4,126.1 219.3,126.5 220.1,126.9 221.0,127.4 221.9,127.8 222.8,128.2 223.7,128.6 224.6,129.2 225.4,129.6 226.3,130.2 227.2,130.7 228.1,131.2 229.0,131.7 229.9,132.1 230.7,132.5 231.6,132.9 232.5,133.3 233.4,133.7 234.3,134.1 235.1,134.5 236.0,135.0 236.9,135.4 237.8,135.9 238.7,136.4 239.6,136.8 240.4,137.4 241.3,137.8 242.2,138.3 243.1,138.7 244.0,139.2 244.9,139.7 245.7,140.1 246.6,140.6 247.5,140.9 248.4,141.2 249.3,141.7 250.2,142.1 251.0,142.5 251.9,143.0 252.8,143.3 253.7,143.8 254.6,144.2 255.5,144.6 256.3,145.0 257.2,145.5 258.1,146.0 259.0,146.5 259.9,146.9 260.8,147.4 261.6,147.9 262.5,148.3 263.4,148.8 264.3,149.2 265.2,149.7 266.0,150.1 266.9,150.5 267.8,150.9 268.7,151.2 269.6,151.5 270.5,151.9 271.3,152.2 272.2,152.5 273.1,152.9 274.0,153.3 274.9,153.7 275.8,154.2 276.6,154.6 277.5,155.0 278.4,155.4 279.3,155.8 280.2,156.2 281.1,156.8 281.9,157.2 282.8,157.9 283.7,158.4 284.6,158.9 285.5,159.4 286.4,160.0 287.2,160.4 288.1,160.7 289.0,161.1 289.9,161.5 290.8,161.9 291.7,162.4 292.5,162.8 293.4,163.2 294.3,163.6 295.2,163.8 296.1,164.1 296.9,164.4 297.8,164.8 298.7,165.2 299.6,165.5 300.5,165.9 301.4,166.4 302.2,166.8 303.1,167.3 304.0,167.7 304.9,168.3 305.8,168.9 306.7,169.3 307.5,169.7 308.4,170.3 309.3,170.8 310.2,171.2 311.1,171.6 312.0,171.9 312.8,172.3 313.7,172.6 314.6,172.9 315.5,173.2 316.4,173.7 317.3,174.0 318.1,174.4 319.0,174.7 319.9,174.9 320.8,175.3 321.7,175.8 322.6,176.2 323.4,176.6 324.3,177.1 325.2,177.6 326.1,178.0 327.0,178.5 327.8,179.1 328.7,179.5 329.6,180.0 330.5,180.5 331.4,180.9 332.3,181.2 333.1,181.6 334.0,181.9 334.9,182.2 335.8,182.6 336.7,182.9 337.6,183.3 338.4,183.6 339.3,184.0 340.2,184.5 341.1,184.9 342.0,185.3 342.9,185.7 343.7,186.0 344.6,186.3 345.5,186.8 346.4,187.1 347.3,187.5 348.2,188.0 349.0,188.4 349.9,188.8 350.8,189.2 351.7,189.6 352.6,190.1 353.5,190.6 354.3,190.9 355.2,191.3 356.1,191.7 357.0,192.1 357.9,192.4 358.7,192.7 359.6,193.1 360.5,193.5 361.4,193.8 362.3,194.2 363.2,194.6 364.0,195.1 364.9,195.5 365.8,195.9 366.7,196.3 367.6,196.7 368.5,197.1 369.3,197.5 370.2,197.9 371.1,198.3 372.0,198.9 372.9,199.3 373.8,199.7 374.6,200.1 375.5,200.4 376.4,200.8 377.3,201.1 378.2,201.4 379.1,201.8 379.9,202.2 380.8,202.6 381.7,202.9 382.6,203.3 383.5,203.6 384.4,204.0 385.2,204.4 386.1,204.8 387.0,205.1 387.9,205.6 388.8,206.0 389.6,206.4 390.5,206.7 391.4,207.2 392.3,207.6 393.2,207.8 394.1,208.2 394.9,208.6 395.8,208.9 396.7,209.3 397.6,209.7 398.5,210.0 399.4,210.3 400.2,210.7 401.1,211.1 402.0,211.5 402.9,211.8 403.8,212.2 404.7,212.5 405.5,212.8 406.4,213.2 407.3,213.5 408.2,213.8 409.1,214.2 410.0,214.5 410.8,214.9 411.7,215.3 412.6,215.7 413.5,216.1 414.4,216.5 415.3,216.8 416.1,217.1 417.0,217.5 417.9,217.9 418.8,218.1 419.7,218.5 420.5,218.9 421.4,219.3 422.3,219.6 423.2,220.0 424.1,220.4 425.0,220.7 425.8,221.1 426.7,221.5 427.6,221.8 428.5,222.1 429.4,222.3 430.3,222.6 431.1,222.8 432.0,223.0 432.9,223.3 433.8,223.6 434.7,223.9 435.6,224.2 436.4,224.5 437.3,224.8 438.2,225.1 439.1,225.4 440.0,225.7 440.9,226.0 441.7,226.3 442.6,226.6 443.5,226.9 444.4,227.3 445.3,227.6 446.2,227.8 447.0,228.1 447.9,228.4 448.8,228.7 449.7,229.0 450.6,229.3 451.4,229.6 452.3,230.0 453.2,230.2 454.1,230.5 455.0,230.8 455.9,231.2 456.7,231.4 457.6,231.7 458.5,231.9 459.4,232.2 460.3,232.5 461.2,232.8 462.0,233.0 462.9,233.3 463.8,233.6 464.7,234.0 465.6,234.3 466.5,234.6 467.3,234.9 468.2,235.2 469.1,235.6 470.0,235.9 470.9,236.1 471.8,236.4 472.6,236.6 473.5,236.8 474.4,237.1 475.3,237.3 476.2,237.5 477.1,237.7 477.9,237.9 478.8,238.2 479.7,238.4 480.6,238.7 481.5,239.0 482.3,239.3 483.2,239.6 484.1,239.9 485.0,240.2 485.9,240.5 486.8,240.8 487.6,241.1 488.5,241.4 489.4,241.8 490.3,242.1 491.2,242.3 492.1,242.6 492.9,243.0 493.8,243.3 494.7,243.6 495.6,243.9 496.5,244.2 497.4,244.5 498.2,244.9 499.1,245.2 500.0,245.5 500.9,245.8 501.8,246.0 502.7,246.4 503.5,246.7 504.4,247.0 505.3,247.2 506.2,247.5 507.1,247.8 508.0,248.0 508.8,248.4 509.7,248.7 510.6,248.9 511.5,249.2 512.4,249.6 513.2,249.8 514.1,250.1 515.0,250.3 515.9,250.6 516.8,250.9 517.7,251.2 518.5,251.5 519.4,251.7 520.3,252.0 521.2,252.2 522.1,252.5 523.0,252.7 523.8,253.0 524.7,253.4 525.6,253.7 526.5,254.1 527.4,254.4 528.3,254.7 529.1,255.2 530.0,255.5 530.9,255.8 531.8,256.1 532.7,256.4 533.6,256.7 534.4,257.0 535.3,257.3 536.2,257.5 537.1,257.7 538.0,258.0 538.9,258.3 539.7,258.6 540.6,258.8 541.5,259.1 542.4,259.4 543.3,259.7 544.1,259.9 545.0,260.2 545.9,260.5 546.8,260.8 547.7,261.0 548.6,261.4 549.4,261.6 550.3,261.9 551.2,262.2 552.1,262.4 553.0,262.7 553.9,263.1 554.7,263.4 555.6,263.7 556.5,264.0 557.4,264.3 558.3,264.7 559.2,265.1 560.0,265.4 560.9,265.8 561.8,266.1 562.7,266.4 563.6,266.8 564.5,267.0 565.3,267.2 566.2,267.5 567.1,267.7 568.0,267.9 568.9,268.2 569.8,268.4 570.6,268.6 571.5,268.8 572.4,269.1 573.3,269.3 574.2,269.6 575.0,269.9 575.9,270.1 576.8,270.4 577.7,270.8 578.6,271.0 579.5,271.3 580.3,271.6 581.2,271.8 582.1,272.2 583.0,272.8 583.9,273.1 584.8,273.5 585.6,273.9 586.5,274.2 587.4,274.5 588.3,274.8 589.2,275.1 590.1,275.4 590.9,275.8 591.8,276.0 592.7,276.4 593.6,276.8 594.5,277.1 595.4,277.4 596.2,277.6 597.1,277.9 598.0,278.2 598.9,278.6 599.8,278.9 600.7,279.2 601.5,279.6 602.4,279.9 603.3,280.1 604.2,280.5 605.1,280.7 605.9,281.0 606.8,281.4 607.7,281.6 608.6,281.8 609.5,282.2 610.4,282.5 611.2,282.7 612.1,282.9 613.0,283.3 613.9,283.5 614.8,283.8 615.7,284.1 616.5,284.3 617.4,284.8 618.3,285.1 619.2,285.4 620.1,285.8 621.0,286.0 621.8,286.4 622.7,286.8 623.6,287.1 624.5,287.4 625.4,287.8 626.3,288.0 627.1,288.3 628.0,288.8 628.9,289.2 629.8,289.5 630.7,289.9 631.6,290.3 632.4,290.7 633.3,291.1 634.2,291.4 635.1,291.9 636.0,292.3 636.8,292.7 637.7,293.3 638.6,293.7 639.5,294.4 640.4,294.8 641.3,295.3 642.1,296.2 643.0,297.2 643.9,298.0 644.8,298.9 645.7,300.0 646.6,301.5 647.4,303.4 648.3,306.2" stroke="var(--accent)" stroke-width="2"/>
+</g>
+<g fill="var(--muted)" font-size="13" text-anchor="end">
+<text x="70" y="24.5">1</text>
+<text x="70" y="72.8">10⁻⁵</text>
+<text x="70" y="121.2">10⁻¹⁰</text>
+<text x="70" y="169.5">10⁻¹⁵</text>
+<text x="70" y="217.8">10⁻²⁰</text>
+<text x="70" y="266.2">10⁻²⁵</text>
+<text x="70" y="314.5">10⁻³⁰</text>
+</g>
+<g fill="var(--muted)" font-size="13" text-anchor="middle">
+<text x="78.0" y="328">0</text>
+<text x="166.3" y="328">100</text>
+<text x="254.6" y="328">200</text>
+<text x="342.9" y="328">300</text>
+<text x="431.1" y="328">400</text>
+<text x="519.4" y="328">500</text>
+<text x="607.7" y="328">600</text>
+<text x="696.0" y="328">700</text>
+</g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle">
+<text x="387" y="354">step of the conjugate gradient method</text>
+<text x="281.8" y="142.9" fill="var(--accent)" font-style="italic" text-anchor="start">error of the bound</text>
+<text x="219.3" y="38" fill="var(--code-function)" font-size="15" text-anchor="start">residual replaced</text>
+</g>
+</svg>
+<figcaption>The remaining solver error after each step of run H (108 811 unknowns). The error is the sum of the gains of all later steps. Its average factor per step is 0.902, 22 steps for one digit, and it is below 10⁻²⁴ after 501 steps. At the dotted lines, steps 151 and 390, the residual in quadruple precision replaces the residual of the steps.</figcaption>
+</figure>
+
+### How many digits are correct
+
+$$
+\small
+\kappa = 0.660\,678\,154\,099\,567\,999\,156\,290\,15 .
+$$
+
+This is the value rounded to 26 places. Each run gives a lower bound of its discrete system, so a finer mesh gives a larger value. The question is how far the finest run, H, is below $\kappa$. Two measurements and one test answer it.
+
+1. *One degree is a factor of about 11.* Run E is run C with one degree less, and it is $1.15\cdot10^{-24}$ below C. The dense table of Part II gives the factor 11 for one degree. So the degree of C leaves $1.1\cdot10^{-25}$.
+2. *One unit of mesh depth is a factor of about 14.* Run F is run D with one unit less, and it is $1.35\cdot10^{-24}$ below D. By the rule of Appendix E the factor is $e^{8/3}=14.4$. So the edge of D leaves $1.0\cdot10^{-25}$.
+3. *The two numbers predict the other runs.* They put C and D $1.1\cdot10^{-25}$ below $\kappa$, and H is above them by $1.2\cdot10^{-25}$. They put G $1.3\cdot10^{-27}$ and H $1.1\cdot10^{-28}$ below $\kappa$. That predicts $1.2\cdot10^{-27}$ between G and H, and the measured difference is $1.12\cdot10^{-27}$.
+
+So the estimated mesh error of run H is $10^{-28}$, and the estimate of $\kappa$ ends in …290 145 6. The other errors of run H are smaller. The solver leaves $2\cdot10^{-29}$, by the square of its last residual. The product in quadruple precision has an error of $5\cdot10^{-29}$ of its size. The ends of the Gaussian sum leave out $2\cdot10^{-29}$ and $10^{-29}$, and G and H use different log steps.
+
+The 26th decimal is robust. Run H is a lower bound, and it is already above …290 145, so the value rounds up to …290 15. To round to …290 16, $\kappa$ must be $9\cdot10^{-27}$ above run H, 90 times the estimated error. I state an absolute uncertainty of $10^{-27}$, ten times the estimate.
+
+One limit is outside this argument. The published value, $0.66067815409957$, has 14 digits. Beyond them all runs use one method, one table program and one form of the Gaussian sum, and an error that all runs share cannot show in their agreement.
+
+### The GPU at work
+
+I recorded the state of the card each second during run H.
+
+| Resource | Use in run H | For what |
+|:---|---:|:---|
+| GPU time | 93% busy | INT8 products, and the pass between them |
+| GPU arithmetic | 68 TFLOPs | $1.8\cdot10^{13}$ INT8 operations in each step |
+| GPU memory | 14.6 GB of 16.0 GB | see below |
+| GPU power | 234 W of 320 W | |
+| Main memory | 20.7 GB | tables in double-double, one remainder table |
+| Processor | 32 threads | tables, remainders, last digits of each product |
+
+The card has 9 728 CUDA cores. Each product is one program for the full card, and the driver reports the share of time and not the number of cores that work. Of the GPU memory, the remainder tables of the steps hold 8.8 GB, the FP64 tables of the rank-2 part 2.6 GB, the work arrays 0.4 GB and the desktop 2.1 GB. The memory of the card, not its speed, limits the mesh.
+
+For the same job on the processor I measured one product of each kind on the mesh of run H, with the programs of Part II on 32 threads, and multiplied. I did not run the full job there.
+
+| | Processor (Core i9-13900K) | GPU (RTX 4080) |
+|:---|---:|---:|
+| One step product | 8.0 s | 0.275 s |
+| One product for the true residual | 154 s | 22 s |
+| 647 steps and 3 true residuals | 94 min (estimate) | 4.2 min |
+
+The solver is 23 times faster on the GPU. The tables take 13 minutes on the processor in both cases, so the full job of run H is 6 times faster.
+
+**Checks.** For 12 layers with degree 4 and for 20 layers with degree 8, with the Gaussian sum of Part II, the solver and `cg.jl` agree in all 26 digits that `cg.jl` prints. On the same two meshes the product in quadruple precision differs from the double-double product of `cg.jl` by $3\cdot10^{-32}$ and $5\cdot10^{-32}$ of its size. A repeat of run C with a different order of the data in memory gave the same 594 steps and the same bound in all 30 printed digits.
+
+The programs are [tables3.jl](tables3.jl) and [ozaki.jl](ozaki.jl). The second needs the package CUDA.jl and an NVIDIA GPU. These lines are run H:
+
+```
+julia -t auto tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280
+julia -t auto ozaki.jl tH.bin 35 21 0.75
+```
+
 ## Appendices
 
 ### A. The shell recursion
@@ -1008,6 +1194,8 @@ julia -t auto patches.jl
 julia -t auto cg.jl
 ```
 
+Part III adds [tables3.jl](tables3.jl), a faster table program, and [ozaki.jl](ozaki.jl), the solver for the GPU. They include the programs above and change none of them. `ozaki.jl` needs the package CUDA.jl.
+
 On a 32-thread desktop (Core i9-13900K, 64 GB) the shell tables take about 2 minutes, most of it for $n = 512$, and the six default rows of the patch table take 8 minutes. The last row of the patch table is `julia -t auto patches.jl 32 14 0.75`. It needs 19 minutes and about 30 GB. The line with `cg.jl` is run A, 16 minutes with Julia 1.13. Run B is `julia -t auto cg.jl 26 15 0.75 18`, 15 minutes.
 
 **More digits.** What would more digits cost on this computer? The first row is run A. The other rows are estimates from scaling laws.
@@ -1032,7 +1220,7 @@ The rows for 25 and 30 digits are possible with the program as it is: one hour, 
 
 ### Sources
 
-Both parts use the Rayleigh–Ritz method. Restrict a variational problem to a finite family of trial charges and solve for their coefficients.
+All three parts use the Rayleigh–Ritz method. Restrict a variational problem to a finite family of trial charges and solve for their coefficients.
 
 - Gauss treated the minimum energy of a fixed charge in 1840. Pólya and Szegő call this charge formulation of Thomson’s principle the *principle of Gauss* and use it to estimate capacitance. [Gauss, §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő, *Isoperimetric Inequalities in Mathematical Physics*, §§2.8–2.9](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
 - A finite family with the matrix of energies is Maxwell's method of subareas, in electrical engineering the method of moments (Harrington, 1968), and with the energy as the scalar product the Galerkin boundary element method. The formula $\mathbf 1^{\mathsf T} G^{-1} \mathbf 1$ with its error identity is in Betcke, Haberl and Praetorius, [*Adaptive boundary element methods for the computation of the electrostatic capacity on complex polyhedra*](https://arxiv.org/abs/1901.08393) (2019).
@@ -1040,6 +1228,7 @@ Both parts use the Rayleigh–Ritz method. Restrict a variational problem to a f
 - $G = LL^{\mathsf T}$ and $\sum z_j^2$ are Cholesky, Gram–Schmidt and Parseval.
 - Patches graded in a fixed ratio toward the edges, with polynomials on them, are the *hp* boundary element method, which is known to converge exponentially for such densities. The references below give the history of the method.
 - The conjugate gradient method is from Hestenes and Stiefel (1952). A solver that uses only products with the matrix is the usual way to solve a large boundary element system. That its steps give lower bounds of $m^{\mathsf T}H^{-1}m$, and how to get upper bounds, is in Golub and Meurant (1997, 2010).
+- The Ozaki scheme is from Ozaki, Ogita, Oishi and Rump, [*Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications*](https://doi.org/10.1007/s11075-011-9478-1) (2012). Scheme II, with remainders and the Chinese remainder theorem, is from Ozaki, Uchino and Imamura, [*Ozaki Scheme II: A GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique*](https://arxiv.org/abs/2504.08009) (2025). Its form with INT8 products on GPUs is in Uchino, Ozaki and Imamura, [*High-Performance and Power-Efficient Emulation of Matrix Multiplication using INT8 Matrix Engines*](https://arxiv.org/abs/2508.03984) (2025). To replace the residual of the steps by the true residual is from van der Vorst and Ye, [*Residual replacement strategies for Krylov subspace iterative methods for the convergence of true residuals*](https://doi.org/10.1137/S1064827599353865) (2000).
 - The sum of Gaussians for $1/r$ is a standard tool as well: sinc quadrature (Stenger), and Beylkin and Monzón, *Approximation by exponential sums revisited* (2010).
 - The extrapolation of the outer-shell values uses the method of Richardson and Gaunt. Sidi gives the recursion for successively removing specified powers. [Richardson (1911)](https://doi.org/10.1098/rsta.1911.0009), [Richardson and Gaunt (1927)](https://doi.org/10.1098/rsta.1927.0008) and [Sidi, *Practical Extrapolation Methods*, ch. 1](https://assets.cambridge.org/97805216/61591/sample/9780521661591ws.pdf)
 

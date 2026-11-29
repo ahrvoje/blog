@@ -7,7 +7,7 @@
 # does not make a second record. If the record of deposition.json is published, the
 # run makes a draft of its next version, with a new DOI, and publishes that.
 # Each network call and each build has a time limit.
-param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "8", [string]$Date = "2026-11-28", [string]$ReviewedPdfSha256)
+param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "9", [string]$Date = "2026-11-30", [string]$ReviewedPdfSha256)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $token = [Environment]::GetEnvironmentVariable($TokenVariable)
@@ -51,7 +51,7 @@ if ($ReviewedPdfSha256) {
     if (-not $tex.Contains("\newcommand{\recorddoi}{$doi}")) { throw "The DOI definition is missing in the paper." }
     Set-Content paper.tex $tex -NoNewline -Encoding utf8
 }
-$sources = "shells.jl", "patches.jl", "cg.jl"
+$sources = "shells.jl", "patches.jl", "cg.jl", "tables3.jl", "ozaki.jl"
 $pictures = "density_face.png", "density_quarter.png", "density_face_scale.png", "density_quarter_scale.png"
 foreach ($f in $sources + $pictures) { Copy-Item "..\$f" . -Force }   # the paper needs the pictures
 if (-not $ReviewedPdfSha256) {
@@ -78,10 +78,10 @@ $meta = @{ metadata = @{
     publication_date = $Date
     version          = $Version
     creators         = @(@{ name = "Abraham, Hrvoje" }, @{ name = "Fable 5.2"; affiliation = "Language model of Anthropic" })
-    description      = "<p>Version 8 presents the 20-decimal capacitance estimate in two parts. The first follows the algebraic shell series through Richardson extrapolation. The second compares dense Cholesky factorization and matrix-free conjugate gradient for the same graded Galerkin boundary element system. A new introduction states Gauss's minimum-energy principle and shows that the gap in the capacitance bound equals the squared Coulomb energy norm of the charge error. Appendices give the mesh-grading argument, closed-form patch integrals and floating-point checks.</p>"
+    description      = "<p>Version 9 extends the capacitance of the cube from 20 to 26 decimal places: 0.66067815409956799915629015, with an estimated absolute uncertainty of 1e-27. A new section moves the matrix products of the conjugate gradient solver to a consumer graphics processor (NVIDIA GeForce RTX 4080, 16 GB) as exact 8-bit integer products by the Ozaki scheme II, with residual replacement in quadruple precision. Six runs on finer meshes support the value, and two of them measure the mesh error directly. The record adds the programs tables3.jl and ozaki.jl. As in version 8, the paper derives the capacitance bound from Gauss's minimum-energy principle, follows the algebraic shell series through Richardson extrapolation, and compares dense Cholesky factorization and matrix-free conjugate gradient for the same graded Galerkin boundary element system. Appendices give the mesh-grading argument, closed-form patch integrals and floating-point checks.</p>"
     access_right     = "open"
     license          = $License
-    keywords         = @("capacitance", "cube", "variational method", "method of moments", "boundary elements", "hp version", "Cholesky factorization", "conjugate gradient method")
+    keywords         = @("capacitance", "cube", "variational method", "method of moments", "boundary elements", "hp version", "Cholesky factorization", "conjugate gradient method", "graphics processing unit", "Ozaki scheme")
     related_identifiers = @(@{ identifier = "https://github.com/ahrvoje/blog/tree/main/cube"; relation = "isSupplementedBy" })
     prereserve_doi   = $true
 } }
