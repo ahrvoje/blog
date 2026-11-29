@@ -5,7 +5,7 @@ author: Hrvoje Abraham, Fable 5.2
 doi: 10.5281/zenodo.24632257
 ---
 
-A metal sphere of radius $r$ has capacitance $4\pi\varepsilon_0 r$. How large must a sphere be to hold the same charge as a cube at the same potential? For a cube of side $s$, the radius is $s\kappa$. I get
+The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. No formula is known for $\kappa$, only numbers. I get
 
 $$
 \small
@@ -16,6 +16,14 @@ C_{\rm cube} = 4\pi\varepsilon_0 s\,\kappa,\\
 $$
 
 I estimate an absolute uncertainty of $10^{-20}$ from two different meshes. [Technical paper (PDF)](cube_capacitance.pdf)
+
+The post has one principle and two results.
+
+**The energy principle.** Put any trial charge into the cube. Twice its total charge minus its Coulomb energy is a lower bound on $\kappa$, and the gap to $\kappa$ is the energy of the charge error. This is Gauss’s minimum-energy principle. Both parts look for the trial charge with the largest bound.
+
+**[Part I](#part-i-an-algebraic-series-for-the-capacitance) is an algebraic infinite series.** The trial charge is on nested spherical shells. Each new shell adds one positive term, and the sum of all terms is $\kappa$. Each term is an algebraic number: it comes from rational numbers by arithmetic and square roots, with no integral. The series is too slow for decimals. After 299 593 terms the error is $0.0057$.
+
+**[Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) is a numerical hunt for decimals.** The trial charge is on rectangular patches on the faces, with a polynomial density on each patch. The patches become thin near the edges, where the density grows without bound. A dense Cholesky solver gives 18 decimals. A matrix-free conjugate gradient solver gives 20.
 
 ## A lower bound on the capacitance of the cube
 
@@ -738,7 +746,28 @@ $$
 
 With $t=e^u$, the trapezoidal rule uses equally spaced values of $u$. The infinite grid has a relative discretization error that oscillates with $\ln r$. Its leading bound is $2\sqrt2\,e^{-\pi^2/(2h)}$ for step $h$. Truncating the grid at either end gives a separate error.
 
-Each Gaussian factors by coordinate. Integration by parts differentiates the Legendre polynomials until they vanish. Only endpoint terms remain. If $v$ is a difference of endpoints, the first primitive of the Gaussian from zero to $v$ is $\sqrt\pi\,\operatorname{erf}(tv)/(2t)$. Higher primitives reduce to this function, $\exp(-t^2v^2)$ and polynomials. This evaluates each spatial factor, including those for touching patches.
+Each Gaussian factors by coordinate. Integration by parts differentiates the Legendre polynomials until they vanish. Only endpoint terms remain. They contain the repeated integrals of the Gaussian from zero to $v$, where $v$ is a difference of endpoints. Write $F_0(v)=e^{-t^2v^2}$, and let $F_k$ be the integral of $F_{k-1}$ from zero to $v$. The first two are
+
+$$
+\small
+\begin{aligned}
+F_1(v)&=\int_0^v e^{-t^2x^2}\,dx=\frac{\sqrt\pi}{2t}\operatorname{erf}(tv),\\[6pt]
+F_2(v)&=\int_0^v (v-x)\,e^{-t^2x^2}\,dx\\[6pt]
+&=v\,F_1(v)+\frac{e^{-t^2v^2}-1}{2t^2},
+\end{aligned}
+$$
+
+and for each $k\ge1$
+
+$$
+\small
+\begin{aligned}
+&F_{k+1}(v)=\int_0^v \frac{(v-x)^k}{k!}\,e^{-t^2x^2}\,dx\\[6pt]
+&\quad=\frac{v}{k}\,F_k(v)+\frac{1}{2t^2k}\Big(F_{k-1}(v)-\frac{v^{k-1}}{(k-1)!}\Big).
+\end{aligned}
+$$
+
+Each $F_k$ is thus a combination of $\operatorname{erf}(tv)$, $e^{-t^2v^2}$ and polynomials in $v$. For a negative argument, $F_k(-v)=(-1)^kF_k(v)$. For $tv<0.75$ the program takes the two highest $F_k$ from their power series and uses the last formula downward. This evaluates each spatial factor, including those for touching patches.
 
 **1. The Gaussians.** Take $t_k = e^{0.12\,k}$ and $w_k = \frac{2}{\sqrt\pi}\, 0.12\, t_k$ for $k = -350, \dots, 366$. These are the values of `patches.jl`. They are sufficient for 18 digits. The conjugate gradient runs in Part II use a smaller step and a wider range.
 
@@ -766,6 +795,20 @@ m_a = \int \varphi_a(y)\, dy .
 \end{gathered}
 $$
 
+Each table entry is a sum of integrals over single intervals, and these have exact values. Take a polynomial $\varphi$ on $[x_i,x_{i+1}]$ and a polynomial $\psi$ on $[x_j,x_{j+1}]$, and write $\varphi^{(\ell)}$ for the derivative of order $\ell$. A square bracket with limits is the value at the upper limit minus the value at the lower limit. Then
+
+$$
+\small
+\begin{aligned}
+&\int_{x_i}^{x_{i+1}}\!\varphi(y)\,e^{-t^2(1/2-y)^2}\,dy\\[2pt]
+&\quad=-\sum_{\ell\ge0}\Big[\varphi^{(\ell)}(y)\,F_{\ell+1}\big(\tfrac12-y\big)\Big]_{y=x_i}^{x_{i+1}},\\[10pt]
+&\int_{x_i}^{x_{i+1}}\!\!\int_{x_j}^{x_{j+1}}\!\varphi(x)\,\psi(x')\,e^{-t^2(x-x')^2}\,dx'\,dx\\[2pt]
+&\quad=\sum_{\ell,\ell'\ge0}(-1)^{\ell+1}\Big[\Big[\varphi^{(\ell)}(x)\,\psi^{(\ell')}(x')\,F_{\ell+\ell'+2}(x-x')\Big]_{x=x_i}^{x_{i+1}}\Big]_{x'=x_j}^{x_{j+1}}.
+\end{aligned}
+$$
+
+The sums stop at the degrees of the polynomials. The second formula is the same for two intervals that are apart, that touch, or that are one interval.
+
 **3. One face.** The trial charges on a face are the products $\varphi_a(x)\,\varphi_b(y)$, and the density is $\sum C_{ab}\, \varphi_a(x)\, \varphi_b(y)$. The numbers $C_{ab}$ are the only unknowns. All six faces carry the same density. The energy of the product $(a,b)$ on one face with the product $(c,d)$ on all six faces is
 
 $$
@@ -780,10 +823,15 @@ Here $H$ acts on a symmetric coefficient array. With the finite Gaussian sum, $\
 **4. A one-function check.** Take one function, $\varphi = 1$ on the full edge: a uniformly charged cube. The two factors are
 
 $$
-A(t) = \frac{\sqrt\pi\, t\, \operatorname{erf} t + e^{-t^2} - 1}{t^2}, \qquad s(t) = \frac{\sqrt\pi\, \operatorname{erf} t}{2t},
+\small
+\begin{aligned}
+A(t) &= \int_{-1/2}^{1/2}\!\int_{-1/2}^{1/2} e^{-t^2(x-x')^2}\,dx'\,dx\\[6pt]
+&= \frac{\sqrt\pi\, t\, \operatorname{erf} t + e^{-t^2} - 1}{t^2},\\[6pt]
+s(t) &= \int_{-1/2}^{1/2} e^{-t^2(1/2-y)^2}\,dy = \frac{\sqrt\pi\, \operatorname{erf} t}{2t}.
+\end{aligned}
 $$
 
-for example $A(1) = 0.861528$ and $s(1) = 0.746824$. The system is one equation, and
+These are $2F_2(1)$ and $F_1(1)$, for example $A(1) = 0.861528$ and $s(1) = 0.746824$. The system is one equation, and
 
 $$
 \small
