@@ -21,8 +21,9 @@
 \let\timessign\times \DeclareRobustCommand{\times}{\timessign\nobreak}
 
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham and Fable 5.2}}
-\newcommand{\recorddoi}{10.5281/zenodo.24665293}
+\hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham, Fable 5.2, and GPT-6.2 Astra},
+  pdfsubject={A 42-decimal estimate from Ramm's surface integral for the capacitance of the unit cube}}
+\newcommand{\recorddoi}{10.5281/zenodo.24688391}
 
 \markboth{}{}
 
@@ -30,13 +31,13 @@
 
 \title{The Capacitance of a Cube}
 
-\author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}) and Fable~5.2\\[3pt]
-Version 9, November 30, 2026\\[3pt]
+\author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}), Fable~5.2, and GPT-6.2~Astra\\[3pt]
+Version 11, November 30, 2026\\[3pt]
 \href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
 \maketitle
 
 \begin{abstract}
-For a conducting cube at unit potential, the total charge and Coulomb energy of a trial distribution give a lower bound on the normalized capacitance. The gap equals the squared energy norm of the difference between the equilibrium and trial charge distributions. Nested spherical shells yield an infinite series of nonnegative algebraic terms. Extrapolation of a cheaper outer-shell sequence gives an absolute error of about $3\cdot10^{-8}$ on grids through 512 cells per edge. For higher accuracy, an $hp$ Galerkin boundary element method resolves the surface charge with patch widths and polynomial degrees chosen to balance the estimated local errors. A dense Cholesky solve gives 18 decimal places. A matrix-free conjugate gradient solve uses the same spatial integrals and preserves the symmetry of the trial charge. Two choices of mesh and polynomial degree agree to $2.8\cdot10^{-21}$ and take 15--16 minutes on a 64~GB desktop. The matrix products are then moved to a consumer graphics processor as exact 8-bit integer products by the Ozaki scheme~II. Six finer meshes, two of which measure the mesh error directly, give the normalized capacitance $0.660\,678\,154\,099\,567\,999\,156\,290\,15$ with an estimated absolute uncertainty of $10^{-27}$. The uncertainty follows from convergence tests. A rigorous two-sided enclosure of the continuum value remains open here.
+We estimate the capacitance of a conducting cube by two methods. The first uses the Coulomb energy of a trial charge. Nested spherical shells give a series of nonnegative algebraic terms. Polynomial charges on graded face patches converge faster and give 26 decimal places in a mesh study. The second method uses Ramm's surface integral to redistribute unit charge. At equilibrium the potential is constant and its reciprocal is the normalized capacitance. We evaluate the transfer on a graphics processor using sums of Gaussians and exact integer matrix products. Increasing the number of nodes per interval from 72 to 96 and the number of layers from 48 to 64 changes the capacitance by $3.25\cdot10^{-44}$. At 42 decimal places both meshes give the same rounded estimate, $0.660678\,154099\,567999\,156290\,145458\,399859\,553182$. Separate variational calculations enclose the continuum capacitance.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,16 +47,18 @@ Capacitance, cube, variational method, method of moments, boundary elements, $hp
 \section{Introduction}
 \IEEEPARstart{T}{he} capacitance of an isolated conducting cube of side $s$ is determined by the dimensionless constant $\kappa$ in
 
-\begin{align}
-C_{\text{cube}} &= 4\pi\varepsilon_0\, s\,\kappa, \nonumber\\
-\kappa &= 0.660\,678\,154\,099\,567\,999\,156\,290\,15 \pm 10^{-27}.
+{\small
+\begin{gather}
+C_{\text{cube}} = 4\pi\varepsilon_0\, s\,\kappa, \nonumber\\
+\kappa \approx 0.660678\,154099\,567999\,156290\,145458\,399859\,553182 .
 \label{eq:result}
-\end{align}
+\end{gather}
+}
 
 In units where a point charge $q$ has potential $q/r$ at distance $r$, $\kappa$ is the total charge of the unit cube at unit potential. The surface charge density diverges at edges and corners. Helsing and Perfekt obtained $0.66067815409957$ by solving a boundary integral equation \cite{helsing}.
 
 \subsection{Gauss's minimum-energy principle}
-At fixed total charge, the equilibrium distribution minimizes Coulomb energy \cite[arts.~30--32]{gauss}. P\'olya and Szeg\H{o} call this form of Thomson's principle the \emph{principle of Gauss} \cite[Sec.~2.8]{polya}. Both methods use its unit-potential form. The equilibrium surface charge $\mu$ has total charge $q(\mu)=\kappa$. A trial distribution $\nu$ of finite energy in the closed cube has total charge $q(\nu)$, Coulomb integral $E(\nu)$ (twice the electrostatic energy), and capacitance bound $B(\nu)$,
+At fixed total charge, the equilibrium distribution minimizes Coulomb energy \cite[arts.~30--32]{gauss}. P\'olya and Szeg\H{o} call this form of Thomson's principle the \emph{principle of Gauss} \cite[Sec.~2.8]{polya}. The shell and patch calculations use its unit-potential form. The equilibrium surface charge $\mu$ has total charge $q(\mu)=\kappa$. A trial distribution $\nu$ of finite energy in the closed cube has total charge $q(\nu)$, Coulomb integral $E(\nu)$ (twice the electrostatic energy), and capacitance bound $B(\nu)$,
 \begin{align}
  E(\nu)&=\iint |x-y|^{-1}\,d\nu(x)\,d\nu(y),\nonumber\\
  B(\nu)&=2q(\nu)-E(\nu)\le\kappa .
@@ -388,8 +391,8 @@ On an NVIDIA GeForce RTX 4080 with 16~GB, the two INT8 products of one chunk run
 Table~\ref{tab:gpu} lists six runs. C and D follow the scaling rules of Appendix~\ref{app:cost} for 24 digits. E repeats C with the top degree lowered by one, and F repeats D with the mesh depth $T$ lowered by one. G and H are finer in degree and in depth. The Gaussian sum extends from $e^{-64}$ to $e^{60}$ in runs C--F and from $e^{-66}$ to $e^{66}$ in G and H. Every run ends when the true residual in quadruple precision is below $3\cdot10^{-15}$ of its initial value. The finest runs give
 
 \begin{align}
-\kappa_G &= 0.660\,678\,154\,099\,567\,999\,156\,290\,144\,4, \nonumber\\
-\kappa_H &= 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,5 .
+\kappa_G &= 0.660\,678\,154\,099\,567\,999\,156\,290\,144\,416, \nonumber\\
+\kappa_H &= 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,534 .
 \end{align}
 
 \begin{table}[!t]
@@ -414,12 +417,75 @@ H & 35, 21, 24 & 108\,811 & 1\,585 & 647 & 265 s & \\
 
 Each run is a lower bound of its discrete system, so the question is the distance of run H from $\kappa$. Run E lies $1.15\cdot10^{-24}$ below C. With the factor of about 11 per degree seen in Table~\ref{tab:patches}, the degree of C leaves $1.1\cdot10^{-25}$. Run F lies $1.35\cdot10^{-24}$ below D. With the factor $e^{8/3}=14.4$ per unit of mesh depth from Appendix~\ref{app:cost}, the edge resolution of D leaves $1.0\cdot10^{-25}$. These two measured numbers predict the remaining runs. They place C and D $1.1\cdot10^{-25}$ below $\kappa$, and run H exceeds them by $1.2\cdot10^{-25}$. They place G $1.3\cdot10^{-27}$ and H $1.1\cdot10^{-28}$ below $\kappa$, which predicts a difference of $1.2\cdot10^{-27}$ between G and H. The measured difference is $1.12\cdot10^{-27}$.
 
-The estimated mesh error of run H is therefore $10^{-28}$. Its other errors are smaller. The iteration leaves about $2\cdot10^{-29}$ by the square of the final residual. For a random symmetric matrix the product in quadruple precision differs from the double-double product of the processor program by $5\cdot10^{-29}$ of its size. The ends of the Gaussian sum omit about $2\cdot10^{-29}$ and $10^{-29}$, and G and H use the different log steps $1/13$ and $1/12$. Run H already exceeds $\ldots290\,145$, so the value rounds to $\ldots290\,15$ at 26 places, and a change of that digit would require an error 90 times the estimate. The uncertainty in \eqref{eq:result} is ten times the estimate. As before, the argument is a convergence test and not a two-sided enclosure, and all runs share one discretization and one table program.
+The estimated mesh error of run H is therefore $10^{-28}$. Its other errors are smaller. The iteration leaves about $2\cdot10^{-29}$ by the square of the final residual. For a random symmetric matrix the product in quadruple precision differs from the double-double product of the processor program by $5\cdot10^{-29}$ of its size. The ends of the Gaussian sum omit about $2\cdot10^{-29}$ and $10^{-29}$, and G and H use the different log steps $1/13$ and $1/12$. The mesh study gives $0.660\,678\,154\,099\,567\,999\,156\,290\,15$ at 26 places, with an estimated uncertainty of $10^{-27}$. All six Galerkin runs share one discretization and one table program.
 
 Run H takes 647 steps of 0.275~s and three products in quadruple precision of 22~s. It uses 14.6~GB of the 16~GB of GPU memory, of which 8.8~GB hold the INT8 residue tables of the steps, and 20.7~GB of main memory. On the same mesh the processor program needs 8.0~s for one double-precision product and 154~s for one double-double product on 32 threads. This gives an estimate of 94 minutes for the same iteration, against 4.2 minutes measured on the GPU. The tables of run H take 13 minutes on the processor.
 
+\section{Ramm's Surface Integral}
+\label{sec:ramm}
+Give the cube one unit of charge. At equilibrium the electric field vanishes inside the metal and the surface has one potential $V$ relative to infinity. In the present units $\kappa=1/V$. Ramm computes successive surface densities and takes the reciprocal of the mean surface potential at each step \cite{ramm1970,ramm2005}.
+
+\subsection{The transfer on the six faces}
+Let $\Gamma$ be the surface of the unit cube and $n_y$ the outward normal at a point $y$ in a face interior. Just inside that face, its own charge produces an inward normal field of magnitude $2\pi\sigma(y)$. The other faces must supply an equal outward component. Applying Coulomb's law to those faces gives Ramm's update, starting from $\sigma_0=1/6$,
+\begin{align}
+ k(x,y)&=\frac{n_y\cdot(y-x)}{2\pi |x-y|^3}, \nonumber\\
+ \sigma_{j+1}(y)&=\int_\Gamma k(x,y)\,\sigma_j(x)\,dS_x .
+ \label{eq:rammtransfer}
+\end{align}
+Seen from $x$, a patch at $y$ subtends the fraction $k(x,y)\,dS_y$ of the inward hemisphere. Every inward ray through the cube reaches another face. The weights therefore integrate to one, and each step preserves the total charge. The equilibrium density is a fixed point.
+
+Write $Pf(x)=\int_\Gamma k(x,y)f(y)\,dS_y$. Interchanging the order of the surface integrals moves each transfer from the density onto the potential of the initial uniform charge. Ramm's approximation becomes
+\begin{align}
+ g(x)&=\frac16\int_\Gamma \frac{dS_y}{|x-y|}, \nonumber\\
+ \kappa_j&=\left(\frac16\int_\Gamma(P^j g)(x)\,dS_x\right)^{-1}.
+ \label{eq:rammcap}
+\end{align}
+The GPU program applies this averaging operator. A Chebyshev recurrence combines successive transfers to speed convergence \cite{golubvarga}.
+
+\subsection{Quadrature, arithmetic and mesh refinement}
+Symmetry reduces the surface to one face quadrant. Split each half-edge into $L$ intervals with positive endpoints $4^{-j}/2$, $0\le j<L$, measured from the edge. Interpolate at $k$ Gauss--Legendre nodes per interval and integrate the one-dimensional patch factors with a Gauss rule of order $q$. The square array has $(kL)^2$ values. Increasing $L$ resolves smaller distances to an edge, while increasing $k$ raises the polynomial degree on each interval.
+
+For adjacent faces the trapezoidal rule applied to
+\begin{equation}
+ r^{-3}=\frac4{\sqrt{\pi}}\int_{-\infty}^{\infty}
+            e^{3t}\exp(-r^2e^{2t})\,dt
+\end{equation}
+gives a sum of Gaussians. Each Gaussian separates in the face coordinates. The opposite-face kernel stays smooth and is interpolated on a coarser grid. The program divides each numerical transfer row by its sum so a constant potential is preserved. Field values are signed integers scaled by $2^{-b}$. For the large matrix products, Ozaki scheme~II uses INT8 products modulo coprime integers and reconstructs each dot product by the Chinese remainder theorem before rounding to the working scale \cite{ozaki2,uchino}.
+
+\begin{table}[!t]
+\caption{Ramm Meshes on the RTX 4080}
+\label{tab:ramm}
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & $L$ & $q$ & Gaussians & Bits $b$ & Steps & Time (s)\\
+\midrule
+55 & 38 & 73 & 2\,399 & 155 & 145 & 16.2\\
+72 & 48 & 89 & 3\,436 & 187 & 175 & 115.3\\
+96 & 64 & 110 & 5\,064 & 251 & 145 & 1\,925.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two runs in Table~\ref{tab:ramm} start from $g$. The finest run transfers a trial function $h$ from the 72-node mesh and starts from $g+Ph-h$, evaluated on the fine mesh. Averaging $Ph-h$ against the equilibrium unit charge gives zero. On the 72-node mesh, the uniform and transferred starts differed by $4.23\cdot10^{-54}$ at completion. The times cover the solver and exclude earlier runs and construction of quadrature tables. The finest run used a 16~GB RTX~4080 and host memory. Each array of $6\,144^2$ field values occupies 1.21~GB.
+
+Refining from 55 to 72 nodes per interval changed $\kappa$ by $8.66\cdot10^{-36}$ and gave 34 matching rounded places. Refining from 72 to 96 changed it by $3.25\cdot10^{-44}$. Rounding either fine result to 42 decimal places gives \eqref{eq:result}. At 43 places the 72-node result ends in $1817$ and the 96-node result ends in $1818$. A spatial error common to both meshes could escape this test. The new estimate lies $7.56\cdot10^{-29}$ below the printed Galerkin value $\kappa_H$, within its estimated uncertainty of $10^{-27}$.
+
+\subsection{A continuum enclosure}
+For a rigorous lower bound, take the Ramm charge from the 55-node mesh and project its density onto face polynomials of degree at most 11 on 20 layers per half-edge. For total charge $Q$ and Coulomb energy $E$, optimizing the scale of this trial in Gauss's principle gives $\kappa\ge Q^2/E$. Interval arithmetic encloses the Coulomb energy, including the quadrature error and both omitted Gaussian tails.
+
+For the upper bound, Dirichlet's principle gives $\kappa\le (4\pi)^{-1}\int_{\rm exterior}|\nabla U|^2\,dx$ for any finite-energy potential with trace one on the cube and limit zero at infinity \cite{polya}. We used a continuous piecewise polynomial trial in compactified radial coordinates, with degree eight and 25 layers in each coordinate. Exact rational integration and outward rounding give
+\begin{equation}
+ \begin{split}
+ 0.660678154097371342 &\le \kappa\\
+                      &\le 0.660678154100103226 .
+ \end{split}
+ \label{eq:rammbounds}
+\end{equation}
+Both endpoints round to $0.66067815410$ at 11 decimal places. The two trials prove this interval independently of the mesh comparison.
+
 \section{Conclusion}
-The nested shell series represents the capacitance by algebraic terms. Extrapolation improves the outer-shell estimates, but the isotropic trial functions resolve edges slowly. Graded polynomial patches reduce this spatial error. For those patches Cholesky factorization supplies a direct check, while matrix-free conjugate gradient uses the positive-definite energy to measure progress at each step. The 20-decimal estimate of Section~\ref{sec:results} rests on changing the mesh and degree after the iteration error has fallen below their effect. Exact integer products on a graphics processor extend the same solver to meshes of $10^5$ unknowns. Runs that change one mesh property at a time measure the discretization error and give the 26-decimal value in \eqref{eq:result}.
+The nested shell series represents the capacitance by algebraic terms. Graded face patches resolve the edge charge more efficiently. Cholesky factorization and conjugate gradient agree on their common trial space, and the finer GPU calculations support a 26-place Galerkin estimate. Ramm's surface integral gives the same 26 rounded places by a different calculation. Its two finest meshes give the 42-place estimate in \eqref{eq:result} by agreement under refinement. The independently verified error limits are the variational bounds in \eqref{eq:rammbounds}.
 
 \appendices
 \section{Shell Energies and the Algebraic Recursion}
@@ -667,7 +733,7 @@ Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this o
 \section{Programs and Cost Estimates}
 \label{app:cost}
 \subsection{Reproducibility}
-The \href{https://github.com/ahrvoje/blog/tree/main/cube}{Julia sources} and the \href{https://doi.org/\recorddoi}{archived paper and programs} document the runs. Version 8 introduced both methods through Gauss's minimum-energy principle and moved the integral formulas, mesh analysis and floating-point checks to appendices. Version 9 adds Section~\ref{sec:gpu}, the solver with exact integer matrix products on a graphics processor, and extends the result from 20 to 26 decimal places.
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the 42-place estimate in \eqref{eq:result}, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. Version 11 adds GPT-6.2 Astra as the third author. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds.
 
 With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines. For Table~\ref{tab:gpu}, \texttt{tables3.jl} writes the tables and \texttt{ozaki.jl} solves on the GPU with the package CUDA.jl. Run H is \texttt{tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280} followed by \texttt{ozaki.jl tH.bin 35 21 0.75}.
 
@@ -732,6 +798,9 @@ Restricting Gauss's principle to a finite charge basis yields Maxwell's method o
 \bibitem{ozaki2} K. Ozaki, Y. Uchino, and T. Imamura, ``\href{https://arxiv.org/abs/2504.08009}{Ozaki scheme II: A GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique},'' arXiv:2504.08009, 2025.
 \bibitem{uchino} Y. Uchino, K. Ozaki, and T. Imamura, ``\href{https://arxiv.org/abs/2508.03984}{High-performance and power-efficient emulation of matrix multiplication using INT8 matrix engines},'' arXiv:2508.03984, 2025.
 \bibitem{vorst} H. A. van der Vorst and Q. Ye, ``Residual replacement strategies for Krylov subspace iterative methods for the convergence of true residuals,'' \emph{SIAM J. Sci. Comput.}, vol.~22, no.~3, pp.~835--852, 2000.
+\bibitem{ramm1970} A. G. Ramm, ``\href{https://www.mathnet.ru/eng/dan/v195/i6/p1303}{Approximate formulas for tensor of polarizability and capacity of bodies having arbitrary shape, and some of their applications},'' \emph{Dokl. Akad. Nauk SSSR}, vol.~195, no.~6, pp.~1303--1306, 1970.
+\bibitem{ramm2005} A. G. Ramm, \href{https://www.math.ksu.edu/~ramm/papers/476.pdf\#page=43}{\emph{Wave Scattering by Small Bodies of Arbitrary Shapes}}. World Scientific, 2005, Sec.~3.1, Eqs.~(3.6)--(3.12).
+\bibitem{golubvarga} G. H. Golub and R. S. Varga, ``\href{https://www.math.kent.edu/~varga/pub/paper_17.pdf}{Chebyshev semi-iterative methods, successive overrelaxation iterative methods, and second order Richardson iterative methods. Part I},'' \emph{Numer. Math.}, vol.~3, pp.~147--156, 1961.
 \end{thebibliography}
 
 \end{document}

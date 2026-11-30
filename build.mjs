@@ -250,14 +250,14 @@ md.renderer.rules.image = (tokens, i, options, env, self) => {
 
 // `root` is the relative path from the page to the site root ('' or '../').
 // All pages get their <head> from here, so they cannot differ.
-const page = ({ root, title, description, math, body }) => `<!doctype html>
+const page = ({ root, title, description, author = AUTHOR, math, body }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="author" content="${esc(AUTHOR)}">
+<meta name="author" content="${esc(author)}">
 <link rel="preload" href="${root}assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">${
   math ? `\n<link rel="stylesheet" href="${root}assets/katex/katex.min.css">` : ''
@@ -330,7 +330,7 @@ for (const post of posts) {
 ${post.html}</main>`;
   fs.writeFileSync(
     path.join(post.dir, 'index.html'),
-    page({ root: '../', title: `${post.title} · ${SITE}`, description: post.description, math: post.math, body }),
+    page({ root: '../', title: `${post.title} · ${SITE}`, description: post.description, author, math: post.math, body }),
   );
 }
 

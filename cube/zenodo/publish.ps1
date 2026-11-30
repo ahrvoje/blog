@@ -1,13 +1,16 @@
 # Publishes the paper on Zenodo and puts the DOI into the paper and the blog post.
 #   pwsh publish.ps1                      # token from $env:ZENODO_TOKEN
 #   pwsh publish.ps1 -TokenVariable NAME  # token from another variable
+#   pwsh publish.ps1 -ReserveOnly         # return the reserved version DOI
+#   pwsh publish.ps1 -DraftOnly -ReviewedPdfSha256 HASH  # upload and verify
+#   pwsh publish.ps1 -ReviewedPdfSha256 HASH             # verify and publish
 # Steps: draft (reserves the DOI) -> DOI into paper.tex -> new PDF -> upload ->
 # metadata -> publish -> DOI into ../index.md -> site build.
 # A draft made by an earlier run is used again (deposition.json), so a second run
 # does not make a second record. If the record of deposition.json is published, the
 # run makes a draft of its next version, with a new DOI, and publishes that.
 # Each network call and each build has a time limit.
-param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "9", [string]$Date = "2026-11-30", [string]$ReviewedPdfSha256)
+param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "11", [string]$Date = "2026-11-30", [string]$ReviewedPdfSha256, [switch]$ReserveOnly, [switch]$DraftOnly)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $token = [Environment]::GetEnvironmentVariable($TokenVariable)
@@ -18,6 +21,12 @@ function Invoke-Zenodo($method, $uri, $body) {
     $a = @{ Method = $method; Uri = $uri; Headers = $auth; TimeoutSec = 120 }
     if ($null -ne $body) { $a.Body = ($body | ConvertTo-Json -Depth 8); $a.ContentType = "application/json" }
     Invoke-RestMethod @a
+}
+function Set-BlogDoiInText([string]$markdown, [string]$doi) {
+    $front = [regex]::Match($markdown, '\A---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)')
+    $doiLine = [regex]'(?m)^doi:[ \t]*\S+[ \t]*(?=\r?$)'
+    if (-not $front.Success -or $doiLine.Matches($front.Value).Count -ne 1) { throw "Expected one DOI in the blog front matter." }
+    return $doiLine.Replace($front.Value, "doi: $doi") + $markdown.Substring($front.Length)
 }
 
 # 1. draft
@@ -39,9 +48,16 @@ if ($dep.submitted) { throw "Deposition $($dep.id) is not a draft." }
 $doi = $dep.metadata.prereserve_doi.doi
 if ($doi -notmatch '^10\.\d+/zenodo\.\d+$') { throw "No reserved DOI in the answer." }
 "Draft $($dep.id), DOI $doi"
+if ($ReserveOnly) { return }
 
 # 2. DOI into the paper, new PDF
 $tex = Get-Content ..\paper.tex -Raw
+$md = Get-Content ..\index.md -Raw
+$result = "0.660678154099567999156290145458399859553182"
+if (-not ($tex.Replace('\,','').Contains($result) -and $md.Replace('\,','').Contains($result))) {
+    throw "The paper and the blog must contain the reported 42-place value."
+}
+$null = Set-BlogDoiInText $md $doi
 if ($ReviewedPdfSha256) {
     if (-not $tex.Contains("\newcommand{\recorddoi}{$doi}")) { throw "The reviewed source does not contain the reserved DOI." }
     if ((Get-FileHash ..\cube_capacitance.pdf).Hash -ne $ReviewedPdfSha256) { throw "The PDF differs from the reviewed proof." }
@@ -53,7 +69,8 @@ if ($ReviewedPdfSha256) {
 }
 $sources = "shells.jl", "patches.jl", "cg.jl", "tables3.jl", "ozaki.jl"
 $pictures = "density_face.png", "density_quarter.png", "density_face_scale.png", "density_quarter_scale.png"
-foreach ($f in $sources + $pictures) { Copy-Item "..\$f" . -Force }   # the paper needs the pictures
+$archives = "ramm-part-iv.zip", "ramm-refinement.zip"
+foreach ($f in $sources + $pictures + $archives) { Copy-Item "..\$f" . -Force }
 if (-not $ReviewedPdfSha256) {
     foreach ($pass in 1, 2) {
         $p = Start-Process pdflatex -ArgumentList "-interaction=nonstopmode", "-halt-on-error", "paper.tex" -NoNewWindow -PassThru -RedirectStandardOutput build.log -RedirectStandardError build.err
@@ -65,7 +82,12 @@ if (-not $ReviewedPdfSha256) {
 }
 
 # 3. upload (a file with the same name is replaced)
-foreach ($f in @("cube_capacitance.pdf", "paper.tex") + $sources + $pictures) {
+$releaseFiles = @("cube_capacitance.pdf", "paper.tex") + $sources + $pictures + $archives
+foreach ($f in $releaseFiles) {
+    $remote = @($dep.files | Where-Object filename -eq $f)
+    if ($remote.Count -eq 1 -and ($remote[0].checksum -replace '^md5:', '') -eq (Get-FileHash -LiteralPath $f -Algorithm MD5).Hash) {
+        continue
+    }
     Invoke-RestMethod -Method PUT -Uri "$($dep.links.bucket)/$f" -Headers $auth -InFile $f -ContentType "application/octet-stream" -TimeoutSec 300 | Out-Null
     "Uploaded $f"
 }
@@ -77,11 +99,15 @@ $meta = @{ metadata = @{
     publication_type = "preprint"
     publication_date = $Date
     version          = $Version
-    creators         = @(@{ name = "Abraham, Hrvoje" }, @{ name = "Fable 5.2"; affiliation = "Language model of Anthropic" })
-    description      = "<p>Version 9 extends the capacitance of the cube from 20 to 26 decimal places: 0.66067815409956799915629015, with an estimated absolute uncertainty of 1e-27. A new section moves the matrix products of the conjugate gradient solver to a consumer graphics processor (NVIDIA GeForce RTX 4080, 16 GB) as exact 8-bit integer products by the Ozaki scheme II, with residual replacement in quadruple precision. Six runs on finer meshes support the value, and two of them measure the mesh error directly. The record adds the programs tables3.jl and ozaki.jl. As in version 8, the paper derives the capacitance bound from Gauss's minimum-energy principle, follows the algebraic shell series through Richardson extrapolation, and compares dense Cholesky factorization and matrix-free conjugate gradient for the same graded Galerkin boundary element system. Appendices give the mesh-grading argument, closed-form patch integrals and floating-point checks.</p>"
+    creators         = @(
+        @{ name = "Abraham, Hrvoje" }
+        @{ name = "Fable 5.2"; affiliation = "Language model of Anthropic" }
+        @{ name = "GPT-6.2 Astra"; affiliation = "Language model of OpenAI" }
+    )
+    description      = "<p>For an isolated conducting cube of side s, the capacitance is 4π ε₀ s times a dimensionless constant. We estimate this constant as $result, rounded to 42 decimal places. We evaluated Ramm's surface integral on two meshes with 72 nodes per interval on 48 layers and 96 nodes per interval on 64 layers. The estimates differ by 3.25 × 10⁻⁴⁴. They agree when rounded to 42 places and differ at 43.</p><p>Version $Version adds GPT-6.2 Astra as a coauthor. The finest Ramm run used 37,748,736 potential values and 251 fractional bits. Its solver took 32 minutes and 5 seconds on a 16 GB GeForce RTX 4080 with host memory. The record includes the paper, GPU source, mesh settings and saved integer results. Separate variational bounds give a rigorous interval for the continuum capacitance.</p>"
     access_right     = "open"
     license          = $License
-    keywords         = @("capacitance", "cube", "variational method", "method of moments", "boundary elements", "hp version", "Cholesky factorization", "conjugate gradient method", "graphics processing unit", "Ozaki scheme")
+    keywords         = @("capacitance", "cube", "Ramm's method", "variational method", "method of moments", "boundary elements", "hp version", "Cholesky factorization", "conjugate gradient method", "graphics processing unit", "Ozaki scheme")
     related_identifiers = @(@{ identifier = "https://github.com/ahrvoje/blog/tree/main/cube"; relation = "isSupplementedBy" })
     prereserve_doi   = $true
 } }
@@ -93,13 +119,19 @@ $ready = Invoke-Zenodo GET "$api/$($dep.id)" $null
 if ($ready.submitted -or $ready.metadata.version -ne $Version -or $ready.metadata.description.Trim() -cne $meta.metadata.description -or $ready.metadata.prereserve_doi.doi -ne $doi) {
     throw "Draft metadata differs from the intended release."
 }
-$releaseFiles = @("cube_capacitance.pdf", "paper.tex") + $sources + $pictures
+$expectedCreators = $meta.metadata.creators
+$savedCreators = $ready.metadata.creators
+if ($savedCreators.Count -ne $expectedCreators.Count) { throw "Unexpected draft creator count." }
+for ($i = 0; $i -lt $expectedCreators.Count; $i++) {
+    if ($savedCreators[$i].name -cne $expectedCreators[$i].name) { throw "Unexpected draft creator at position $($i + 1)." }
+}
 if ($ready.files.Count -ne $releaseFiles.Count) { throw "Unexpected draft file count." }
 foreach ($name in $releaseFiles) {
     $remote = @($ready.files | Where-Object filename -eq $name)
     $localHash = (Get-FileHash -LiteralPath $name -Algorithm MD5).Hash
     if ($remote.Count -ne 1 -or ($remote[0].checksum -replace '^md5:', '') -ne $localHash) { throw "Draft checksum mismatch for $name." }
 }
+if ($DraftOnly) { "Verified draft $($dep.id), DOI $doi"; return }
 
 # 5. publish
 $pub = Invoke-Zenodo POST "$api/$($dep.id)/actions/publish" $null
@@ -107,15 +139,18 @@ if ($pub.doi -ne $doi) { throw "Published DOI $($pub.doi) differs from the reser
 "Published: https://doi.org/$doi"
 
 # 6. DOI into the blog post, site build
+if (-not $ReviewedPdfSha256) {
+    Copy-Item paper.tex, cube_capacitance.pdf .. -Force
+}
 $md = Get-Content ..\index.md -Raw
-if (-not $md.Contains($doi)) {
-    # the line "doi:" of the front matter gets the DOI of this version
-    if ($md -notmatch '(?m)^doi: .*$') { throw "No doi line in the front matter of index.md." }
-    $md = [regex]::Replace($md, '(?m)^doi: \S+', "doi: $doi")
-    Set-Content ..\index.md $md -NoNewline -Encoding utf8
+$withDoi = Set-BlogDoiInText $md $doi
+if ($withDoi -cne $md) {
+    Set-Content ..\index.md $withDoi -NoNewline -Encoding utf8
 }
 Push-Location ..\..
-$p = Start-Process npm.cmd -ArgumentList "run", "build" -NoNewWindow -PassThru
-if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "The site build passed its time limit." }
-Pop-Location
+try {
+    $p = Start-Process npm.cmd -ArgumentList "run", "build" -NoNewWindow -PassThru
+    if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "The site build passed its time limit." }
+    if ($p.ExitCode -ne 0) { throw "The site build failed with exit code $($p.ExitCode)." }
+} finally { Pop-Location }
 "Done. DOI: $doi"

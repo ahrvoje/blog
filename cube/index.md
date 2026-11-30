@@ -1,37 +1,39 @@
 ---
 title: The capacitance of a cube
 date: 2026-11-22
-author: Hrvoje Abraham, Fable 5.2
-doi: 10.5281/zenodo.24665293
+author: Hrvoje Abraham, Fable 5.2, GPT-6.2 Astra
+doi: 10.5281/zenodo.24688391
 ---
 
-The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. No formula is known for $\kappa$, only numbers. I get
+The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. In the units used here, $\kappa$ is the charge needed to hold a unit cube at unit potential. My estimate is
 
 $$
 \small
 \begin{gathered}
 C_{\rm cube} = 4\pi\varepsilon_0 s\,\kappa,\\
-\kappa = 0.660\,678\,154\,099\,567\,999\,156\,290\,15 .
+\kappa \approx 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,458\,399\,859\,553\,182 .
 \end{gathered}
 $$
 
-The value is rounded to 26 places. I estimate an absolute uncertainty of $10^{-27}$, from six meshes that differ in polynomial degree and in edge resolution. The solver ran on one desktop graphics card, an NVIDIA GeForce RTX 4080 with 16 GB. [Technical paper (PDF)](cube_capacitance.pdf)
+I report 42 decimal places from Ramm’s surface integral. Increasing the mesh from 48 to 64 layers and from 72 to 96 nodes per interval changed the estimate by $3.25\cdot10^{-44}$. The two results agree when rounded to 42 places and differ at 43.
 
-The post has one principle and three results.
+The first three parts estimate the capacitance from the energy of a trial charge. Part III gives the same 26-place rounding. Part IV uses a 16 GB GeForce RTX 4080 to evaluate Ramm’s integral. [Technical paper (PDF)](cube_capacitance.pdf)
 
-**The energy principle.** Put any trial charge into the cube. Twice its total charge minus its Coulomb energy is a lower bound on $\kappa$, and the gap to $\kappa$ is the energy of the charge error. This is Gauss’s minimum-energy principle. All three parts use it: each looks for the trial charge with the largest bound.
+The energy principle. Put any trial charge into the cube. Twice its total charge minus its Coulomb energy is a lower bound on $\kappa$, and the gap to $\kappa$ is the energy of the charge error. This is Gauss’s minimum-energy principle. Each of the first three parts looks for the trial charge with the largest bound.
 
-**[Part I](#part-i-an-algebraic-series-for-the-capacitance) is an algebraic infinite series.** The trial charge is on nested spherical shells. Each new shell adds one positive term, and the sum of all terms is $\kappa$. Each term is an algebraic number: it comes from rational numbers by arithmetic and square roots, with no integral. The series is too slow for decimals. After 299 593 terms the error is $0.0057$.
+[Part I](#part-i-an-algebraic-series-for-the-capacitance) is an algebraic infinite series. The trial charge is on nested spherical shells. Each new shell adds one positive term, and the sum of all terms is $\kappa$. Each term is an algebraic number: it comes from rational numbers by arithmetic and square roots, with no integral. The series is too slow for decimals. After 299 593 terms the error is $0.0057$.
 
-**[Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) is a numerical hunt for decimals.** The trial charge is on rectangular patches on the faces, with a polynomial density on each patch. The patches become thin near the edges, where the density grows without bound. A dense Cholesky solver gives 18 decimals. A matrix-free conjugate gradient solver gives 20.
+[Part II](#part-ii-twenty-decimals-from-charge-on-the-faces) is a numerical hunt for decimals. The trial charge is on rectangular patches on the faces, with a polynomial density on each patch. The patches become thin near the edges, where the density grows without bound. A dense Cholesky solver gives 18 decimals. A matrix-free conjugate gradient solver gives 20.
 
-**[Part III](#part-iii-twenty-six-decimals-on-a-graphics-card) moves the solver to a graphics card.** The same solver does its matrix products with 8-bit integers, exactly, by the Ozaki scheme II. Six finer meshes measure their own error and give 26 decimals. The solver takes 4 minutes for a mesh of 100 000 unknowns.
+[Part III](#part-iii-twenty-six-decimals-on-a-graphics-card) moves the solver to a graphics card. The same solver does its matrix products with 8-bit integers, exactly, by the Ozaki scheme II. Six finer meshes measure their own error and give 26 decimals. The solver takes 4 minutes for a mesh of 100 000 unknowns.
+
+[Part IV](#part-iv-ramm-s-iteration-on-the-cube) starts with one unit of charge spread evenly over the surface. Ramm’s iteration approaches the distribution that makes the potential constant. The reciprocal of that potential is the capacitance. The finest run used 37 748 736 potential values. Its solver took 32 minutes and 5 seconds.
 
 ## A lower bound on the capacitance of the cube
 
 How much charge does it take to hold a unit cube at potential 1? In units where a point charge $q$ produces potential $q/r$ at distance $r$, the answer is the normalized capacitance $\kappa$. Let $\mu$ denote the equilibrium charge distribution. It tells us where the charge lies on the surface. Its total is $\kappa$, and its density grows without bound at the edges and corners.
 
-All three parts of this calculation use **Gauss’s minimum-energy principle for charge**, a form of Thomson’s principle. For a fixed amount of charge on an isolated conductor, the equilibrium distribution has the least Coulomb energy. Here the potential is fixed at 1 and the total charge is unknown. The same principle then gives a lower bound on $\kappa$ for each trial charge distribution. [Gauss (1840), §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő (1951), §2.8](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
+Parts I–III use **Gauss’s minimum-energy principle for charge**, a form of Thomson’s principle. For a fixed amount of charge on an isolated conductor, the equilibrium distribution has the least Coulomb energy. Here the potential is fixed at 1 and the total charge is unknown. The same principle then gives a lower bound on $\kappa$ for each trial charge distribution. [Gauss (1840), §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő (1951), §2.8](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
 
 Choose a trial charge distribution $\nu$ in the cube or on its surface. Write $q(\nu)$ for its total charge. For the energy $E(\nu)$, use the Coulomb integral below. It counts each pair of charges in both orders, so it is twice the usual electrostatic energy.
 
@@ -875,6 +877,83 @@ julia -t auto tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280
 julia -t auto ozaki.jl tH.bin 35 21 0.75
 ```
 
+## Part IV. Ramm’s iteration on the cube
+
+Put one unit of charge on an isolated metal cube. At equilibrium every face has the same potential $V$ relative to infinity. Since capacitance is charge divided by potential, the normalized capacitance is $\kappa=1/V$. Ramm starts with a uniform surface charge and uses Coulomb’s law to update its density. After each step he takes the reciprocal of the mean surface potential. As the charge approaches equilibrium, this number approaches $\kappa$. [Ramm’s 1970 paper](https://www.mathnet.ru/eng/dan/v195/i6/p1303) and [his derivation in §3.1, equations (3.6)–(3.12)](https://www.math.ksu.edu/~ramm/papers/476.pdf#page=43)
+
+### The surface integral
+
+The electric field inside the metal is zero. Just inside a flat face at $y$, charge on that face produces an inward normal field of magnitude $2\pi\sigma(y)$ in these units. At equilibrium the other five faces supply an equal outward component. Ramm uses this balance to compute the next density from the current one. Write $\Gamma$ for the six faces and $n_y$ for the outward unit normal at $y$. The unit cube has surface area six, so the starting density is $\sigma_0=1/6$.
+
+$$
+\small
+\begin{aligned}
+k(x,y)&=\frac{n_y\cdot(y-x)}{2\pi |x-y|^3},\\[4pt]
+\sigma_{j+1}(y)&=\int_\Gamma k(x,y)\,\sigma_j(x)\,dS_x .
+\end{aligned}
+$$
+
+The weight has a geometric meaning. Seen from $x$, a patch of area $dS_y$ covers a fraction $k(x,y)\,dS_y$ of the inward hemisphere. Ramm’s update assigns that fraction of the charge at $x$ to the patch. Every inward ray meets another face, so the fractions sum to one and each step preserves the total charge.
+
+The program evaluates the same integrals in a different order. It starts with the potential $v_0$ of the uniform charge. At each $x$ it averages the preceding values $v_j(y)$ with the same weights. Interchanging the surface integrals gives the same capacitance estimate at every step,
+
+$$
+\small
+\begin{aligned}
+v_0(x)&=\frac16\int_\Gamma\frac{dS_y}{|x-y|},\\[4pt]
+v_{j+1}(x)&=\int_\Gamma k(x,y)v_j(y)\,dS_y,\\[4pt]
+\kappa_j&=\left(\frac16\int_\Gamma v_j(x)\,dS_x\right)^{-1}.
+\end{aligned}
+$$
+
+### Ramm’s iteration on three GPU meshes
+
+I used cube symmetry to store the potential on one quarter of a face. Along each half-edge, the $L$ intervals get smaller toward the edge, where the charge density grows. Successive distances to the edge have ratio $1/4$. Each interval has $k$ Gauss nodes, so the program stores $(kL)^2$ potential values. The order $q$ sets the number of Gauss nodes used to integrate on a subinterval.
+
+For adjacent faces I approximated the kernel factor $|x-y|^{-3}$ by a sum of Gaussians. Each Gaussian splits into functions of one coordinate, so the GPU can apply the transfer without storing the full matrix. The opposite face stays a full cube width away, so I interpolated its smooth kernel on a coarser grid. Ozaki scheme II uses 8-bit integer matrix products and reconstructs each sum from its remainders before rounding to the working precision. [Ozaki, Uchino and Imamura (2025)](https://arxiv.org/abs/2504.08009)
+
+| Nodes $k$ | Layers $L$ | Gauss order $q$ | Gaussians | Fraction bits | Steps | Solver time |
+|---:|---:|---:|---:|---:|---:|---:|
+| 55 | 38 | 73 | 2 399 | 155 | 145 | 16.2 s |
+| 72 | 48 | 89 | 3 436 | 187 | 175 | 115.3 s |
+| 96 | 64 | 110 | 5 064 | 251 | 145 | 1 925.0 s |
+
+The first two rows start from the uniform charge potential. A Chebyshev recurrence combines successive transfers to speed convergence. For the last row I carried a trial function from the 72-node mesh to the 96-node mesh and computed its correction with the finer transfer. On the 72-node mesh I checked this procedure against the uniform start. The two starts differed by $4.23\cdot10^{-54}$ in the final capacitance. The times above exclude the earlier runs and the construction of the integration tables. [Golub and Varga (1961)](https://www.math.kent.edu/~varga/pub/paper_17.pdf) and [Barrett et al., *Templates for the Solution of Linear Systems*](https://www.netlib.org/linalg/old_html_templates/subsection2.6.3.9.html)
+
+| Mesh comparison | Absolute change in $\kappa$ | Matching rounded places |
+|:---|---:|---:|
+| 55 to 72 nodes per interval | $8.66\cdot10^{-36}$ | 34 |
+| 72 to 96 nodes per interval | $3.25\cdot10^{-44}$ | 42 |
+
+The 72-node and 96-node meshes give the same 42-place estimate,
+
+$$
+\small
+\kappa \approx 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,458\,399\,859\,553\,182 .
+$$
+
+When rounded to 43 places, the two results end in $553\,181\,7$ and $553\,181\,8$, respectively. The measured mesh change supports the reported precision. Both meshes use the same quadrature method, so the comparison cannot bound a spatial error they share.
+
+The finest mesh has $6\,144$ nodes along each half-edge. One square field holds 37 748 736 values at 32 bytes each, or 1.21 GB. The desktop had a 16 GB RTX 4080 and 64 GB of main memory. Two fields and the opposite-face kernel occupied 5.13 GB of main memory together. The GPU had 1.59 GB free just before the products began. Peak memory use and total time including table construction were not recorded.
+
+The new estimate rounds to Part III’s result at 26 places. It lies $7.56\cdot10^{-29}$ below the printed value of run H. That difference is within Part III’s stated uncertainty of $10^{-27}$. The lower-bound principle applies to the exact trial energy. Run H used rounded tables and products.
+
+### Error of the exact iteration
+
+After folding the six faces onto one square and averaging over its eight symmetries, the probability densities for rays from any two starting points share a common part of mass at least $\delta$. Thus each exact transfer reduces the range of a symmetric potential by a factor at most $1-\delta$. The bounds $1/\sqrt3\le v_0\le2\sqrt\pi$ then give
+
+$$
+\small
+\begin{aligned}
+\delta &= \frac{6}{\pi\sqrt{3/2}}\arctan\frac{1}{4\sqrt3},\\[4pt]
+|\kappa_j-\kappa|&\le 3(2\sqrt\pi-1/\sqrt3)(1-\delta)^j.
+\end{aligned}
+$$
+
+For the cube, $\delta\approx0.22353528$. After 394 ordinary transfers this bound is below $4.55\cdot10^{-43}$ if every integral is exact. The GPU runs use an accelerated recurrence and numerical quadrature. The mesh comparisons above measure how their estimates change on refinement.
+
+The fine-mesh archive includes a short program that reproduces the rounding directly from the saved integer results. It also contains the GPU source and both continuum bound calculations. The earlier runs include independent checks of the first transfer and the derivation of $\delta$. [Fine meshes, run logs and bounds](ramm-refinement.zip) and [earlier runs and derivation](ramm-part-iv.zip)
+
 ## Appendices
 
 ### A. The shell recursion
@@ -1220,7 +1299,7 @@ The rows for 25 and 30 digits are possible with the program as it is: one hour, 
 
 ### Sources
 
-All three parts use the Rayleigh–Ritz method. Restrict a variational problem to a finite family of trial charges and solve for their coefficients.
+Parts I–III use the Rayleigh–Ritz method. Restrict a variational problem to a finite family of trial charges and solve for their coefficients.
 
 - Gauss treated the minimum energy of a fixed charge in 1840. Pólya and Szegő call this charge formulation of Thomson’s principle the *principle of Gauss* and use it to estimate capacitance. [Gauss, §§30–32](https://textgridrep.org/browse/4bj80.0) and [Pólya and Szegő, *Isoperimetric Inequalities in Mathematical Physics*, §§2.8–2.9](https://books.google.com/books?id=HWc8gFW2XXgC&pg=PA55)
 - A finite family with the matrix of energies is Maxwell's method of subareas, in electrical engineering the method of moments (Harrington, 1968), and with the energy as the scalar product the Galerkin boundary element method. The formula $\mathbf 1^{\mathsf T} G^{-1} \mathbf 1$ with its error identity is in Betcke, Haberl and Praetorius, [*Adaptive boundary element methods for the computation of the electrostatic capacity on complex polyhedra*](https://arxiv.org/abs/1901.08393) (2019).
