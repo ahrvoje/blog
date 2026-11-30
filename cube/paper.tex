@@ -23,7 +23,7 @@
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
 \hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham, Fable 5.2, and GPT-6.2 Astra},
   pdfsubject={A 42-decimal estimate from Ramm's surface integral for the capacitance of the unit cube}}
-\newcommand{\recorddoi}{10.5281/zenodo.24688391}
+\newcommand{\recorddoi}{10.5281/zenodo.24689188}
 
 \markboth{}{}
 
@@ -32,7 +32,7 @@
 \title{The Capacitance of a Cube}
 
 \author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}), Fable~5.2, and GPT-6.2~Astra\\[3pt]
-Version 11, November 30, 2026\\[3pt]
+Version 12, November 30, 2026\\[3pt]
 \href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
 \maketitle
 
@@ -423,7 +423,7 @@ Run H takes 647 steps of 0.275~s and three products in quadruple precision of 22
 
 \section{Ramm's Surface Integral}
 \label{sec:ramm}
-Give the cube one unit of charge. At equilibrium the electric field vanishes inside the metal and the surface has one potential $V$ relative to infinity. In the present units $\kappa=1/V$. Ramm computes successive surface densities and takes the reciprocal of the mean surface potential at each step \cite{ramm1970,ramm2005}.
+Give the cube one unit of charge. At equilibrium the electric field vanishes inside the metal and the surface has one potential $V$ relative to infinity. In the present units $\kappa=1/V$. Ramm computes successive surface densities and takes the reciprocal of the mean surface potential at each step \cite{ramm1970}. In \href{https://www.math.ksu.edu/~ramm/papers/476.pdf\#page=43}{Sec.~3.1 of his book (pp.~25--27)} \cite{ramm2005}, Eq.~(3.11) updates the density, Eq.~(3.12) gives the capacitance approximation, and Eq.~(3.14) bounds the error of the exact iteration by $c q^n$, with shape-dependent constants $c>0$ and $0<q<1$. Boikov and Ramm also give the update and the capacitance formula in \cite[Sec.~9, Eqs.~(9.1)--(9.3)]{boikovramm}.
 
 \subsection{The transfer on the six faces}
 Let $\Gamma$ be the surface of the unit cube and $n_y$ the outward normal at a point $y$ in a face interior. Just inside that face, its own charge produces an inward normal field of magnitude $2\pi\sigma(y)$. The other faces must supply an equal outward component. Applying Coulomb's law to those faces gives Ramm's update, starting from $\sigma_0=1/6$,
@@ -733,7 +733,7 @@ Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this o
 \section{Programs and Cost Estimates}
 \label{app:cost}
 \subsection{Reproducibility}
-The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the 42-place estimate in \eqref{eq:result}, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. Version 11 adds GPT-6.2 Astra as the third author. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds.
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the 42-place estimate in \eqref{eq:result}, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. \href{https://doi.org/10.5281/zenodo.24688391}{Version 11} added GPT-6.2 Astra as the third author. Version 12 updates the references to Ramm's formula and links directly to its derivation. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds.
 
 With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines. For Table~\ref{tab:gpu}, \texttt{tables3.jl} writes the tables and \texttt{ozaki.jl} solves on the GPU with the package CUDA.jl. Run H is \texttt{tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280} followed by \texttt{ozaki.jl tH.bin 35 21 0.75}.
 
@@ -798,8 +798,9 @@ Restricting Gauss's principle to a finite charge basis yields Maxwell's method o
 \bibitem{ozaki2} K. Ozaki, Y. Uchino, and T. Imamura, ``\href{https://arxiv.org/abs/2504.08009}{Ozaki scheme II: A GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique},'' arXiv:2504.08009, 2025.
 \bibitem{uchino} Y. Uchino, K. Ozaki, and T. Imamura, ``\href{https://arxiv.org/abs/2508.03984}{High-performance and power-efficient emulation of matrix multiplication using INT8 matrix engines},'' arXiv:2508.03984, 2025.
 \bibitem{vorst} H. A. van der Vorst and Q. Ye, ``Residual replacement strategies for Krylov subspace iterative methods for the convergence of true residuals,'' \emph{SIAM J. Sci. Comput.}, vol.~22, no.~3, pp.~835--852, 2000.
-\bibitem{ramm1970} A. G. Ramm, ``\href{https://www.mathnet.ru/eng/dan/v195/i6/p1303}{Approximate formulas for tensor of polarizability and capacity of bodies having arbitrary shape, and some of their applications},'' \emph{Dokl. Akad. Nauk SSSR}, vol.~195, no.~6, pp.~1303--1306, 1970.
-\bibitem{ramm2005} A. G. Ramm, \href{https://www.math.ksu.edu/~ramm/papers/476.pdf\#page=43}{\emph{Wave Scattering by Small Bodies of Arbitrary Shapes}}. World Scientific, 2005, Sec.~3.1, Eqs.~(3.6)--(3.12).
+\bibitem{ramm1970} A. G. Ramm, ``\href{https://www.math.ksu.edu/~ramm/papers/57j.pdf\#page=3}{Approximate equations for the polarizability tensor and the capacitance of bodies of arbitrary shape, and some of their applications},'' \emph{Sov. Phys. Dokl.}, vol.~15, no.~12, pp.~1108--1111, 1971, Sec.~2, Eqs.~(8) and (9). Russian original in \emph{Dokl. Akad. Nauk SSSR}, vol.~195, no.~6, pp.~1303--1306, 1970.
+\bibitem{ramm2005} A. G. Ramm, \href{https://www.math.ksu.edu/~ramm/papers/476.pdf\#page=43}{\emph{Wave Scattering by Small Bodies of Arbitrary Shapes}}. World Scientific, 2005, Sec.~3.1, pp.~25--27, Eqs.~(3.6)--(3.14).
+\bibitem{boikovramm} I. V. Boikov and A. G. Ramm, ``\href{https://arxiv.org/pdf/math/0301386\#page=38}{Optimal with respect to accuracy algorithms for calculation of multidimensional weakly singular integrals and applications to calculation of capacitances of conductors of arbitrary shapes},'' \emph{Acta Appl. Math.}, vol.~79, no.~3, pp.~281--326, 2003.
 \bibitem{golubvarga} G. H. Golub and R. S. Varga, ``\href{https://www.math.kent.edu/~varga/pub/paper_17.pdf}{Chebyshev semi-iterative methods, successive overrelaxation iterative methods, and second order Richardson iterative methods. Part I},'' \emph{Numer. Math.}, vol.~3, pp.~147--156, 1961.
 \end{thebibliography}
 

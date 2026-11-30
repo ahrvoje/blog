@@ -10,7 +10,7 @@
 # does not make a second record. If the record of deposition.json is published, the
 # run makes a draft of its next version, with a new DOI, and publishes that.
 # Each network call and each build has a time limit.
-param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "11", [string]$Date = "2026-11-30", [string]$ReviewedPdfSha256, [switch]$ReserveOnly, [switch]$DraftOnly)
+param([string]$TokenVariable = "ZENODO_TOKEN", [string]$License = "cc-by-4.0", [string]$Version = "12", [string]$Date = "2026-11-30", [string]$ReviewedPdfSha256, [switch]$ReserveOnly, [switch]$DraftOnly)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $token = [Environment]::GetEnvironmentVariable($TokenVariable)
@@ -104,7 +104,7 @@ $meta = @{ metadata = @{
         @{ name = "Fable 5.2"; affiliation = "Language model of Anthropic" }
         @{ name = "GPT-6.2 Astra"; affiliation = "Language model of OpenAI" }
     )
-    description      = "<p>For an isolated conducting cube of side s, the capacitance is 4π ε₀ s times a dimensionless constant. We estimate this constant as $result, rounded to 42 decimal places. We evaluated Ramm's surface integral on two meshes with 72 nodes per interval on 48 layers and 96 nodes per interval on 64 layers. The estimates differ by 3.25 × 10⁻⁴⁴. They agree when rounded to 42 places and differ at 43.</p><p>Version $Version adds GPT-6.2 Astra as a coauthor. The finest Ramm run used 37,748,736 potential values and 251 fractional bits. Its solver took 32 minutes and 5 seconds on a 16 GB GeForce RTX 4080 with host memory. The record includes the paper, GPU source, mesh settings and saved integer results. Separate variational bounds give a rigorous interval for the continuum capacitance.</p>"
+    description      = "<p>For an isolated conducting cube of side s, the capacitance is 4π ε₀ s times a dimensionless constant. We estimate this constant as $result, rounded to 42 decimal places. We evaluated Ramm's surface integral on two meshes with 72 nodes per interval on 48 layers and 96 nodes per interval on 64 layers. The estimates differ by 3.25 × 10⁻⁴⁴. They agree when rounded to 42 places and differ at 43.</p><p>The finest Ramm run used 37,748,736 potential values and 251 fractional bits. Its solver took 32 minutes and 5 seconds on a 16 GB GeForce RTX 4080 with host memory. The record includes the paper, GPU source, mesh settings and saved integer results. Separate variational bounds give a rigorous interval for the continuum capacitance.</p><p>Version $Version updates the references for Ramm's method. The <a href=`"https://www.math.ksu.edu/~ramm/papers/57j.pdf#page=3`">English translation of his 1970 paper</a> gives the original formula. In <a href=`"https://www.math.ksu.edu/~ramm/papers/476.pdf#page=43`">section 3.1 of his book</a>, equations (3.11), (3.12) and (3.14) give the density update, the capacitance estimate and its convergence bound. <a href=`"https://arxiv.org/pdf/math/0301386#page=38`">Boikov and Ramm</a> state the iteration in equations (9.1)–(9.3).</p>"
     access_right     = "open"
     license          = $License
     keywords         = @("capacitance", "cube", "Ramm's method", "variational method", "method of moments", "boundary elements", "hp version", "Cholesky factorization", "conjugate gradient method", "graphics processing unit", "Ozaki scheme")

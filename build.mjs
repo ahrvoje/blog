@@ -371,7 +371,14 @@ copy(
   path.join(ROOT, 'assets/fonts'),
   (f) => /^source-serif-4-latin(-ext)?-opsz-(normal|italic)\.woff2$/.test(f),
 );
-copy(path.join(modules, 'katex/dist'), path.join(ROOT, 'assets/katex'), (f) => f === 'katex.min.css');
-copy(path.join(modules, 'katex/dist/fonts'), path.join(ROOT, 'assets/katex/fonts'), (f) => f.endsWith('.woff2'));
+const katexDist = path.join(modules, 'katex/dist');
+const katexCss = fs.readFileSync(path.join(katexDist, 'katex.min.css'), 'utf8');
+// Copy every file the stylesheet requests, including alternative font formats.
+const katexFiles = Array.from(katexCss.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g), (m) => m[1]);
+for (const file of ['katex.min.css', ...katexFiles]) {
+  const target = path.join(ROOT, 'assets/katex', file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(katexDist, file), target);
+}
 
 console.log(`Built ${posts.length} posts: ${posts.map((p) => p.slug).join(', ')}`);
