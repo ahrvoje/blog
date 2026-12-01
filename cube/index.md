@@ -11,11 +11,14 @@ $$
 \small
 \begin{gathered}
 C_{\rm cube} = 4\pi\varepsilon_0 s\,\kappa,\\
-\kappa \approx 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,458\,399\,859\,553\,182 .
+\begin{aligned}
+\kappa \approx 0.&660\,678\,154\,099\,567\,999\,156\,290\,145\,458\\
+&399\,859\,553\,181\,766\,132\,592\,953\,444\,905 .
+\end{aligned}
 \end{gathered}
 $$
 
-I report 42 decimal places from Ramm’s surface integral. Increasing the mesh from 48 to 64 layers and from 72 to 96 nodes per interval changed the estimate by $3.25\cdot10^{-44}$. The two results agree when rounded to 42 places and differ at 43.
+Three meshes give this estimate when rounded to 60 decimal places. They use 105, 108 and 114 nodes per interval on 68, 70 and 74 layers, respectively.
 
 The first three parts estimate the capacitance from the energy of a trial charge. Part III gives the same 26-place rounding. Part IV uses a 16 GB GeForce RTX 4080 to evaluate Ramm’s integral. [Technical paper (PDF)](cube_capacitance.pdf)
 
@@ -27,7 +30,7 @@ The energy principle. Put any trial charge into the cube. Twice its total charge
 
 [Part III](#part-iii-twenty-six-decimals-on-a-graphics-card) moves the solver to a graphics card. The same solver does its matrix products with 8-bit integers, exactly, by the Ozaki scheme II. Six finer meshes measure their own error and give 26 decimals. The solver takes 4 minutes for a mesh of 100 000 unknowns.
 
-[Part IV](#part-iv-ramm-s-iteration-on-the-cube) starts with one unit of charge spread evenly over the surface. Ramm’s iteration approaches the distribution that makes the potential constant. The reciprocal of that potential is the capacitance. The finest run used 37 748 736 potential values. Its solver took 32 minutes and 5 seconds.
+[Part IV](#part-iv-ramm-s-iteration-on-the-cube) starts with one unit of charge spread evenly over the surface. Ramm’s iteration approaches the distribution that makes the potential constant. The reciprocal of that potential is the capacitance. The finest run used 71 166 096 potential values. Its solver took 1 hour, 14 minutes and 26 seconds.
 
 ## A lower bound on the capacitance of the cube
 
@@ -881,6 +884,47 @@ julia -t auto ozaki.jl tH.bin 35 21 0.75
 
 Put one unit of charge on an isolated metal cube. At equilibrium every face has the same potential $V$ relative to infinity. Since capacitance is charge divided by potential, the normalized capacitance is $\kappa=1/V$. Ramm starts with a uniform surface charge and uses Coulomb’s law to update its density. After each step he takes the reciprocal of the mean surface potential. As the charge approaches equilibrium, this number approaches $\kappa$. [Ramm’s 1970 paper, English translation, §2, equations (8)–(9)](https://www.math.ksu.edu/~ramm/papers/57j.pdf#page=3) and [Boikov and Ramm (2003), §9, equations (9.1)–(9.3)](https://arxiv.org/pdf/math/0301386#page=38)
 
+<figure>
+<svg viewBox="0 0 360 242" width="520" role="img" aria-label="One cube face and its enlarged upper left quarter. Two intervals on each axis form four patches. Four Gauss nodes lie inside each patch." style="max-width:100%;height:auto;font-family:inherit">
+<rect x="12" y="72" width="46" height="46" fill="var(--accent)" fill-opacity=".12"/>
+<g fill="none" stroke="var(--ink)" stroke-width="1.5">
+<rect x="12" y="72" width="92" height="92"/>
+<path d="M164 216 V36 H344"/>
+</g>
+<g fill="none" stroke="var(--muted)" stroke-dasharray="4 3">
+<path d="M58 72 V164 M12 118 H104 M164 216 H344 V36"/>
+</g>
+<path d="M209 36 V216 M164 81 H344" fill="none" stroke="var(--rule)"/>
+<path d="M42 89 L121 43 H151 M145 39 L151 43 L145 47" fill="none" stroke="var(--muted)"/>
+<g fill="var(--accent)">
+<circle cx="173.5096" cy="45.5096" r="2.8"/>
+<circle cx="173.5096" cy="71.4904" r="2.8"/>
+<circle cx="173.5096" cy="109.5289" r="2.8"/>
+<circle cx="173.5096" cy="187.4711" r="2.8"/>
+<circle cx="199.4904" cy="45.5096" r="2.8"/>
+<circle cx="199.4904" cy="71.4904" r="2.8"/>
+<circle cx="199.4904" cy="109.5289" r="2.8"/>
+<circle cx="199.4904" cy="187.4711" r="2.8"/>
+<circle cx="237.5289" cy="45.5096" r="2.8"/>
+<circle cx="237.5289" cy="71.4904" r="2.8"/>
+<circle cx="237.5289" cy="109.5289" r="2.8"/>
+<circle cx="237.5289" cy="187.4711" r="2.8"/>
+<circle cx="315.4711" cy="45.5096" r="2.8"/>
+<circle cx="315.4711" cy="71.4904" r="2.8"/>
+<circle cx="315.4711" cy="109.5289" r="2.8"/>
+<circle cx="315.4711" cy="187.4711" r="2.8"/>
+</g>
+<g fill="var(--ink)" font-size="13">
+<text x="58" y="184" text-anchor="middle">One face</text>
+<text x="164" y="26">Cube corner</text>
+<text x="344" y="235" text-anchor="end">Face centre</text>
+</g>
+</svg>
+<figcaption>One quarter of a unit cube face, enlarged at right. Solid outer lines are cube edges. Dashed lines are lines of symmetry. Each axis has two intervals, of lengths 1/8 and 3/8 measured from the edge inward. The dots are the two Gauss nodes in each direction on each patch, giving 16 potential values.</figcaption>
+</figure>
+
+The small square at the cube corner and the large square at the face centre each contain four nodes. This puts the nodes closer together near the edges, where the charge density grows. In one transfer, the program updates the potential at each dot by integrating over the other five faces. Cube symmetry supplies their values from the same quarter-face mesh.
+
 Ramm derives the formula from the mean surface potential in §3.1 of his book. Theorem 3.1 gives an error bound for each successive capacitance estimate. [*Wave Scattering by Small Bodies of Arbitrary Shapes*, pp. 25–27 (PDF)](https://www.math.ksu.edu/~ramm/papers/476.pdf#page=43)
 
 ### The surface integral
@@ -908,7 +952,7 @@ v_{j+1}(x)&=\int_\Gamma k(x,y)v_j(y)\,dS_y,\\[4pt]
 \end{aligned}
 $$
 
-### Ramm’s iteration on three GPU meshes
+### Ramm’s iteration on six GPU meshes
 
 I used cube symmetry to store the potential on one quarter of a face. Along each half-edge, the $L$ intervals get smaller toward the edge, where the charge density grows. Successive distances to the edge have ratio $1/4$. Each interval has $k$ Gauss nodes, so the program stores $(kL)^2$ potential values. The order $q$ sets the number of Gauss nodes used to integrate on a subinterval.
 
@@ -919,24 +963,33 @@ For adjacent faces I approximated the kernel factor $|x-y|^{-3}$ by a sum of Gau
 | 55 | 38 | 73 | 2 399 | 155 | 145 | 16.2 s |
 | 72 | 48 | 89 | 3 436 | 187 | 175 | 115.3 s |
 | 96 | 64 | 110 | 5 064 | 251 | 145 | 1 925.0 s |
+| 105 | 68 | 114 | 5 254 | 251 | 120 | 941.9 s |
+| 108 | 70 | 119 | 5 688 | 283 | 140 | 2 297.1 s |
+| 114 | 74 | 122 | 5 884 | 283 | 175 | 4 465.8 s |
 
-The first two rows start from the uniform charge potential. A Chebyshev recurrence combines successive transfers to speed convergence. For the last row I carried a trial function from the 72-node mesh to the 96-node mesh and computed its correction with the finer transfer. On the 72-node mesh I checked this procedure against the uniform start. The two starts differed by $4.23\cdot10^{-54}$ in the final capacitance. The times above exclude the earlier runs and the construction of the integration tables. [Golub and Varga (1961)](https://www.math.kent.edu/~varga/pub/paper_17.pdf) and [Barrett et al., *Templates for the Solution of Linear Systems*](https://www.netlib.org/linalg/old_html_templates/subsection2.6.3.9.html)
+The first two rows start from the uniform charge potential. A Chebyshev recurrence combines successive transfers to speed convergence. For each finer mesh I transferred a trial function and computed its correction on that mesh. The 96- and 114-node runs started from the 72-node mesh. The 105- and 108-node runs started from the 96-node mesh. On the 72-node mesh I checked this procedure against the uniform start. The two starts differed by $4.23\cdot10^{-54}$ in the final capacitance. The times above exclude the earlier runs and the construction of the integration tables. [Golub and Varga (1961)](https://www.math.kent.edu/~varga/pub/paper_17.pdf) and [Barrett et al., *Templates for the Solution of Linear Systems*](https://www.netlib.org/linalg/old_html_templates/subsection2.6.3.9.html)
 
 | Mesh comparison | Absolute change in $\kappa$ | Matching rounded places |
 |:---|---:|---:|
 | 55 to 72 nodes per interval | $8.66\cdot10^{-36}$ | 34 |
 | 72 to 96 nodes per interval | $3.25\cdot10^{-44}$ | 42 |
+| 96 to 105 nodes per interval | $2.07\cdot10^{-56}$ | 55 |
+| 105 to 108 nodes per interval | $9.14\cdot10^{-61}$ | 60 |
+| 108 to 114 nodes per interval | $3.25\cdot10^{-62}$ | 60 |
 
-The 72-node and 96-node meshes give the same 42-place estimate,
+The 105-, 108- and 114-node meshes give the same 60-place estimate,
 
 $$
 \small
-\kappa \approx 0.660\,678\,154\,099\,567\,999\,156\,290\,145\,458\,399\,859\,553\,182 .
+\begin{aligned}
+\kappa \approx 0.&660\,678\,154\,099\,567\,999\,156\,290\,145\,458\\
+&399\,859\,553\,181\,766\,132\,592\,953\,444\,905 .
+\end{aligned}
 $$
 
-When rounded to 43 places, the two results end in $553\,181\,7$ and $553\,181\,8$, respectively. The measured mesh change supports the reported precision. Both meshes use the same quadrature method, so the comparison cannot bound a spatial error they share.
+At 61 places the 108-node result rounds to a final digit of 4 and the 114-node result to 5. The last 20 steps on the 114-node mesh changed the estimate by $9.67\cdot10^{-76}$. All three meshes could share a spatial error.
 
-The finest mesh has $6\,144$ nodes along each half-edge. One square field holds 37 748 736 values at 32 bytes each, or 1.21 GB. The desktop had a 16 GB RTX 4080 and 64 GB of main memory. Two fields and the opposite-face kernel occupied 5.13 GB of main memory together. The GPU had 1.59 GB free just before the products began. Peak memory use and total time including table construction were not recorded.
+The finest mesh has 8 436 nodes along each half-edge. One square field holds 71 166 096 values at 36 bytes each, or 2.56 GB.
 
 The new estimate rounds to Part III’s result at 26 places. It lies $7.56\cdot10^{-29}$ below the printed value of run H. That difference is within Part III’s stated uncertainty of $10^{-27}$. The lower-bound principle applies to the exact trial energy. Run H used rounded tables and products.
 
@@ -954,7 +1007,9 @@ $$
 
 For the cube, $\delta\approx0.22353528$. After 394 ordinary transfers this bound is below $4.55\cdot10^{-43}$ if every integral is exact. The GPU runs use an accelerated recurrence and numerical quadrature. The mesh comparisons above measure how their estimates change on refinement.
 
-The fine-mesh archive includes a short program that reproduces the rounding directly from the saved integer results. It also contains the GPU source and both continuum bound calculations. The earlier runs include independent checks of the first transfer and the derivation of $\delta$. [Fine meshes, run logs and bounds](ramm-refinement.zip) and [earlier runs and derivation](ramm-part-iv.zip)
+The new run logs store each reciprocal capacitance as an integer times $2^{-b}$, where $b$ is the number of fractional bits in the run table. Taking its reciprocal gives the estimate before decimal rounding. [60-place mesh results](ramm-60-places.zip)
+
+The archive for the 55-, 72- and 96-node meshes includes a short program that reproduces the rounding directly from the saved integer results. It also contains the GPU source and both continuum bound calculations. The earlier runs include independent checks of the first transfer and the derivation of $\delta$. [Fine meshes, run logs and bounds](ramm-refinement.zip) and [earlier runs and derivation](ramm-part-iv.zip)
 
 ## Appendices
 

@@ -22,7 +22,7 @@
 
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
 \hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham, Fable 5.2, and GPT-6.2 Astra},
-  pdfsubject={A 42-decimal estimate from Ramm's surface integral for the capacitance of the unit cube}}
+  pdfsubject={A 60-decimal estimate from Ramm's surface integral for the capacitance of the unit cube}}
 \newcommand{\recorddoi}{10.5281/zenodo.24689188}
 
 \markboth{}{}
@@ -32,12 +32,12 @@
 \title{The Capacitance of a Cube}
 
 \author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}), Fable~5.2, and GPT-6.2~Astra\\[3pt]
-Version 12, November 30, 2026\\[3pt]
-\href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
+Revised December 1, 2026\\[3pt]
+\href{https://doi.org/\recorddoi}{Version 12 DOI: \recorddoi}}
 \maketitle
 
 \begin{abstract}
-We estimate the capacitance of a conducting cube by two methods. The first uses the Coulomb energy of a trial charge. Nested spherical shells give a series of nonnegative algebraic terms. Polynomial charges on graded face patches converge faster and give 26 decimal places in a mesh study. The second method uses Ramm's surface integral to redistribute unit charge. At equilibrium the potential is constant and its reciprocal is the normalized capacitance. We evaluate the transfer on a graphics processor using sums of Gaussians and exact integer matrix products. Increasing the number of nodes per interval from 72 to 96 and the number of layers from 48 to 64 changes the capacitance by $3.25\cdot10^{-44}$. At 42 decimal places both meshes give the same rounded estimate, $0.660678\,154099\,567999\,156290\,145458\,399859\,553182$. Separate variational calculations enclose the continuum capacitance.
+We estimate the capacitance of a conducting cube by two methods. The first uses the Coulomb energy of a trial charge. Nested spherical shells give a series of nonnegative algebraic terms. Polynomial charges on graded face patches converge faster and give 26 decimal places in a mesh study. The second method uses Ramm's surface integral to redistribute unit charge. At equilibrium the potential is constant and its reciprocal is the normalized capacitance. We evaluate the transfer on a graphics processor using sums of Gaussians and exact integer matrix products. Meshes with 105, 108 and 114 nodes per interval give the same capacitance when rounded to 60 decimal places. The two finest estimates differ by $3.25\cdot10^{-62}$.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -50,7 +50,10 @@ Capacitance, cube, variational method, method of moments, boundary elements, $hp
 {\small
 \begin{gather}
 C_{\text{cube}} = 4\pi\varepsilon_0\, s\,\kappa, \nonumber\\
-\kappa \approx 0.660678\,154099\,567999\,156290\,145458\,399859\,553182 .
+\begin{aligned}
+\kappa \approx 0.&660\,678\,154\,099\,567\,999\,156\,290\,145\,458\\
+&399\,859\,553\,181\,766\,132\,592\,953\,444\,905 .
+\end{aligned}
 \label{eq:result}
 \end{gather}
 }
@@ -425,6 +428,35 @@ Run H takes 647 steps of 0.275~s and three products in quadruple precision of 22
 \label{sec:ramm}
 Give the cube one unit of charge. At equilibrium the electric field vanishes inside the metal and the surface has one potential $V$ relative to infinity. In the present units $\kappa=1/V$. Ramm computes successive surface densities and takes the reciprocal of the mean surface potential at each step \cite{ramm1970}. In \href{https://www.math.ksu.edu/~ramm/papers/476.pdf\#page=43}{Sec.~3.1 of his book (pp.~25--27)} \cite{ramm2005}, Eq.~(3.11) updates the density, Eq.~(3.12) gives the capacitance approximation, and Eq.~(3.14) bounds the error of the exact iteration by $c q^n$, with shape-dependent constants $c>0$ and $0<q<1$. Boikov and Ramm also give the update and the capacitance formula in \cite[Sec.~9, Eqs.~(9.1)--(9.3)]{boikovramm}.
 
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[x=0.020cm,y=-0.020cm,font=\footnotesize]
+\fill[blue!12] (12,72) rectangle (58,118);
+\draw (12,72) rectangle (104,164);
+\draw[dashed,gray] (58,72)--(58,164) (12,118)--(104,118);
+\draw[gray,->] (42,89)--(121,43)--(151,43);
+\draw (164,216)--(164,36)--(344,36);
+\draw[dashed,gray] (164,216)--(344,216)--(344,36);
+\draw[gray!65] (209,36)--(209,216) (164,81)--(344,81);
+\begin{scope}[shift={(164,36)}]
+\foreach \x in {9.5096,35.4904,73.5289,151.4711} {
+  \foreach \y in {9.5096,35.4904,73.5289,151.4711} {
+    \fill[blue!65!black] (\x,\y) circle[radius=1.3pt];
+  }
+}
+\end{scope}
+\node[below] at (58,164) {One face};
+\node[above right,inner sep=2pt] at (164,36) {Cube corner};
+\node[below left,inner sep=2pt] at (344,216) {Face centre};
+\end{tikzpicture}
+
+\raggedright\footnotesize One quarter of a unit cube face, enlarged at right. Solid outer lines are cube edges. Dashed lines are lines of symmetry. Each axis has two intervals, of lengths $1/8$ and $3/8$ measured from the edge inward. The dots are the two Gauss nodes in each direction on each patch, giving 16 potential values.
+\end{minipage}
+\end{center}
+
+The small square at the cube corner and the large square at the face centre each contain four nodes. This puts the nodes closer together near the edges, where the charge density grows. In one transfer, the program updates the potential at each dot by integrating over the other five faces. Cube symmetry supplies their values from the same quarter-face mesh.
+
 \subsection{The transfer on the six faces}
 Let $\Gamma$ be the surface of the unit cube and $n_y$ the outward normal at a point $y$ in a face interior. Just inside that face, its own charge produces an inward normal field of magnitude $2\pi\sigma(y)$. The other faces must supply an equal outward component. Applying Coulomb's law to those faces gives Ramm's update, starting from $\sigma_0=1/6$,
 \begin{align}
@@ -463,13 +495,16 @@ $k$ & $L$ & $q$ & Gaussians & Bits $b$ & Steps & Time (s)\\
 55 & 38 & 73 & 2\,399 & 155 & 145 & 16.2\\
 72 & 48 & 89 & 3\,436 & 187 & 175 & 115.3\\
 96 & 64 & 110 & 5\,064 & 251 & 145 & 1\,925.0\\
+105 & 68 & 114 & 5\,254 & 251 & 120 & 941.9\\
+108 & 70 & 119 & 5\,688 & 283 & 140 & 2\,297.1\\
+114 & 74 & 122 & 5\,884 & 283 & 175 & 4\,465.8\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The first two runs in Table~\ref{tab:ramm} start from $g$. The finest run transfers a trial function $h$ from the 72-node mesh and starts from $g+Ph-h$, evaluated on the fine mesh. Averaging $Ph-h$ against the equilibrium unit charge gives zero. On the 72-node mesh, the uniform and transferred starts differed by $4.23\cdot10^{-54}$ at completion. The times cover the solver and exclude earlier runs and construction of quadrature tables. The finest run used a 16~GB RTX~4080 and host memory. Each array of $6\,144^2$ field values occupies 1.21~GB.
+The first two runs in Table~\ref{tab:ramm} start from $g$. The other runs transfer a trial function $h$ and start from $g+Ph-h$ on the new mesh. The 96- and 114-node runs use the 72-node trial. The 105- and 108-node runs use the 96-node trial. Averaging $Ph-h$ against the equilibrium unit charge gives zero. On the 72-node mesh, the uniform and transferred starts differed by $4.23\cdot10^{-54}$ at completion. The times cover the solver and exclude earlier runs and construction of quadrature tables. The finest run used a 16~GB RTX~4080 and host memory. Each array of $8\,436^2$ field values occupies 2.56~GB.
 
-Refining from 55 to 72 nodes per interval changed $\kappa$ by $8.66\cdot10^{-36}$ and gave 34 matching rounded places. Refining from 72 to 96 changed it by $3.25\cdot10^{-44}$. Rounding either fine result to 42 decimal places gives \eqref{eq:result}. At 43 places the 72-node result ends in $1817$ and the 96-node result ends in $1818$. A spatial error common to both meshes could escape this test. The new estimate lies $7.56\cdot10^{-29}$ below the printed Galerkin value $\kappa_H$, within its estimated uncertainty of $10^{-27}$.
+Refining from 55 to 72 nodes per interval changed $\kappa$ by $8.66\cdot10^{-36}$ and gave 34 matching rounded places. The changes from 72 to 96 and from 96 to 105 nodes were $3.25\cdot10^{-44}$ and $2.07\cdot10^{-56}$, giving 42 and 55 matching rounded places. From 105 to 108 nodes the change was $9.14\cdot10^{-61}$, and from 108 to 114 it was $3.25\cdot10^{-62}$. All three meshes give \eqref{eq:result} at 60 decimal places. At 61 places the final digit rounds to 4 on the 108-node mesh and to 5 on the 114-node mesh. The last 20 steps on the 114-node mesh changed the result by $9.67\cdot10^{-76}$. All three meshes could share a spatial error. The new estimate lies $7.56\cdot10^{-29}$ below the printed Galerkin value $\kappa_H$, within its estimated uncertainty of $10^{-27}$.
 
 \subsection{A continuum enclosure}
 For a rigorous lower bound, take the Ramm charge from the 55-node mesh and project its density onto face polynomials of degree at most 11 on 20 layers per half-edge. For total charge $Q$ and Coulomb energy $E$, optimizing the scale of this trial in Gauss's principle gives $\kappa\ge Q^2/E$. Interval arithmetic encloses the Coulomb energy, including the quadrature error and both omitted Gaussian tails.
@@ -482,10 +517,10 @@ For the upper bound, Dirichlet's principle gives $\kappa\le (4\pi)^{-1}\int_{\rm
  \end{split}
  \label{eq:rammbounds}
 \end{equation}
-Both endpoints round to $0.66067815410$ at 11 decimal places. The two trials prove this interval independently of the mesh comparison.
+
 
 \section{Conclusion}
-The nested shell series represents the capacitance by algebraic terms. Graded face patches resolve the edge charge more efficiently. Cholesky factorization and conjugate gradient agree on their common trial space, and the finer GPU calculations support a 26-place Galerkin estimate. Ramm's surface integral gives the same 26 rounded places by a different calculation. Its two finest meshes give the 42-place estimate in \eqref{eq:result} by agreement under refinement. The independently verified error limits are the variational bounds in \eqref{eq:rammbounds}.
+The nested shell series represents the capacitance by algebraic terms. Graded face patches resolve the edge charge more efficiently. Cholesky factorization and conjugate gradient agree on their common trial space, and the finer GPU calculations support a 26-place Galerkin estimate. Ramm's surface integral gives the same 26 rounded places by a different calculation. Its three finest meshes give the 60-place estimate in \eqref{eq:result} by agreement under refinement.
 
 \appendices
 \section{Shell Energies and the Algebraic Recursion}
@@ -733,7 +768,7 @@ Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this o
 \section{Programs and Cost Estimates}
 \label{app:cost}
 \subsection{Reproducibility}
-The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the 42-place estimate in \eqref{eq:result}, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. \href{https://doi.org/10.5281/zenodo.24688391}{Version 11} added GPT-6.2 Astra as the third author. Version 12 updates the references to Ramm's formula and links directly to its derivation. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds.
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the earlier 42-place estimate, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. \href{https://doi.org/10.5281/zenodo.24688391}{Version 11} added GPT-6.2 Astra as the third author. Version 12 updates the references to Ramm's formula and links directly to its derivation. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds. The December 1 revision adds three meshes and extends the measured agreement to 60 decimal places. The \href{https://github.com/ahrvoje/blog/blob/main/cube/ramm-60-places.zip}{60-place run archive} contains their parameters and integer results.
 
 With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines. For Table~\ref{tab:gpu}, \texttt{tables3.jl} writes the tables and \texttt{ozaki.jl} solves on the GPU with the package CUDA.jl. Run H is \texttt{tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280} followed by \texttt{ozaki.jl tH.bin 35 21 0.75}.
 
