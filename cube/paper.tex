@@ -23,7 +23,7 @@
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
 \hypersetup{pdftitle={The Capacitance of a Cube},pdfauthor={Hrvoje Abraham, Fable 5.2, and GPT-6.2 Astra},
   pdfsubject={A 60-decimal estimate from Ramm's surface integral for the capacitance of the unit cube}}
-\newcommand{\recorddoi}{10.5281/zenodo.24689188}
+\newcommand{\recorddoi}{10.5281/zenodo.24722092}
 
 \markboth{}{}
 
@@ -32,8 +32,8 @@
 \title{The Capacitance of a Cube}
 
 \author{Hrvoje~Abraham (\texttt{ahrvoje@gmail.com}), Fable~5.2, and GPT-6.2~Astra\\[3pt]
-Revised December 1, 2026\\[3pt]
-\href{https://doi.org/\recorddoi}{Version 12 DOI: \recorddoi}}
+Version 13, December 1, 2026\\[3pt]
+\href{https://doi.org/\recorddoi}{DOI: \recorddoi}}
 \maketitle
 
 \begin{abstract}
@@ -768,7 +768,7 @@ Exact CG orthogonality would yield $B_k=6m^{\T}C_k$. Floating point loses this o
 \section{Programs and Cost Estimates}
 \label{app:cost}
 \subsection{Reproducibility}
-The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the earlier 42-place estimate, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. \href{https://doi.org/10.5281/zenodo.24688391}{Version 11} added GPT-6.2 Astra as the third author. Version 12 updates the references to Ramm's formula and links directly to its derivation. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds. The December 1 revision adds three meshes and extends the measured agreement to 60 decimal places. The \href{https://github.com/ahrvoje/blog/blob/main/cube/ramm-60-places.zip}{60-place run archive} contains their parameters and integer results.
+The \href{https://github.com/ahrvoje/blog/tree/main/cube}{project sources} and \href{https://doi.org/10.5281/zenodo.24665293}{version 9} document the shell and Galerkin runs. \href{https://doi.org/10.5281/zenodo.24688163}{Version 10} added Ramm's surface integral, the earlier 42-place estimate, the mesh comparison in Table~\ref{tab:ramm} and the continuum bounds in \eqref{eq:rammbounds}. \href{https://doi.org/10.5281/zenodo.24688391}{Version 11} added GPT-6.2 Astra as the third author. Version 12 updates the references to Ramm's formula and links directly to its derivation. The archive \texttt{ramm-refinement.zip} contains the GPU programs, integer run logs, trial charge and trial potential. Its verification programs reproduce the rounding comparison and the two energy bounds. Version 13 adds three meshes and extends the measured agreement to 60 decimal places. The \href{https://zenodo.org/records/24722092/files/ramm-60-places.zip}{60-place run archive} contains their parameters and integer results.
 
 With \texttt{julia -t auto}, run \texttt{shells.jl 512} for Tables~\ref{tab:cumulative}--\ref{tab:rich}. The program refines the outer-shell values with double-double residuals before extrapolation. Run \texttt{patches.jl} for the first six rows of Table~\ref{tab:patches} and \texttt{patches.jl 32 14 0.75} for its final row. For Table~\ref{tab:runs}, run \texttt{cg.jl} for A and \texttt{cg.jl 26 15 0.75 18} for B. Both solvers use the same mesh and integral routines. For Table~\ref{tab:gpu}, \texttt{tables3.jl} writes the tables and \texttt{ozaki.jl} solves on the GPU with the package CUDA.jl. Run H is \texttt{tables3.jl tH.bin 35 21 0.75 24 12 -66 66 1280} followed by \texttt{ozaki.jl tH.bin 35 21 0.75}.
 

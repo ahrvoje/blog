@@ -2,7 +2,7 @@
 title: The capacitance of a cube
 date: 2026-11-22
 author: Hrvoje Abraham, Fable 5.2, GPT-6.2 Astra
-doi: 10.5281/zenodo.24689188
+doi: 10.5281/zenodo.24722092
 ---
 
 The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. In the units used here, $\kappa$ is the charge needed to hold a unit cube at unit potential. My estimate is
