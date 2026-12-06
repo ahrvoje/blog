@@ -20,9 +20,9 @@ C_{\rm cube}=4\pi\varepsilon_0 s\,\kappa,\\[2pt]
 \end{gathered}
 $$
 
-Two meshes give this estimate when rounded to 100 decimal places. On each mesh the last two readings round to it, and the rounded string was the same in six more steps. The two meshes differ by $4.2\cdot10^{-102}$. The estimated error of the 100-place value is $3\cdot10^{-101}$: the rounding to 100 places gives $2.2\cdot10^{-101}$ of it, and the difference between the meshes $0.4\cdot10^{-101}$. This is an estimate, as in all earlier work on this number. It is not a proved bound, and the places 80 to 100 rest on one program.
+Two meshes give this estimate when rounded to 100 decimal places. On each mesh the last two readings round to it, and the rounded string was the same in six more steps. The two meshes differ by $4.2\cdot10^{-102}$. The estimated error of the 100-place value is $3\cdot10^{-101}$: the rounding to 100 places gives $2.2\cdot10^{-101}$ of it, and the difference between the meshes $0.4\cdot10^{-101}$. This is an estimate, as in all earlier work on this number. It is not a proved bound, and the places 80 to 100 rest on one method.
 
-The method is Ramm’s iteration, as in Part IV of the first post. The program is new. It ran on a desktop processor, an Intel Core i9-13900K with 64 GB of memory and no graphics card, for 13 hours and 49 minutes. [Technical paper (PDF)](cube_capacitance_100.pdf) and [programs and run records](cube100-programs.zip)
+The method is Ramm’s iteration, as in Part IV of the first post. The program is new. It ran on a desktop processor, an Intel Core i9-13900K with 64 GB of memory and no graphics card, for 13 hours and 49 minutes. A second program then made all stages on a graphics card, with exact matrix products in residue arithmetic. It gave the same readings at each step to $3\cdot10^{-117}$, and it took 2 hours and 19 minutes for the two meshes: [a second run on a graphics card](#a-second-run-on-a-graphics-card). [Technical paper (PDF)](cube_capacitance_100.pdf) and [programs and run records](cube100-programs.zip)
 
 The post answers four questions.
 
@@ -47,34 +47,34 @@ Put a charge $Q$ on an isolated conductor. The charge moves until the surface ha
 
 Before 2026 I found no published value with more than 14 correct places. The collection of constants of Finch and the OEIS have no more. [Finch (2014)](https://oeis.org/A249205/a249205.pdf)
 
-The table has each published value that I confirmed in its source or in a table of a later paper. The error is the difference from the 100-place value of this post. The error in brackets is the estimated error of the 100-place value: it is an estimate and not a difference.
+The table has each published value that I confirmed in its source or in a table of a later paper. The error is the difference from the 100-place value of this post. The error in brackets is the estimated error of the 100-place value: it is an estimate and not a difference. A row in bold is the most accurate value at its time.
 
 | Year | Authors | Method | $\kappa$ | Error |
 |---:|:---|:---|:---|---:|
-| 1951 | Reitan, Higgins | 216 subareas | 0.6555 | $5.2\cdot10^{-3}$ |
+| **1951** | **Reitan, Higgins** | **216 subareas** | **0.6555** | $\mathbf{5.2\cdot10^{-3}}$ |
 | 1953 | Cahill, Davis | fit on points | 0.6835 | $2.3\cdot10^{-2}$ |
-| 1961 | Van Bladel, Mei | subareas | 0.65565 | $5.0\cdot10^{-3}$ |
-| 1967 | Cochran | charge distribution | 0.6596 | $1.1\cdot10^{-3}$ |
-| 1992 | Goto, Shi, Yoshida | extrapolated subareas | 0.6606747 | $3.5\cdot10^{-6}$ |
-| 1997 Mar | Given, Hubbard, Douglas | first-passage walks | 0.660675 | $3.2\cdot10^{-6}$ |
-| 1997 May | Read | extrapolated boundary elements | 0.6606785 | $3.5\cdot10^{-7}$ |
+| **1961** | **Van Bladel, Mei** | **subareas** | **0.65565** | $\mathbf{5.0\cdot10^{-3}}$ |
+| **1967** | **Cochran** | **charge distribution** | **0.6596** | $\mathbf{1.1\cdot10^{-3}}$ |
+| **1992** | **Goto, Shi, Yoshida** | **extrapolated subareas** | **0.6606747** | $\mathbf{3.5\cdot10^{-6}}$ |
+| **1997 Mar** | **Given, Hubbard, Douglas** | **first-passage walks** | **0.660675** | $\mathbf{3.2\cdot10^{-6}}$ |
+| **1997 May** | **Read** | **extrapolated boundary elements** | **0.6606785** | $\mathbf{3.5\cdot10^{-7}}$ |
 | 2001 | Mansfield, Douglas, Garboczi | path integration | 0.660692 | $1.4\cdot10^{-5}$ |
-| 2004 Apr 1 | Hwang, Mascagni | walks on planes | 0.6606782 | $4.6\cdot10^{-8}$ |
+| **2004 Apr 1** | **Hwang, Mascagni** | **walks on planes** | **0.6606782** | $\mathbf{4.6\cdot10^{-8}}$ |
 | 2004 Apr 10 | Mascagni, Simonov | walks on the boundary | 0.6606780 | $1.5\cdot10^{-7}$ |
 | 2004 Sep | Wintle | walks, Kelvin inversion | 0.6606 | $7.8\cdot10^{-5}$ |
-| 2008 | Lazić, Štefančić, Abraham | Robin Hood method | 0.66067786 | $2.9\cdot10^{-7}$ |
+| 2008 | Lazić, Štefančić, Abraham | boundary elements | 0.66067786 | $2.9\cdot10^{-7}$ |
 | 2009 | Mukhopadhyay, Majumdar | boundary elements | 0.6606746 | $3.6\cdot10^{-6}$ |
-| 2010 | Hwang, Mascagni, Won | walks, in parallel | 0.66067813 | $2.4\cdot10^{-8}$ |
-| 2013 | Helsing, Perfekt | integral equation | 0.66067815409957 | $2.0\cdot10^{-15}$ |
+| **2010** | **Hwang, Mascagni, Won** | **walks, in parallel** | **0.66067813** | $\mathbf{2.4\cdot10^{-8}}$ |
+| **2013** | **Helsing, Perfekt** | **integral equation** | **0.66067815409957** | $\mathbf{2.0\cdot10^{-15}}$ |
 | 2019 | Betcke, Haberl, Praetorius | adaptive boundary elements | 0.6606774253 | $7.3\cdot10^{-7}$ |
-| 2026 Dec 1 | Abraham et al. (first post) | Ramm’s iteration | 60 places | $4.6\cdot10^{-61}$ |
-| 2026 Dec 5 | Abraham et al. (this post) | Ramm’s iteration | 100 places | ($3\cdot10^{-101}$) |
+| **2026 Dec 1** | **Abraham et al. (first post)** | **Ramm’s iteration** | **60 places** | $\mathbf{4.6\cdot10^{-61}}$ |
+| **2026 Dec 5** | **Abraham et al. (this post)** | **Ramm’s iteration** | **100 places** | ($\mathbf{3\cdot10^{-101}}$) |
 
-Notes on the table. I know the value of Cochran only from the abstract of his thesis. The values of Goto, Shi and Yoshida and of Read are from Table 1 of Mascagni and Simonov. The value of Lazić, Štefančić and Abraham, $0.66067786\pm8\cdot10^{-8}$ with the Robin Hood method, is from Formaggio and others, who cite the papers of 2006 and 2008 for it. The preprint of the 2006 paper has no cube, so the table has the value at 2008. The value of Hwang, Mascagni and Won is from Table 1 of Helsing and Perfekt. The value of Betcke, Haberl and Praetorius is their own best value; they did not try to pass Helsing and Perfekt. [Lazić, Štefančić and Abraham (2006)](https://arxiv.org/abs/physics/0411192), [Lazić, Štefančić and Abraham (2008)](https://doi.org/10.1016/j.enganabound.2007.06.004) and [Formaggio et al. (2012), p. 16](https://arxiv.org/abs/1111.5035)
+Notes on the table. I know the value of Cochran only from the abstract of his thesis. The values of Goto, Shi and Yoshida and of Read are from Table 1 of Mascagni and Simonov. The value of Hwang, Mascagni and Won is from Table 1 of Helsing and Perfekt. The value of Betcke, Haberl and Praetorius is their own best value; they did not try to pass Helsing and Perfekt. [Lazić, Štefančić and Abraham (2008)](https://doi.org/10.1016/j.enganabound.2007.06.004)
 
 Two more works are known to me only from their records: Bontzios, Dimopoulos and Hatzopoulos (2011), with a genetic algorithm on the method of images, and Yu, Zhai, Zhuang and Chen (2013), with a floating random walk for conductors with rectangular faces. I could not read their values for the cube, so they are not in the table. [Bontzios, Dimopoulos and Hatzopoulos (2011)](https://doi.org/10.1016/j.simpat.2010.10.002) and [Yu, Zhai, Zhuang and Chen (2013)](https://doi.org/10.1016/j.simpat.2013.01.003)
 
-**Stated errors.** None of these values has a proved error bound. The authors give a statistical error or an estimate from a sequence of meshes. The last column shows that the estimates were not always safe: the errors of Goto, Shi and Yoshida and of Lazić, Štefančić and Abraham are 7 and 3.7 times their stated uncertainty. This post gives an estimate of the same kind in the section on [the four-value rule](#the-four-value-rule).
+**Stated errors.** None of these values has a proved error bound. The authors give a statistical error or an estimate from a sequence of meshes. This post gives an estimate of the same kind in the section on [the four-value rule](#the-four-value-rule).
 
 <figure>
 <svg viewBox="0 0 720 400" width="720" role="img" aria-label="Accuracy of published values of the cube capacitance against the year. From 1951 to 2010 the values have 2 to 8 correct places. Helsing and Perfekt have 14 in 2013. This project has 60, 72 and 100 places in 2026." style="max-width:100%;height:auto;font-family:inherit">
@@ -108,7 +108,7 @@ Two more works are known to me only from their records: Bontzios, Dimopoulos and
 <text x="532.9" y="368.2" font-size="13" fill="var(--muted)" text-anchor="middle">2010</text>
 <text x="608.5" y="368.2" font-size="13" fill="var(--muted)" text-anchor="middle">2020</text>
 <text x="370.4" y="392.9" font-size="15.6" fill="var(--ink)" text-anchor="middle">year of publication</text>
-<text x="7.8" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">decimal places (−log₁₀ of the difference to the 100-place value)</text>
+<text x="7.8" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">decimal places (−log<tspan dy="3.5" font-size="10.4">10</tspan><tspan dy="-3.5"> of the difference to the 100-place value)</tspan></text>
 <circle cx="87" cy="345.1" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Reitan and Higgins (1951): 0.6555, 2.3 places</title></circle>
 <circle cx="102.1" cy="347" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Cahill and Davis (1953): 0.6835, 1.6 places</title></circle>
 <circle cx="162.5" cy="345" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Van Bladel and Mei (1961): 0.65565, 2.3 places</title></circle>
@@ -141,7 +141,7 @@ Two more works are known to me only from their records: Bontzios, Dimopoulos and
 <rect x="66.4" y="76.8" width="7.6" height="7.6" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"></rect>
 <text x="89.7" y="85" font-size="13" fill="var(--ink)" text-anchor="start">this project (Ramm’s iteration)</text>
 </svg>
-<figcaption>Correct decimal places of the published values of κ against the year of publication. One mark is one row of the table; its height is −log₁₀ of the error. Circles: subareas, boundary elements and integral equations. Diamonds: random walks. Squares: Ramm’s iteration in this project (60 places in the first post, 72 places on the earlier meshes, 100 places here).</figcaption>
+<figcaption>Correct decimal places of the published values of κ against the year of publication. One mark is one row of the table; its height is −log<sub>10</sub> of the error. Circles: subareas, boundary elements and integral equations. Diamonds: random walks. Squares: Ramm’s iteration in this project (60 places in the first post, 72 places on the earlier meshes, 100 places here).</figcaption>
 </figure>
 
 The first post reached 20 and 26 places with a boundary element method, and 60 places with Ramm’s iteration on a graphics card. A later form of that program, with a charge reading of its own, then ran 15 meshes from $(52,36)$ to $(132,94)$. Its two finest meshes, with 131 and 132 nodes for each interval, agree to 72 places. I call these 15 meshes the earlier meshes. They are not published. Their records are in the package of this post, and I use them here as tests.
@@ -180,7 +180,7 @@ Then two meshes must agree. The decision uses the four last readings and exact r
 <text x="268" y="134.7" font-size="12.2" fill="var(--muted)" text-anchor="middle">one transfer: P H<tspan dy="3.2" font-size="9.3">0</tspan></text>
 <rect x="366" y="98" width="164" height="46" rx="5" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
 <text x="448" y="117.8" font-size="13" fill="var(--ink)" text-anchor="middle">e<tspan dy="3.4" font-size="9.9">0</tspan><tspan dy="-3.4"> = g + P H</tspan><tspan dy="3.4" font-size="9.9">0</tspan><tspan dy="-3.4"> − H</tspan><tspan dy="3.4" font-size="9.9">0</tspan><tspan dy="-3.4"> − V</tspan><tspan dy="3.4" font-size="9.9">ref</tspan></text>
-<text x="448" y="134.7" font-size="12.2" fill="var(--muted)" text-anchor="middle">largest value 5.5·10⁻²⁸</text>
+<text x="448" y="134.7" font-size="12.2" fill="var(--muted)" text-anchor="middle">largest value 5.5e-28</text>
 <rect x="12" y="190" width="518" height="54" rx="5" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.2"/>
 <text x="271" y="213.8" font-size="13" fill="var(--ink)" text-anchor="middle">58 Chebyshev steps: e<tspan dy="3.4" font-size="9.9">j+1</tspan><tspan dy="-3.4"> from P e</tspan><tspan dy="3.4" font-size="9.9">j</tspan><tspan dy="-3.4">, e</tspan><tspan dy="3.4" font-size="9.9">j</tspan><tspan dy="-3.4"> and e</tspan><tspan dy="3.4" font-size="9.9">j−1</tspan></text>
 <text x="271" y="230.7" font-size="12.2" fill="var(--muted)" text-anchor="middle">one transfer for each step; three field files on disk change their roles</text>
@@ -212,7 +212,7 @@ Then two meshes must agree. The decision uses the four last readings and exact r
 <polygon points="570,323 576.4,320.1 576.4,325.9" fill="var(--muted)"/>
 <text x="271" y="264.8" font-size="13" fill="var(--muted)" text-anchor="middle" font-style="italic">the same flow runs for each of the two meshes</text>
 </svg>
-<figcaption>The flow of the calculation for one mesh. Grey boxes: inputs and one-time work. Red box: the 58 Chebyshev steps, each with one transfer. Blue box: the decision on the readings of mesh A (192 nodes for each interval, 120 intervals) and mesh B (189 nodes, 119 intervals). The largest value of the start field is 5.5·10⁻²⁸ on both meshes.</figcaption>
+<figcaption>The flow of the calculation for one mesh. Grey boxes: inputs and one-time work. Red box: the 58 Chebyshev steps, each with one transfer. Blue box: the decision on the readings of mesh A (192 nodes for each interval, 120 intervals) and mesh B (189 nodes, 119 intervals). The largest value of the start field is 5.5·10<sup>−28</sup> on both meshes.</figcaption>
 </figure>
 
 ## Ramm’s iteration
@@ -345,7 +345,7 @@ These two exponents set the form of the fields. Argument: near an edge a field $
 <text x="484" y="52.9" font-size="13" fill="var(--ink)" text-anchor="start">depth of the interval:</text>
 <text x="584" y="318" font-size="15" fill="var(--ink)" text-anchor="middle">all intervals at equal size</text>
 </svg>
-<figcaption>Left: the unit cube. One transfer takes the potential at x as a weighted mean of the potential at all points y of the other five faces. The program stores the shaded quarter of one face. Middle: the intervals on that quarter at true scale. Each interval is 4 times shorter than the one before it, so only three interval limits can be seen. Right: the same mesh with all intervals at equal size, for mesh A. The depth runs from 0 at the face centre to 119 at the edge. The dots are the Gauss nodes of one patch, drawn for 4 nodes for each interval in place of 192. The shaded strips are the last intervals, from 0 to 1.13·10⁻⁷².</figcaption>
+<figcaption>Left: the unit cube. One transfer takes the potential at x as a weighted mean of the potential at all points y of the other five faces. The program stores the shaded quarter of one face. Middle: the intervals on that quarter at true scale. Each interval is 4 times shorter than the one before it, so only three interval limits can be seen. Right: the same mesh with all intervals at equal size, for mesh A. The depth runs from 0 at the face centre to 119 at the edge. The dots are the Gauss nodes of one patch, drawn for 4 nodes for each interval in place of 192. The shaded strips are the last intervals, from 0 to 1.13·10<sup>−72</sup>.</figcaption>
 </figure>
 
 ## The mesh and its error
@@ -416,15 +416,15 @@ Both terms are a model. I did not prove it. Its coefficients are fits to the ear
 <line x1="472.4" y1="28.6" x2="472.4" y2="371.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="543.3" y1="28.6" x2="543.3" y2="371.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="65" y1="371.9" x2="699.2" y2="371.9" stroke="var(--ink)" stroke-width="1.6"/>
-<text x="57.2" y="376.3" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹¹⁰</text>
-<text x="57.2" y="333.4" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁰⁰</text>
-<text x="57.2" y="290.5" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁹⁰</text>
-<text x="57.2" y="247.6" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁸⁰</text>
-<text x="57.2" y="204.7" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁷⁰</text>
-<text x="57.2" y="161.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁶⁰</text>
-<text x="57.2" y="118.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁵⁰</text>
-<text x="57.2" y="75.9" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁴⁰</text>
-<text x="57.2" y="33" font-size="13" fill="var(--muted)" text-anchor="end">10⁻³⁰</text>
+<text x="57.2" y="376.3" font-size="13" fill="var(--muted)" text-anchor="end">1e-110</text>
+<text x="57.2" y="333.4" font-size="13" fill="var(--muted)" text-anchor="end">1e-100</text>
+<text x="57.2" y="290.5" font-size="13" fill="var(--muted)" text-anchor="end">1e-90</text>
+<text x="57.2" y="247.6" font-size="13" fill="var(--muted)" text-anchor="end">1e-80</text>
+<text x="57.2" y="204.7" font-size="13" fill="var(--muted)" text-anchor="end">1e-70</text>
+<text x="57.2" y="161.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-60</text>
+<text x="57.2" y="118.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-50</text>
+<text x="57.2" y="75.9" font-size="13" fill="var(--muted)" text-anchor="end">1e-40</text>
+<text x="57.2" y="33" font-size="13" fill="var(--muted)" text-anchor="end">1e-30</text>
 <text x="118.1" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">60</text>
 <text x="189" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">80</text>
 <text x="259.9" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">100</text>
@@ -436,33 +436,33 @@ Both terms are a model. I did not prove it. Its coefficients are fits to the ear
 <text x="10.4" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">error of the capacitance of one mesh</text>
 <line x1="65" y1="330.3" x2="699.2" y2="330.3" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 4"/>
 <polyline points="75.6,35.1 82.7,39.5 89.8,44 96.9,48.3 104,52.7 111.1,57.1 118.1,61.5 125.2,65.8 132.3,70.2 139.4,74.5 146.5,78.8 153.6,83.2 160.7,87.5 167.7,91.8 174.8,96.1 181.9,100.4 189,104.7 196.1,109 203.2,113.3 210.3,117.6 217.3,121.8 224.4,126.1 231.5,130.4 238.6,134.6 245.7,138.9 252.8,143.2 259.9,147.4 267,151.7 274,155.9 281.1,160.2 288.2,164.4 295.3,168.6 302.4,172.9 309.5,177.1 316.6,181.4 323.6,185.6 330.7,189.8 337.8,194 344.9,198.3 352,202.5 359.1,206.7 366.2,210.9 373.2,215.1 380.3,219.4 387.4,223.6 394.5,227.8 401.6,232 408.7,236.2 415.8,240.4 422.8,244.6 429.9,248.8 437,253 444.1,257.2 451.2,261.4 458.3,265.6 465.4,269.8 472.4,274 479.5,278.2 486.6,282.4 493.7,286.6 500.8,290.8 507.9,295 515,299.2 522,303.3 529.1,307.5 536.2,311.7 543.3,315.9 550.4,320.1 557.5,324.3 564.6,328.4 571.7,332.6 578.7,336.8 585.8,341" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="156.7" y="82.5" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (72, 48): 3.2·10⁻⁴⁴</title></rect>
-<rect x="241.7" y="134.9" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (96, 64): 2.1·10⁻⁵⁶</title></rect>
-<rect x="273.6" y="153.5" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (105, 68): 9.5·10⁻⁶¹</title></rect>
-<rect x="284.3" y="159.8" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (108, 70): 3.3·10⁻⁶²</title></rect>
-<rect x="305.5" y="172.8" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (114, 74): 3.0·10⁻⁶⁵</title></rect>
-<circle cx="89.8" cy="43.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (52, 36): 4.0·10⁻³⁴</title></circle>
-<circle cx="100.4" cy="50.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (55, 38): 7.2·10⁻³⁶</title></circle>
-<circle cx="288.2" cy="163.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (108, 70): 3.3·10⁻⁶²</title></circle>
-<circle cx="298.8" cy="171.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (111, 76): 5.5·10⁻⁶⁴</title></circle>
-<circle cx="305.9" cy="175.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (113, 79): 5.7·10⁻⁶⁵</title></circle>
-<circle cx="316.6" cy="181.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (116, 81): 2.5·10⁻⁶⁶</title></circle>
-<circle cx="327.2" cy="188.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (119, 83): 6.3·10⁻⁶⁸</title></circle>
-<circle cx="337.8" cy="194" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (122, 86): 2.8·10⁻⁶⁹</title></circle>
-<circle cx="344.9" cy="198.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (124, 88): 2.9·10⁻⁷⁰</title></circle>
-<circle cx="352" cy="202.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (126, 90): 3.0·10⁻⁷¹</title></circle>
-<circle cx="359.1" cy="206.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (128, 92): 3.1·10⁻⁷²</title></circle>
-<circle cx="362.6" cy="209.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (129, 93): 7.5·10⁻⁷³</title></circle>
-<circle cx="366.2" cy="210.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (130, 93): 3.2·10⁻⁷³</title></circle>
-<circle cx="369.7" cy="213.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (131, 95): 7.8·10⁻⁷⁴</title></circle>
-<circle cx="373.2" cy="215.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (132, 94): 3.4·10⁻⁷⁴</title></circle>
+<rect x="156.7" y="82.5" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (72, 48): 3.2e-44</title></rect>
+<rect x="241.7" y="134.9" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (96, 64): 2.1e-56</title></rect>
+<rect x="273.6" y="153.5" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (105, 68): 9.5e-61</title></rect>
+<rect x="284.3" y="159.8" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (108, 70): 3.3e-62</title></rect>
+<rect x="305.5" y="172.8" width="7.9" height="7.9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"><title>first post, mesh (114, 74): 3.0e-65</title></rect>
+<circle cx="89.8" cy="43.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (52, 36): 4.0e-34</title></circle>
+<circle cx="100.4" cy="50.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (55, 38): 7.2e-36</title></circle>
+<circle cx="288.2" cy="163.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (108, 70): 3.3e-62</title></circle>
+<circle cx="298.8" cy="171.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (111, 76): 5.5e-64</title></circle>
+<circle cx="305.9" cy="175.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (113, 79): 5.7e-65</title></circle>
+<circle cx="316.6" cy="181.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (116, 81): 2.5e-66</title></circle>
+<circle cx="327.2" cy="188.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (119, 83): 6.3e-68</title></circle>
+<circle cx="337.8" cy="194" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (122, 86): 2.8e-69</title></circle>
+<circle cx="344.9" cy="198.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (124, 88): 2.9e-70</title></circle>
+<circle cx="352" cy="202.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (126, 90): 3.0e-71</title></circle>
+<circle cx="359.1" cy="206.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (128, 92): 3.1e-72</title></circle>
+<circle cx="362.6" cy="209.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (129, 93): 7.5e-73</title></circle>
+<circle cx="366.2" cy="210.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (130, 93): 3.2e-73</title></circle>
+<circle cx="369.7" cy="213.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (131, 95): 7.8e-74</title></circle>
+<circle cx="373.2" cy="215.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>mesh (132, 94): 3.4e-74</title></circle>
 <polygon points="575.2,328.8 581.2,334.8 575.2,340.7 569.2,334.8" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"><title>mesh B (189, 119), error model: 4.5e-102</title></polygon>
 <polygon points="585.8,333.7 591.8,339.7 585.8,345.7 579.8,339.7" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"><title>mesh A (192, 120), error model: 3.2e-103</title></polygon>
-<text x="597.5" y="321.8" font-size="13" fill="var(--ink)" text-anchor="start">B: 4.5·10⁻¹⁰²</text>
-<text x="597.5" y="354.6" font-size="13" fill="var(--ink)" text-anchor="start">A: 3.2·10⁻¹⁰³</text>
+<text x="597.5" y="321.8" font-size="13" fill="var(--ink)" text-anchor="start">B: 4.5e-102</text>
+<text x="597.5" y="354.6" font-size="13" fill="var(--ink)" text-anchor="start">A: 3.2e-103</text>
 <text x="72.1" y="323.8" font-size="13" fill="var(--ink)" text-anchor="start">half a unit of place 100</text>
-<text x="383.6" y="212.5" font-size="13" fill="var(--ink)" text-anchor="start">(132, 94): 3.4·10⁻⁷⁴</text>
-<text x="100.2" y="40.6" font-size="13" fill="var(--ink)" text-anchor="start">(52, 36): 4.0·10⁻³⁴</text>
+<text x="383.6" y="212.5" font-size="13" fill="var(--ink)" text-anchor="start">(132, 94): 3.4e-74</text>
+<text x="100.2" y="40.6" font-size="13" fill="var(--ink)" text-anchor="start">(52, 36): 4.0e-34</text>
 <circle cx="475.6" cy="42.9" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"></circle>
 <text x="495.1" y="47.3" font-size="13" fill="var(--ink)" text-anchor="start">earlier meshes, measured</text>
 <rect x="471.8" y="58.6" width="7.6" height="7.6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"></rect>
@@ -527,7 +527,7 @@ Each term is a Gaussian of $r$ with the width $1/t_j$. I call $t_j$ a scale. The
 <text x="250.3" y="298.2" font-size="13" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="314" y="298.2" font-size="13" fill="var(--muted)" text-anchor="middle">1</text>
 <text x="193" y="322.9" font-size="15.6" fill="var(--ink)" text-anchor="middle">v = ln t</text>
-<text x="5.2" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">(4/√π) t³ exp(−t²)</text>
+<text x="5.2" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">(4/√π) t<tspan dy="-5.5" font-size="10.4">3</tspan><tspan dy="5.5"> exp(−t</tspan><tspan dy="-5.5" font-size="10.4">2</tspan><tspan dy="5.5">)</tspan></text>
 <line x1="51.7" y1="281.9" x2="51.7" y2="281.9" stroke="var(--code-function)" stroke-width="1.3"/>
 <line x1="73.8" y1="281.9" x2="73.8" y2="281.8" stroke="var(--code-function)" stroke-width="1.3"/>
 <line x1="95.8" y1="281.9" x2="95.8" y2="281.5" stroke="var(--code-function)" stroke-width="1.3"/>
@@ -558,7 +558,7 @@ Each term is a Gaussian of $r$ with the width $1/t_j$. I call $t_j$ a scale. The
 <circle cx="316.5" cy="277.6" r="3.4" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"></circle>
 <circle cx="338.6" cy="281.9" r="3.4" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"></circle>
 <text x="40.2" y="53.9" font-size="13" fill="var(--ink)" text-anchor="start">one point of the rule</text>
-<text x="40.2" y="70.8" font-size="13" fill="var(--muted)" text-anchor="start">= one Gaussian exp(−r²t<tspan dy="3.4" font-size="9.9">j</tspan><tspan dy="-3.4">²)</tspan></text>
+<text x="40.2" y="70.8" font-size="13" fill="var(--muted)" text-anchor="start">= one Gaussian exp(−r<tspan dy="-5.2" font-size="9.9">2</tspan><tspan dy="5.2">t</tspan><tspan dy="3.4" font-size="9.9">j</tspan><tspan dy="-8.6" font-size="9.9">2</tspan><tspan dy="5.2">)</tspan></text>
 <line x1="417.2" y1="281.9" x2="704.4" y2="281.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="417.2" y1="245.7" x2="704.4" y2="245.7" stroke="var(--rule)" stroke-width="1"/>
 <line x1="417.2" y1="209.5" x2="704.4" y2="209.5" stroke="var(--rule)" stroke-width="1"/>
@@ -572,13 +572,13 @@ Each term is a Gaussian of $r$ with the width $1/t_j$. I call $t_j$ a scale. The
 <line x1="568.4" y1="28.6" x2="568.4" y2="281.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="643.9" y1="28.6" x2="643.9" y2="281.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="417.2" y1="281.9" x2="704.4" y2="281.9" stroke="var(--ink)" stroke-width="1.6"/>
-<text x="409.4" y="286.3" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁴⁰</text>
-<text x="409.4" y="250.1" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹²⁰</text>
-<text x="409.4" y="213.9" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁰⁰</text>
-<text x="409.4" y="177.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁸⁰</text>
-<text x="409.4" y="141.6" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁶⁰</text>
-<text x="409.4" y="105.4" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁴⁰</text>
-<text x="409.4" y="69.2" font-size="13" fill="var(--muted)" text-anchor="end">10⁻²⁰</text>
+<text x="409.4" y="286.3" font-size="13" fill="var(--muted)" text-anchor="end">1e-140</text>
+<text x="409.4" y="250.1" font-size="13" fill="var(--muted)" text-anchor="end">1e-120</text>
+<text x="409.4" y="213.9" font-size="13" fill="var(--muted)" text-anchor="end">1e-100</text>
+<text x="409.4" y="177.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-80</text>
+<text x="409.4" y="141.6" font-size="13" fill="var(--muted)" text-anchor="end">1e-60</text>
+<text x="409.4" y="105.4" font-size="13" fill="var(--muted)" text-anchor="end">1e-40</text>
+<text x="409.4" y="69.2" font-size="13" fill="var(--muted)" text-anchor="end">1e-20</text>
 <text x="409.4" y="33" font-size="13" fill="var(--muted)" text-anchor="end">1</text>
 <text x="417.2" y="298.2" font-size="13" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="492.8" y="298.2" font-size="13" fill="var(--muted)" text-anchor="middle">25</text>
@@ -587,28 +587,28 @@ Each term is a Gaussian of $r$ with the width $1/t_j$. I call $t_j$ a scale. The
 <text x="560.8" y="322.9" font-size="15.6" fill="var(--ink)" text-anchor="middle">scales for each factor 4 (Q)</text>
 <text x="370.4" y="16.3" font-size="13.7" fill="var(--muted)" text-anchor="start">largest relative error of the sum</text>
 <polyline points="432.3,39.3 447.4,52.8 462.5,66.4 477.7,80.2 492.8,94 507.9,107.8 523,121.7 538.1,135.6 553.2,149.5 568.4,163.4 583.5,177.3 598.6,191.2 613.7,205.1 628.8,219.1 643.9,233 659.1,246.9 674.2,260.9 689.3,274.8" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="432.3" cy="39.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 5: 1.2·10⁻⁶</title></circle>
-<circle cx="447.4" cy="52.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 10: 4.4·10⁻¹⁴</title></circle>
-<circle cx="462.5" cy="66.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 15: 1.2·10⁻²¹</title></circle>
-<circle cx="477.7" cy="80.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 20: 3.1·10⁻²⁹</title></circle>
-<circle cx="492.8" cy="94" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 25: 7.2·10⁻³⁷</title></circle>
-<circle cx="507.9" cy="107.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 30: 1.6·10⁻⁴⁴</title></circle>
-<circle cx="523" cy="121.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 35: 3.5·10⁻⁵²</title></circle>
-<circle cx="538.1" cy="135.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 40: 7.3·10⁻⁶⁰</title></circle>
-<circle cx="553.2" cy="149.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 45: 1.5·10⁻⁶⁷</title></circle>
-<circle cx="568.4" cy="163.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 50: 3.2·10⁻⁷⁵</title></circle>
-<circle cx="583.5" cy="177.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 55: 6.6·10⁻⁸³</title></circle>
-<circle cx="598.6" cy="191.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 60: 1.3·10⁻⁹⁰</title></circle>
-<circle cx="613.7" cy="205.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 65: 2.7·10⁻⁹⁸</title></circle>
-<circle cx="628.8" cy="219.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 70: 5.4·10⁻¹⁰⁶</title></circle>
-<circle cx="643.9" cy="233" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 75: 1.1·10⁻¹¹³</title></circle>
-<circle cx="659.1" cy="246.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 80: 2.2·10⁻¹²¹</title></circle>
-<circle cx="674.2" cy="260.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 85: 4.3·10⁻¹²⁹</title></circle>
-<circle cx="689.3" cy="274.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 90: 8.3·10⁻¹³⁷</title></circle>
-<rect x="639.8" y="228.8" width="8.3" height="8.3" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>Q = 75 (the runs): 1.1·10⁻¹¹³</title></rect>
+<circle cx="432.3" cy="39.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 5: 1.2e-6</title></circle>
+<circle cx="447.4" cy="52.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 10: 4.4e-14</title></circle>
+<circle cx="462.5" cy="66.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 15: 1.2e-21</title></circle>
+<circle cx="477.7" cy="80.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 20: 3.1e-29</title></circle>
+<circle cx="492.8" cy="94" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 25: 7.2e-37</title></circle>
+<circle cx="507.9" cy="107.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 30: 1.6e-44</title></circle>
+<circle cx="523" cy="121.7" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 35: 3.5e-52</title></circle>
+<circle cx="538.1" cy="135.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 40: 7.3e-60</title></circle>
+<circle cx="553.2" cy="149.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 45: 1.5e-67</title></circle>
+<circle cx="568.4" cy="163.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 50: 3.2e-75</title></circle>
+<circle cx="583.5" cy="177.3" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 55: 6.6e-83</title></circle>
+<circle cx="598.6" cy="191.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 60: 1.3e-90</title></circle>
+<circle cx="613.7" cy="205.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 65: 2.7e-98</title></circle>
+<circle cx="628.8" cy="219.1" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 70: 5.4e-106</title></circle>
+<circle cx="643.9" cy="233" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 75: 1.1e-113</title></circle>
+<circle cx="659.1" cy="246.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 80: 2.2e-121</title></circle>
+<circle cx="674.2" cy="260.9" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 85: 4.3e-129</title></circle>
+<circle cx="689.3" cy="274.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>Q = 90: 8.3e-137</title></circle>
+<rect x="639.8" y="228.8" width="8.3" height="8.3" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>Q = 75 (the runs): 1.1e-113</title></rect>
 <line x1="643.9" y1="226" x2="643.9" y2="122.7" stroke="var(--muted)" stroke-width="1"/>
 <text x="698.4" y="97.4" font-size="13" fill="var(--ink)" text-anchor="end">the runs: Q = 75,</text>
-<text x="698.4" y="114.3" font-size="13" fill="var(--ink)" text-anchor="end">error 1.1·10⁻¹¹³</text>
+<text x="698.4" y="114.3" font-size="13" fill="var(--ink)" text-anchor="end">error 1.1e-113</text>
 <circle cx="441.9" cy="244.2" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"></circle>
 <text x="461.4" y="248.6" font-size="13" fill="var(--ink)" text-anchor="start">computed</text>
 <line x1="428.9" y1="263.7" x2="454.9" y2="263.7" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4" stroke-linecap="round"/>
@@ -790,8 +790,8 @@ The edge projection and the weight of step 3 are still more local. A Gaussian at
 <line x1="685.4" y1="46" x2="685.4" y2="78" stroke="var(--accent)" stroke-width="0.6"/>
 <line x1="688.8" y1="46" x2="688.8" y2="78" stroke="var(--accent)" stroke-width="0.6"/>
 <text x="139.6" y="66.4" font-size="13" fill="var(--ink)" text-anchor="middle">block −1: 4 785 scales</text>
-<text x="30" y="94" font-size="13" fill="var(--muted)" text-anchor="start">j = −4747: Gaussians 10³⁸ times wider than the cube</text>
-<text x="690" y="94" font-size="13" fill="var(--muted)" text-anchor="end">j = 9664: width 10⁻⁷⁸ of the side</text>
+<text x="30" y="94" font-size="13" fill="var(--muted)" text-anchor="start">j = −4747: Gaussians 1e38 times wider than the cube</text>
+<text x="690" y="94" font-size="13" fill="var(--muted)" text-anchor="end">j = 9664: width 1e-78 of the side</text>
 <text x="469.6" y="38" font-size="13" fill="var(--muted)" text-anchor="middle">blocks 0 to 128: 75 scales each (the last: 27), a factor 4 in width</text>
 <text x="30" y="143" font-size="14.3" fill="var(--ink)" text-anchor="start">what block q sees along one half-edge (unit of length: b<tspan dy="3.7" font-size="10.9">q</tspan><tspan dy="-3.7"> = 4</tspan><tspan dy="-5.7" font-size="10.9">−q</tspan><tspan dy="5.7">/2)</tspan></text>
 <rect x="30" y="205" width="46" height="40" fill="var(--accent)" fill-opacity="0.14" stroke="var(--muted)" stroke-width="1"/>
@@ -826,16 +826,16 @@ The edge projection and the weight of step 3 are still more local. A Gaussian at
 <text x="76" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">¼</text>
 <text x="122" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">1</text>
 <text x="168" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4</text>
-<text x="214" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4²</text>
-<text x="260" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4³</text>
-<text x="306" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁴</text>
-<text x="352" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁵</text>
-<text x="398" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁶</text>
-<text x="444" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁷</text>
-<text x="490" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁸</text>
-<text x="536" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4⁹</text>
-<text x="582" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4¹⁰</text>
-<text x="628" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4¹¹</text>
+<text x="214" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">2</tspan></text>
+<text x="260" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">3</tspan></text>
+<text x="306" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">4</tspan></text>
+<text x="352" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">5</tspan></text>
+<text x="398" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">6</tspan></text>
+<text x="444" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">7</tspan></text>
+<text x="490" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">8</tspan></text>
+<text x="536" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">9</tspan></text>
+<text x="582" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">10</tspan></text>
+<text x="628" y="261.3" font-size="13" fill="var(--muted)" text-anchor="middle">4<tspan dy="-5.2" font-size="9.9">11</tspan></text>
 <line x1="30" y1="205" x2="30" y2="245" stroke="var(--ink)" stroke-width="2.2"/>
 <text x="26" y="193" font-size="12" fill="var(--muted)" text-anchor="start">edge</text>
 <path d="M78 198 V191 H534 V198" fill="none" stroke="var(--muted)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
@@ -882,7 +882,7 @@ The same idea is in exact linear algebra over finite fields, where the reduction
 
 <figure>
 <svg viewBox="0 0 720 330" width="720" role="img" aria-label="Top: a number is a row of 20-bit limbs; limb 15 holds the last bit of the reference voltage and limb 21 the last bit of a stored field value. Bottom: one limb of a matrix product is one matrix product of stacked limb matrices, which is exact in binary64." style="max-width:100%;height:auto;font-family:inherit">
-<text x="30" y="24" font-size="14.3" fill="var(--ink)" text-anchor="start">a number: x = Σ d<tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7"> · 2</tspan><tspan dy="-5.7" font-size="10.9">−20n</tspan><tspan dy="5.7">, each limb d</tspan><tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7"> an integer with |d</tspan><tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7">| ≤ 2¹⁹</tspan></text>
+<text x="30" y="24" font-size="14.3" fill="var(--ink)" text-anchor="start">a number: x = Σ d<tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7"> · 2</tspan><tspan dy="-5.7" font-size="10.9">−20n</tspan><tspan dy="5.7">, each limb d</tspan><tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7"> an integer with |d</tspan><tspan dy="3.7" font-size="10.9">n</tspan><tspan dy="-3.7">| ≤ 2</tspan><tspan dy="-5.7" font-size="10.9">19</tspan></text>
 <rect x="30" y="58" width="26" height="30" fill="var(--accent)" fill-opacity="0.12" stroke="var(--muted)" stroke-width="1"/>
 <text x="43" y="77.4" font-size="11.4" fill="var(--muted)" text-anchor="middle">0</text>
 <rect x="56" y="58" width="26" height="30" fill="var(--accent)" fill-opacity="0.12" stroke="var(--muted)" stroke-width="1"/>
@@ -936,16 +936,16 @@ The same idea is in exact linear algebra over finite fields, where the reduction
 <rect x="680" y="58" width="26" height="30" fill="var(--code-function)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1"/>
 <text x="693" y="77.4" font-size="11.4" fill="var(--muted)" text-anchor="middle">25</text>
 <line x1="56" y1="88" x2="56" y2="100" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="56" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2⁰</text>
+<text x="56" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2<tspan dy="-5.2" font-size="9.9">0</tspan></text>
 <text x="56" y="129.9" font-size="12.2" fill="var(--muted)" text-anchor="middle">unit</text>
 <line x1="446" y1="88" x2="446" y2="100" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="446" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2⁻³⁰⁰</text>
+<text x="446" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2<tspan dy="-5.2" font-size="9.9">−300</tspan></text>
 <text x="446" y="129.9" font-size="12.2" fill="var(--muted)" text-anchor="middle">reference voltage</text>
 <line x1="602" y1="88" x2="602" y2="100" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="602" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2⁻⁴²⁰</text>
+<text x="602" y="114.3" font-size="13" fill="var(--ink)" text-anchor="middle">2<tspan dy="-5.2" font-size="9.9">−420</tspan></text>
 <text x="602" y="129.9" font-size="12.2" fill="var(--muted)" text-anchor="middle">fields, products</text>
 <line x1="706" y1="88" x2="706" y2="100" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="710" y="114.3" font-size="13" fill="var(--ink)" text-anchor="end">2⁻⁵⁰⁰</text>
+<text x="710" y="114.3" font-size="13" fill="var(--ink)" text-anchor="end">2<tspan dy="-5.2" font-size="9.9">−500</tspan></text>
 <text x="710" y="129.9" font-size="12.2" fill="var(--muted)" text-anchor="end">tables</text>
 <text x="30" y="176" font-size="14.3" fill="var(--ink)" text-anchor="start">one limb of a product: C<tspan dy="3.7" font-size="10.9">e</tspan><tspan dy="-3.7"> = Σ A</tspan><tspan dy="3.7" font-size="10.9">p</tspan><tspan dy="-3.7"> B</tspan><tspan dy="3.7" font-size="10.9">q</tspan><tspan dy="-3.7"> over p + q = e, as one call of DGEMM</tspan></text>
 <rect x="30" y="216" width="46" height="46" fill="var(--accent)" fill-opacity="0.14" stroke="var(--muted)" stroke-width="1"/>
@@ -964,13 +964,13 @@ The same idea is in exact linear algebra over finite fields, where the reduction
 <text x="260" y="243.4" font-size="16.9" fill="var(--ink)" text-anchor="middle">=</text>
 <rect x="278" y="216" width="46" height="46" fill="var(--ink)" fill-opacity="0.08" stroke="var(--muted)" stroke-width="1"/>
 <text x="301" y="243.4" font-size="13" fill="var(--ink)" text-anchor="middle" font-style="italic">C<tspan dy="3.4" font-size="9.9">4</tspan></text>
-<text x="354" y="206" font-size="13" fill="var(--ink)" text-anchor="start">each limb product is below 2³⁸ in size</text>
-<text x="354" y="225.5" font-size="13" fill="var(--ink)" text-anchor="start">one sum has at most 2¹³ of them: below 2⁵¹</text>
-<text x="354" y="245" font-size="13" fill="var(--ink)" text-anchor="start">binary64 holds each integer below 2⁵³: no rounding</text>
-<text x="354" y="264.5" font-size="13" fill="var(--muted)" text-anchor="start">then the carries: d ← d − 2²⁰ · round(d / 2²⁰)</text>
+<text x="354" y="206" font-size="13" fill="var(--ink)" text-anchor="start">each limb product is below 2<tspan dy="-5.2" font-size="9.9">38</tspan><tspan dy="5.2"> in size</tspan></text>
+<text x="354" y="225.5" font-size="13" fill="var(--ink)" text-anchor="start">one sum has at most 2<tspan dy="-5.2" font-size="9.9">13</tspan><tspan dy="5.2"> of them: below 2</tspan><tspan dy="-5.2" font-size="9.9">51</tspan></text>
+<text x="354" y="245" font-size="13" fill="var(--ink)" text-anchor="start">binary64 holds each integer below 2<tspan dy="-5.2" font-size="9.9">53</tspan><tspan dy="5.2">: no rounding</tspan></text>
+<text x="354" y="264.5" font-size="13" fill="var(--muted)" text-anchor="start">then the carries: d ← d − 2<tspan dy="-5.2" font-size="9.9">20</tspan><tspan dy="5.2"> · round(d / 2</tspan><tspan dy="-5.2" font-size="9.9">20</tspan><tspan dy="5.2">)</tspan></text>
 <text x="30" y="302" font-size="13" fill="var(--muted)" text-anchor="start">limbs as binary64 numbers in the products; three limbs in one 64-bit integer on disk</text>
 </svg>
-<figcaption>Top: a number as a row of 20-bit limbs. The marks give the last bit of the reference voltage (2⁻³⁰⁰), of the fields and products (2⁻⁴²⁰) and of the tables (2⁻⁵⁰⁰). Red: limbs of a field. Blue: more limbs of a table. Bottom: one limb of a matrix product as one product of stacked limb matrices, here limb 4 of a product of numbers with three limbs.</figcaption>
+<figcaption>Top: a number as a row of 20-bit limbs. The marks give the last bit of the reference voltage (2<sup>−300</sup>), of the fields and products (2<sup>−420</sup>) and of the tables (2<sup>−500</sup>). Red: limbs of a field. Blue: more limbs of a table. Bottom: one limb of a matrix product as one product of stacked limb matrices, here limb 4 of a product of numbers with three limbs.</figcaption>
 </figure>
 
 **Sizes.** A field is stored to the limb 21, that is to $2^{-420}=3.7\cdot10^{-127}$. A product is cut there: the program does not make the limb products below limb 21. In the test of the arithmetic, with matrices of $30\times40$ and $40\times20$ numbers, the cut changes a product by at most $1.1\cdot10^{7}$ units of the last limb, that is $3.9\cdot10^{-120}$. The tests of a full transfer in the section before include this error. The tables go to $2^{-500}$.
@@ -1011,12 +1011,12 @@ Each step has one transfer. After $j$ steps, the part of the eigenvalue $\lambda
 <line x1="561.6" y1="28.6" x2="561.6" y2="351.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="681.3" y1="28.6" x2="681.3" y2="351.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="65" y1="351.9" x2="699.2" y2="351.9" stroke="var(--ink)" stroke-width="1.6"/>
-<text x="57.2" y="320.4" font-size="13" fill="var(--muted)" text-anchor="end">10⁻³⁰</text>
-<text x="57.2" y="275.5" font-size="13" fill="var(--muted)" text-anchor="end">10⁻²⁵</text>
-<text x="57.2" y="230.6" font-size="13" fill="var(--muted)" text-anchor="end">10⁻²⁰</text>
-<text x="57.2" y="185.7" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁵</text>
-<text x="57.2" y="140.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁰</text>
-<text x="57.2" y="95.9" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁵</text>
+<text x="57.2" y="320.4" font-size="13" fill="var(--muted)" text-anchor="end">1e-30</text>
+<text x="57.2" y="275.5" font-size="13" fill="var(--muted)" text-anchor="end">1e-25</text>
+<text x="57.2" y="230.6" font-size="13" fill="var(--muted)" text-anchor="end">1e-20</text>
+<text x="57.2" y="185.7" font-size="13" fill="var(--muted)" text-anchor="end">1e-15</text>
+<text x="57.2" y="140.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-10</text>
+<text x="57.2" y="95.9" font-size="13" fill="var(--muted)" text-anchor="end">1e-5</text>
 <text x="57.2" y="51" font-size="13" fill="var(--muted)" text-anchor="end">1</text>
 <text x="82.9" y="368.2" font-size="13" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="202.6" y="368.2" font-size="13" fill="var(--muted)" text-anchor="middle">0.2</text>
@@ -1031,18 +1031,18 @@ Each step has one transfer. After $j$ steps, the part of the eigenvalue $\lambda
 <polyline points="82.9,322.2 501.8,322.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="501.8,322.2 503.3,297.8 504.8,286.7 506.2,278.1 507.7,270.9 509.2,264.6 510.7,258.9 512.2,253.6 513.7,248.7 515.2,244.2 516.7,239.9 518.2,235.8 519.7,231.9 521.2,228.1 522.7,224.5 524.2,221.1 525.7,217.7 527.2,214.5 528.7,211.3 530.2,208.3 531.7,205.3 533.2,202.5 534.7,199.6 536.2,196.9 537.7,194.2 539.2,191.6 540.6,189 542.1,186.5 543.6,184.1 545.1,181.7 546.6,179.3 548.1,177 549.6,174.7 551.1,172.4 552.6,170.2 554.1,168.1 555.6,165.9 557.1,163.8 558.6,161.7 560.1,159.7 561.6,157.7 563.1,155.7 564.6,153.7 566.1,151.8 567.6,149.9 569.1,148 570.6,146.2 572.1,144.3 573.6,142.5 575.1,140.7 576.5,138.9 578,137.2 579.5,135.5 581,133.8 582.5,132.1 584,130.4 585.5,128.7 587,127.1 588.5,125.5 590,123.9 591.5,122.3 593,120.7 594.5,119.1 596,117.6 597.5,116 599,114.5 600.5,113 602,111.5 603.5,110.1 605,108.6 606.5,107.1 608,105.7 609.5,104.3 611,102.9 612.4,101.5 613.9,100.1 615.4,98.7 616.9,97.3 618.4,96 619.9,94.6 621.4,93.3 622.9,91.9 624.4,90.6 625.9,89.3 627.4,88 628.9,86.7 630.4,85.5 631.9,84.2 633.4,82.9 634.9,81.7 636.4,80.4 637.9,79.2 639.4,78 640.9,76.7 642.4,75.5 643.9,74.3 645.4,73.1 646.8,71.9 648.3,70.8 649.8,69.6 651.3,68.4 652.8,67.3 654.3,66.1 655.8,65 657.3,63.8 658.8,62.7 660.3,61.6 661.8,60.5 663.3,59.4 664.8,58.3 666.3,57.2 667.8,56.1 669.3,55 670.8,53.9 672.3,52.9 673.8,51.8 675.3,50.7 676.8,49.7 678.3,48.6 679.8,47.6 681.3,46.6" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="65,231.9 66.5,235.8 68,239.9 69.5,244.2 71,248.7 72.5,253.6 74,258.9 75.5,264.6 77,270.9 78.5,278.1 80,286.7 81.5,297.8 82.9,322.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="531.7,199.9 537.1,205.3 531.7,210.8 526.2,205.3" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>λ = 3/4: 2.1·10⁻¹⁸</title></polygon>
+<polygon points="531.7,199.9 537.1,205.3 531.7,210.8 526.2,205.3" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>λ = 3/4: 2.1e-18</title></polygon>
 <circle cx="681.3" cy="46.6" r="4.2" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"><title>λ = 1: factor 1 (the constant field)</title></circle>
-<text x="400" y="314.4" font-size="13" fill="var(--ink)" text-anchor="middle">at most 2.1·10⁻³¹</text>
+<text x="400" y="314.4" font-size="13" fill="var(--ink)" text-anchor="middle">at most 2.1e-31</text>
 <text x="400" y="298.1" font-size="13" fill="var(--ink)" text-anchor="middle">on [0, 0.70]:</text>
-<text x="542.1" y="217.7" font-size="13" fill="var(--ink)" text-anchor="start">3/4: 2.1·10⁻¹⁸</text>
+<text x="542.1" y="217.7" font-size="13" fill="var(--ink)" text-anchor="start">3/4: 2.1e-18</text>
 <text x="685.2" y="36.2" font-size="13" fill="var(--ink)" text-anchor="end">λ = 1: kept</text>
 <line x1="78" y1="44.2" x2="104" y2="44.2" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
 <text x="110.5" y="48.6" font-size="13" fill="var(--ink)" text-anchor="start">Chebyshev recurrence, 58 steps</text>
 <line x1="78" y1="63.7" x2="104" y2="63.7" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4" stroke-linecap="round"/>
-<text x="110.5" y="68.1" font-size="13" fill="var(--ink)" text-anchor="start">58 plain transfers: λ⁵⁸</text>
+<text x="110.5" y="68.1" font-size="13" fill="var(--ink)" text-anchor="start">58 plain transfers: λ<tspan dy="-5.2" font-size="9.9">58</tspan></text>
 </svg>
-<figcaption>The factor that 58 steps put on the part of the field with the eigenvalue λ. Red: the Chebyshev recurrence with m = 7/20 and t = 13/7. Inside [0, 0.70] the factor has 58 zeros; the band shows its largest size, 2.1·10⁻³¹. Dashed: 58 plain transfers. The diamond is the eigenvalue 3/4, the black dot the eigenvalue 1 of the constant field.</figcaption>
+<figcaption>The factor that 58 steps put on the part of the field with the eigenvalue λ. Red: the Chebyshev recurrence with m = 7/20 and t = 13/7. Inside [0, 0.70] the factor has 58 zeros; the band shows its largest size, 2.1·10<sup>−31</sup>. Dashed: 58 plain transfers. The diamond is the eigenvalue 3/4, the black dot the eigenvalue 1 of the constant field.</figcaption>
 </figure>
 
 **The warm start.** The steps can start from any field with the mean $V$ over the equilibrium charge. Take a field $H_0$ and set $v_0=g+PH_0-H_0$. A transfer does not change a mean over the equilibrium charge, so $PH_0-H_0$ has the mean 0, for each $H_0$. Thus $v_0$ has the limit of $g$. If $H_0$ is near a solution of $H-PH=g-V$, then $v_0$ is near the constant $V$ from the start.
@@ -1087,16 +1087,16 @@ $$
 <line x1="538.3" y1="28.6" x2="538.3" y2="371.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="614" y1="28.6" x2="614" y2="371.9" stroke="var(--rule)" stroke-width="1"/>
 <line x1="65" y1="371.9" x2="699.2" y2="371.9" stroke="var(--ink)" stroke-width="1.6"/>
-<text x="57.2" y="354.9" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁰⁵</text>
-<text x="57.2" y="319.1" font-size="13" fill="var(--muted)" text-anchor="end">10⁻¹⁰⁰</text>
-<text x="57.2" y="283.3" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁹⁵</text>
-<text x="57.2" y="247.6" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁹⁰</text>
-<text x="57.2" y="211.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁸⁵</text>
-<text x="57.2" y="176.1" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁸⁰</text>
-<text x="57.2" y="140.3" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁷⁵</text>
-<text x="57.2" y="104.5" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁷⁰</text>
-<text x="57.2" y="68.8" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁶⁵</text>
-<text x="57.2" y="33" font-size="13" fill="var(--muted)" text-anchor="end">10⁻⁶⁰</text>
+<text x="57.2" y="354.9" font-size="13" fill="var(--muted)" text-anchor="end">1e-105</text>
+<text x="57.2" y="319.1" font-size="13" fill="var(--muted)" text-anchor="end">1e-100</text>
+<text x="57.2" y="283.3" font-size="13" fill="var(--muted)" text-anchor="end">1e-95</text>
+<text x="57.2" y="247.6" font-size="13" fill="var(--muted)" text-anchor="end">1e-90</text>
+<text x="57.2" y="211.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-85</text>
+<text x="57.2" y="176.1" font-size="13" fill="var(--muted)" text-anchor="end">1e-80</text>
+<text x="57.2" y="140.3" font-size="13" fill="var(--muted)" text-anchor="end">1e-75</text>
+<text x="57.2" y="104.5" font-size="13" fill="var(--muted)" text-anchor="end">1e-70</text>
+<text x="57.2" y="68.8" font-size="13" fill="var(--muted)" text-anchor="end">1e-65</text>
+<text x="57.2" y="33" font-size="13" fill="var(--muted)" text-anchor="end">1e-60</text>
 <text x="65" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="159.7" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">10</text>
 <text x="254.3" y="388.2" font-size="13" fill="var(--muted)" text-anchor="middle">20</text>
@@ -1110,30 +1110,30 @@ $$
 <polyline points="65,63.3 74.5,65.1 83.9,71.5 93.4,67.7 102.9,71 112.3,72.8 121.8,73.1 131.3,85.6 140.7,76.9 150.2,80.3 159.7,82.1 169.1,82.8 178.6,90.9 188.1,86.7 197.5,92.1 207,91.5 216.5,94.1 225.9,97.3 235.4,97.7 244.8,105.4 254.3,102.1 263.8,109.5 273.2,107 282.7,111.4 292.2,112.4 301.6,115.1 311.1,118.4 320.6,119.6 330,125.1 339.5,124.5 349,133.4 358.4,129.8 367.9,140.8 377.4,135.3 386.8,142.4 396.3,141.1 405.8,146.5 415.2,147.2 424.7,151.5 434.2,153.8 443.6,157.3 453.1,161.2 462.6,164.9 472,169.2 481.5,171.8 491,173.3 500.4,173.1 509.9,175.1 519.4,177.7 528.8,177.9 538.3,186.1 547.7,181.8 557.2,187.1 566.7,186.5 576.1,189 585.6,192.4 595.1,192.6 604.5,202.3 614,197" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="65,116.4 74.5,123.6 83.9,122 93.4,131.6 102.9,132.8 112.3,138.2 121.8,141.3 131.3,143.8 140.7,150.4 150.2,156.6 159.7,156.5 169.1,161.3 178.6,168.6 188.1,168.9 197.5,173.1 207,177.9 216.5,180.7 225.9,185.7 235.4,188.8 244.8,192.5 254.3,199.2 263.8,200 273.2,204.4 282.7,216.4 292.2,211.4 301.6,216.4 311.1,223.9 320.6,222.9 330,228.8 339.5,233.1 349,234.6 358.4,241.8 367.9,243.6 377.4,246.4 386.8,256.3 396.3,254.5 405.8,258.4 415.2,269.1 424.7,265.7 434.2,270.7 443.6,276.8 453.1,277.1 462.6,283.3 472,286.8 481.5,288.7 491,296.8 500.4,297.5 509.9,300.5 519.4,316 528.8,308.5 538.3,312.4 547.7,321.5 557.2,320.5 566.7,333.1 576.1,324 585.6,324.2 595.1,324.5 604.5,324.5 614,324.5" fill="none" stroke="var(--code-function)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="140.7,150.8 150.2,156.6 159.7,156.7 169.1,161.6 178.6,169 188.1,169.1 197.5,173.4 207,178.2 216.5,181 225.9,185.9 235.4,189 244.8,192.8 254.3,199.4 263.8,200.2 273.2,204.6 282.7,216.3 292.2,211.6 301.6,216.7 311.1,224.2 320.6,223.2 330,229.1 339.5,233.4 349,234.8 358.4,242.1 367.9,243.8 377.4,246.6 386.8,256.7 396.3,254.7 405.8,258.6 415.2,269.1 424.7,265.9 434.2,270.9 443.6,277 453.1,277.4 462.6,283.5 472,287 481.5,288.9 491,297 500.4,297.7 509.9,300.7 519.4,316 528.8,308.7 538.3,312.7 547.7,320.7 557.2,320 566.7,325 576.1,330 585.6,331.4 595.1,337.1 604.5,342.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7 3" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="61.9" y="60.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 0: 1.4·10⁻⁶⁵</title></rect>
-<rect x="156.6" y="79" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 10: 3.3·10⁻⁶⁸</title></rect>
-<rect x="251.3" y="99" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 20: 5.3·10⁻⁷¹</title></rect>
-<rect x="345.9" y="130.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 30: 2.2·10⁻⁷⁵</title></rect>
-<rect x="440.6" y="154.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 40: 1.0·10⁻⁷⁸</title></rect>
-<rect x="535.2" y="183.1" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 50: 9.4·10⁻⁸³</title></rect>
-<rect x="610.9" y="193.9" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 58: 2.9·10⁻⁸⁴</title></rect>
-<circle cx="65" cy="116.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 0: 5.2·10⁻⁷³</title></circle>
-<circle cx="159.7" cy="156.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 10: 1.3·10⁻⁷⁸</title></circle>
-<circle cx="254.3" cy="199.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 20: 1.4·10⁻⁸⁴</title></circle>
-<circle cx="349" cy="234.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 30: 1.6·10⁻⁸⁹</title></circle>
-<circle cx="443.6" cy="276.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 40: 2.0·10⁻⁹⁵</title></circle>
-<circle cx="538.3" cy="312.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 50: 2.1·10⁻¹⁰⁰</title></circle>
-<circle cx="614" cy="324.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 58: 4.2·10⁻¹⁰²</title></circle>
-<polygon points="140.7,146.1 145.4,150.8 140.7,155.4 136,150.8" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 8: 8.3·10⁻⁷⁸</title></polygon>
-<polygon points="254.3,194.7 259,199.4 254.3,204 249.6,199.4" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 20: 1.3·10⁻⁸⁴</title></polygon>
-<polygon points="349,230.2 353.7,234.8 349,239.5 344.3,234.8" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 30: 1.5·10⁻⁸⁹</title></polygon>
-<polygon points="443.6,272.3 448.3,277 443.6,281.7 438.9,277" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 40: 1.8·10⁻⁹⁵</title></polygon>
-<polygon points="538.3,308 543,312.7 538.3,317.4 533.6,312.7" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 50: 1.9·10⁻¹⁰⁰</title></polygon>
-<polygon points="604.5,337.5 609.2,342.2 604.5,346.8 599.9,342.2" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 57: 1.4·10⁻¹⁰⁴</title></polygon>
+<rect x="61.9" y="60.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 0: 1.4e-65</title></rect>
+<rect x="156.6" y="79" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 10: 3.3e-68</title></rect>
+<rect x="251.3" y="99" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 20: 5.3e-71</title></rect>
+<rect x="345.9" y="130.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 30: 2.2e-75</title></rect>
+<rect x="440.6" y="154.3" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 40: 1.0e-78</title></rect>
+<rect x="535.2" y="183.1" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 50: 9.4e-83</title></rect>
+<rect x="610.9" y="193.9" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"><title>area reading, step 58: 2.9e-84</title></rect>
+<circle cx="65" cy="116.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 0: 5.2e-73</title></circle>
+<circle cx="159.7" cy="156.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 10: 1.3e-78</title></circle>
+<circle cx="254.3" cy="199.2" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 20: 1.4e-84</title></circle>
+<circle cx="349" cy="234.6" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 30: 1.6e-89</title></circle>
+<circle cx="443.6" cy="276.8" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 40: 2.0e-95</title></circle>
+<circle cx="538.3" cy="312.4" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 50: 2.1e-100</title></circle>
+<circle cx="614" cy="324.5" r="3.6" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh B, step 58: 4.2e-102</title></circle>
+<polygon points="140.7,146.1 145.4,150.8 140.7,155.4 136,150.8" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 8: 8.3e-78</title></polygon>
+<polygon points="254.3,194.7 259,199.4 254.3,204 249.6,199.4" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 20: 1.3e-84</title></polygon>
+<polygon points="349,230.2 353.7,234.8 349,239.5 344.3,234.8" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 30: 1.5e-89</title></polygon>
+<polygon points="443.6,272.3 448.3,277 443.6,281.7 438.9,277" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 40: 1.8e-95</title></polygon>
+<polygon points="538.3,308 543,312.7 538.3,317.4 533.6,312.7" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 50: 1.9e-100</title></polygon>
+<polygon points="604.5,337.5 609.2,342.2 604.5,346.8 599.9,342.2" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><title>charge reading, mesh A, step 57: 1.4e-104</title></polygon>
 <text x="74.5" y="310.3" font-size="13" fill="var(--ink)" text-anchor="start">half a unit of place 100</text>
-<text x="623.1" y="201.4" font-size="13" fill="var(--ink)" text-anchor="start">2.9·10⁻⁸⁴</text>
-<text x="623.1" y="325.8" font-size="13" fill="var(--ink)" text-anchor="start">4.2·10⁻¹⁰²</text>
-<text x="616.2" y="351.3" font-size="13" fill="var(--ink)" text-anchor="start">1.4·10⁻¹⁰⁴</text>
+<text x="623.1" y="201.4" font-size="13" fill="var(--ink)" text-anchor="start">2.9e-84</text>
+<text x="623.1" y="325.8" font-size="13" fill="var(--ink)" text-anchor="start">4.2e-102</text>
+<text x="616.2" y="351.3" font-size="13" fill="var(--ink)" text-anchor="start">1.4e-104</text>
 <line x1="438.5" y1="42.9" x2="464.5" y2="42.9" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
 <rect x="448.4" y="39.8" width="6.1" height="6.1" fill="var(--muted)" stroke="var(--paper)" stroke-width="2"></rect>
 <text x="471" y="47.3" font-size="13" fill="var(--ink)" text-anchor="start">area reading, both meshes</text>
@@ -1144,7 +1144,7 @@ $$
 <polygon points="451.5,77.2 456.2,81.9 451.5,86.6 446.8,81.9" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"></polygon>
 <text x="471" y="86.3" font-size="13" fill="var(--ink)" text-anchor="start">charge reading, mesh A</text>
 </svg>
-<figcaption>The difference of each reading from the last charge reading of mesh A (step 58), for the steps 0 to 58. Red dashed line with diamonds: charge reading of mesh A (192 nodes, 120 intervals), recorded from step 8; its last point is step 57, where the difference is 1.4·10⁻¹⁰⁴. Blue line with circles: charge reading of mesh B (189 nodes, 119 intervals); it ends at the difference between the two meshes, 4.2·10⁻¹⁰². Grey line with squares: area reading; the two meshes agree to the width of the line. Dotted: half a unit of place 100.</figcaption>
+<figcaption>The difference of each reading from the last charge reading of mesh A (step 58), for the steps 0 to 58. Red dashed line with diamonds: charge reading of mesh A (192 nodes, 120 intervals), recorded from step 8; its last point is step 57, where the difference is 1.4·10<sup>−104</sup>. Blue line with circles: charge reading of mesh B (189 nodes, 119 intervals); it ends at the difference between the two meshes, 4.2·10<sup>−102</sup>. Grey line with squares: area reading; the two meshes agree to the width of the line. Dotted: half a unit of place 100.</figcaption>
 </figure>
 
 At step 0 of mesh B the charge reading has the error $5.2\cdot10^{-73}$ and the area reading $1.4\cdot10^{-65}$. The area reading falls by 0.44 for each step. At step 58 it has the error $2.9\cdot10^{-84}$: 83 correct places. The charge reading has 100.
@@ -1264,7 +1264,7 @@ The two equilibrium charges have the potential $V$ at each point of the surface,
 
 **The line of the model.** The earlier meshes are from another program with a reading of its own. For its even meshes from $k=122$ to $k=130$, the coefficient $a$ of the error model lies on a line in $k$. With the 100-place value as the limit, the mesh with $k=132$ is on this line to $2.7\cdot10^{-80}$ in $\kappa$. This supports the places 78 and 79, again with the model.
 
-**Places 80 to 100** have only the two meshes of this post. They have one program, one kernel sum, one arithmetic and one parent field. The terms that are equal in both meshes need tests of their own.
+**Places 80 to 100** have only the two meshes of this post. They have one method, one kernel sum and one parent field, in two programs with different arithmetic. The terms that are equal in both meshes need tests of their own.
 
 | Term that is equal in both meshes | Test | Result |
 |:---|:---|---:|
@@ -1288,52 +1288,52 @@ Two terms need a comment.
 <line x1="493.5" y1="29.9" x2="493.5" y2="266.5" stroke="var(--rule)" stroke-width="1"/>
 <line x1="607.8" y1="29.9" x2="607.8" y2="266.5" stroke="var(--rule)" stroke-width="1"/>
 <line x1="253.5" y1="266.5" x2="699.2" y2="266.5" stroke="var(--ink)" stroke-width="1.6"/>
-<text x="264.9" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻¹³⁰</text>
-<text x="379.2" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻¹²⁰</text>
-<text x="493.5" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻¹¹⁰</text>
-<text x="607.8" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻¹⁰⁰</text>
+<text x="264.9" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">1e-130</text>
+<text x="379.2" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">1e-120</text>
+<text x="493.5" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">1e-110</text>
+<text x="607.8" y="282.8" font-size="13" fill="var(--muted)" text-anchor="middle">1e-100</text>
 <text x="476.4" y="307.5" font-size="15.6" fill="var(--ink)" text-anchor="middle">size of the term</text>
 <line x1="604.3" y1="29.9" x2="604.3" y2="266.5" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 4"/>
 <text x="604.3" y="20.8" font-size="13" fill="var(--ink)" text-anchor="middle">half a unit of place 100</text>
 <line x1="253.5" y1="46.8" x2="699.2" y2="46.8" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="51.2" font-size="13" fill="var(--ink)" text-anchor="end">distance to the next rounding limit</text>
-<circle cx="601.4" cy="46.8" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>distance to the next rounding limit: 2.8·10⁻¹⁰¹</title></circle>
-<text x="589.7" y="41.6" font-size="13" fill="var(--muted)" text-anchor="end">2.8·10⁻¹⁰¹</text>
+<circle cx="601.4" cy="46.8" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>distance to the next rounding limit: 2.8e-101</title></circle>
+<text x="589.7" y="41.6" font-size="13" fill="var(--muted)" text-anchor="end">2.8e-101</text>
 <line x1="253.5" y1="75.4" x2="699.2" y2="75.4" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="79.8" font-size="13" fill="var(--ink)" text-anchor="end">difference between the two meshes</text>
-<circle cx="592" cy="75.4" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>difference between the two meshes: 4.2·10⁻¹⁰²</title></circle>
-<text x="580.3" y="70.2" font-size="13" fill="var(--muted)" text-anchor="end">4.2·10⁻¹⁰²</text>
+<circle cx="592" cy="75.4" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>difference between the two meshes: 4.2e-102</title></circle>
+<text x="580.3" y="70.2" font-size="13" fill="var(--muted)" text-anchor="end">4.2e-102</text>
 <line x1="253.5" y1="104" x2="699.2" y2="104" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="108.4" font-size="13" fill="var(--ink)" text-anchor="end">error of mesh A, by the error model</text>
-<polygon points="579.3,98.5 584.7,104 579.3,109.5 573.8,104" fill="var(--paper)" stroke="var(--code-function)" stroke-width="1.8"><title>error of mesh A, by the error model: 3.2·10⁻¹⁰³</title></polygon>
-<text x="567.6" y="98.8" font-size="13" fill="var(--muted)" text-anchor="end">3.2·10⁻¹⁰³</text>
+<polygon points="579.3,98.5 584.7,104 579.3,109.5 573.8,104" fill="var(--paper)" stroke="var(--code-function)" stroke-width="1.8"><title>error of mesh A, by the error model: 3.2e-103</title></polygon>
+<text x="567.6" y="98.8" font-size="13" fill="var(--muted)" text-anchor="end">3.2e-103</text>
 <line x1="253.5" y1="132.6" x2="699.2" y2="132.6" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="137" font-size="13" fill="var(--ink)" text-anchor="end">last change of a reading in one step</text>
-<circle cx="563.9" cy="132.6" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>last change of a reading in one step: 1.4·10⁻¹⁰⁴</title></circle>
-<text x="552.2" y="127.4" font-size="13" fill="var(--muted)" text-anchor="end">1.4·10⁻¹⁰⁴</text>
+<circle cx="563.9" cy="132.6" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>last change of a reading in one step: 1.4e-104</title></circle>
+<text x="552.2" y="127.4" font-size="13" fill="var(--muted)" text-anchor="end">1.4e-104</text>
 <line x1="253.5" y1="161.2" x2="699.2" y2="161.2" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="165.6" font-size="13" fill="var(--ink)" text-anchor="end">sum of Gaussians, relative error</text>
-<circle cx="459.6" cy="161.2" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>sum of Gaussians, relative error: 1.1·10⁻¹¹³</title></circle>
-<text x="471.3" y="156" font-size="13" fill="var(--muted)" text-anchor="start">1.1·10⁻¹¹³</text>
+<circle cx="459.6" cy="161.2" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>sum of Gaussians, relative error: 1.1e-113</title></circle>
+<text x="471.3" y="156" font-size="13" fill="var(--muted)" text-anchor="start">1.1e-113</text>
 <line x1="253.5" y1="189.8" x2="699.2" y2="189.8" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="194.2" font-size="13" fill="var(--ink)" text-anchor="end">transfer of a constant field, mesh B</text>
-<circle cx="440.1" cy="189.8" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>transfer of a constant field, mesh B: 2.1·10⁻¹¹⁵</title></circle>
-<text x="451.8" y="184.6" font-size="13" fill="var(--muted)" text-anchor="start">2.1·10⁻¹¹⁵</text>
+<circle cx="440.1" cy="189.8" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>transfer of a constant field, mesh B: 2.1e-115</title></circle>
+<text x="451.8" y="184.6" font-size="13" fill="var(--muted)" text-anchor="start">2.1e-115</text>
 <line x1="253.5" y1="218.4" x2="699.2" y2="218.4" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="222.8" font-size="13" fill="var(--ink)" text-anchor="end">hierarchy against direct sum</text>
-<circle cx="403.4" cy="218.4" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>hierarchy against direct sum: 1.3·10⁻¹¹⁸</title></circle>
-<text x="415.1" y="213.2" font-size="13" fill="var(--muted)" text-anchor="start">1.3·10⁻¹¹⁸</text>
+<circle cx="403.4" cy="218.4" r="4.2" fill="var(--code-function)" stroke="var(--paper)" stroke-width="2"><title>hierarchy against direct sum: 1.3e-118</title></circle>
+<text x="415.1" y="213.2" font-size="13" fill="var(--muted)" text-anchor="start">1.3e-118</text>
 <line x1="253.5" y1="247" x2="699.2" y2="247" stroke="var(--rule)" stroke-width="1"/>
 <text x="243.1" y="251.4" font-size="13" fill="var(--ink)" text-anchor="end">last bit of a stored field value</text>
-<circle cx="305.7" cy="247" r="4.2" fill="var(--paper)" stroke="var(--code-function)" stroke-width="1.8"><title>last bit of a stored field value: 3.7·10⁻¹²⁷</title></circle>
-<text x="317.4" y="241.8" font-size="13" fill="var(--muted)" text-anchor="start">3.7·10⁻¹²⁷</text>
+<circle cx="305.7" cy="247" r="4.2" fill="var(--paper)" stroke="var(--code-function)" stroke-width="1.8"><title>last bit of a stored field value: 3.7e-127</title></circle>
+<text x="317.4" y="241.8" font-size="13" fill="var(--muted)" text-anchor="start">3.7e-127</text>
 </svg>
-<figcaption>Sizes on one logarithmic axis. Dotted line: half a unit of place 100. Filled circles: measured values of this post. Open diamond: the error of mesh A by the error model, which is a model. Open circle: the last bit of a field value, a value of the design. The last four rows are terms that are equal in both meshes. They are below 10⁻¹¹², more than 12 orders below the dotted line.</figcaption>
+<figcaption>Sizes on one logarithmic axis. Dotted line: half a unit of place 100. Filled circles: measured values of this post. Open diamond: the error of mesh A by the error model, which is a model. Open circle: the last bit of a field value, a value of the design. The last four rows are terms that are equal in both meshes. They are below 10<sup>−112</sup>, more than 12 orders below the dotted line.</figcaption>
 </figure>
 
 **What the model adds.** The error model gives $-3.2\cdot10^{-103}$ for the error of mesh A and $-4.5\cdot10^{-102}$ for mesh B. With these two numbers, both meshes give the same continuation of the 100 places: the digits 224. I do not claim these digits.
 
-**Limits.** No error bound is proved. The error model is a model: it was tested on the earlier meshes and on one difference of the new meshes. Places 80 to 100 rest on one program. I did not run a mesh with another ratio, the setting $D=115$ at full size, or a cold start at full size. A second program with another method would be the best test.
+**Limits.** No error bound is proved. The error model is a model: it was tested on the earlier meshes and on one difference of the new meshes. Places 80 to 100 rest on one method. The second program tests the arithmetic and the tables of the first one, and not the method. I did not run a mesh with another ratio, the setting $D=115$ at full size, or a cold start at full size. A second program with another method would be the best test.
 
 ## The field
 
@@ -1351,9 +1351,9 @@ The reading is one number. The field shows where the iteration still works.
 <text x="148.9" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">−0.1</text>
 <text x="226.7" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="304.4" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">0.1</text>
-<text x="435" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻⁸⁰</text>
-<text x="522.5" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻⁷⁰</text>
-<text x="610" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">10⁻⁶⁰</text>
+<text x="435" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">1e-80</text>
+<text x="522.5" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">1e-70</text>
+<text x="610" y="335.3" font-size="13" fill="var(--muted)" text-anchor="middle">1e-60</text>
 <text x="678.8" y="15.5" font-size="12" fill="var(--muted)" text-anchor="middle">0</text>
 <text x="686.5" y="305.3" font-size="12" fill="var(--muted)" text-anchor="start">0</text>
 <text x="585.5" y="15.5" font-size="12" fill="var(--muted)" text-anchor="middle">40</text>
@@ -1367,7 +1367,7 @@ The reading is one number. The field shows where the iteration still works.
 <text x="540" y="358.7" font-size="15" fill="var(--ink)" text-anchor="middle">field of step 58: distance to its mean</text>
 <text x="540" y="375.6" font-size="13" fill="var(--muted)" text-anchor="middle">one quarter, all patches at equal size; numbers: depth</text>
 </svg>
-<figcaption>Left: the start potential g minus the final voltage V on one full face, at true scale. Red: above V. Blue: below V. The values go from +0.114 at the centre to −0.236 at a vertex. Right: the field of step 58 on one quarter of a face of mesh A. Each small square is one patch, and all patches are drawn at equal size; the numbers give the depth, and the vertex of the cube is at the top left. The colour is the distance of the mean of the patch from the charge-weighted mean of the field, on a logarithmic scale from 10⁻⁸⁴ (light) to 10⁻⁵² (dark). Thin light lines: the distance changes its sign.</figcaption>
+<figcaption>Left: the start potential g minus the final voltage V on one full face, at true scale. Red: above V. Blue: below V. The values go from +0.114 at the centre to −0.236 at a vertex. Right: the field of step 58 on one quarter of a face of mesh A. Each small square is one patch, and all patches are drawn at equal size; the numbers give the depth, and the vertex of the cube is at the top left. The colour is the distance of the mean of the patch from the charge-weighted mean of the field, on a logarithmic scale from 10<sup>−84</sup> (light) to 10<sup>−52</sup> (dark). Thin light lines: the distance changes its sign.</figcaption>
 </figure>
 
 **The start.** The potential $g$ of the uniform charge is too high at the centre of a face, by 0.114, and too low at a vertex, by 0.236. At the middle of an edge it is too low by 0.045. The uniform charge has too little charge at the edges.
@@ -1412,6 +1412,51 @@ Measure 3 came 9 hours and 45 minutes after the start. All work before that time
 Each measure changes memory or scheduling, not arithmetic. Three tests on full fields confirm it. Step 23 of mesh A, computed again with measure 1, gave the same field file, bit for bit. Step 42 of mesh A, computed again with the pool, gave the same two readings in all digits. Step 58 of mesh B, with the pool and without it, gave two field files with the same SHA-256 digest.
 
 **The state on disk.** A mesh has three field files: $e_j$, $e_{j-1}$ and the file for the next field. A small state file names their roles and changes only after a finished step. So the run can stop at any time and start again without a change in one bit. One mesh needs 61 GB of disk: 13.4 GB of tables, 38.5 GB of fields, 6.4 GB of weights and the parent field of 2.6 GB.
+
+## A second run on a graphics card
+
+A second program makes all stages on one graphics card: the tables, the weights of the charge reading, the lift of the parent field, the start potential, the transfers and the readings. The method, the two meshes, the kernel sum and the parent field are the same. The arithmetic, the tables and the order of the work are new. So the second program is a test of the first one, and it is faster.
+
+**Exact products.** A number is an integer on a binary grid, in 32-bit limbs. For a matrix product, each integer is cut in words of 160 bits. Each word is reduced modulo 48 integers of at most 256 that have no common factor in pairs. This is the Ozaki scheme II. The product of the 48 integers is $2^{337}$. The card multiplies the residue matrices as 8-bit integers with 32-bit sums, one product for each modulus, and one such product has all pairs of words of its two factors. The Chinese remainder theorem then gives each sum as an exact integer. Several matrix products add in residue form before one reconstruction. [Ozaki, Uchino and Imamura (2025)](https://arxiv.org/abs/2504.08009)
+
+**Precision from the size of the field.** After the start, the centered field is below $2^{-90}$. The steps keep the field on the grid $2^{-396}$ and the tables on the grid $2^{-316}$, each in two words. The error of one product is the error of the tables times the size of the field: about $2^{-390}$ at step 1, and smaller in each later step. Only the first transfer has a field of size 1. It uses three words and tables on the grid $2^{-448}$.
+
+**Functions.** One thread of the card computes one value with multi-limb integers. The moments of the tables use the Gauss rule of the first program in fixed point with 512 fraction bits. The start potential uses numbers with a 480-bit mantissa, and the weights use 320 bits.
+
+**Order of the work.** The operator is the same hierarchy of blocks. The units near the edge are done first for all blocks, because one table serves all blocks. Then the blocks follow in order, and each strip of the result is combined with the two earlier fields as soon as it is complete. The card has 16 GB. The two fields of 10.6 GB each stay in the memory of the host and pass through the card in strips.
+
+**Tests against the first program.**
+
+| Test | Largest difference |
+|:---|:---|
+| tables of mesh (8, 14), all 3 918 | $1.4\cdot10^{-135}$ (the grid) |
+| one transfer, three small meshes | $1.1$ to $2.1\cdot10^{-118}$ |
+| largest $\lvert P1-1\rvert$ on mesh A, second program | $2.1058\cdot10^{-115}$ |
+| largest $\lvert P1-1\rvert$ on mesh A, first program | $2.1067\cdot10^{-115}$ |
+| start potential, 500 094 values | 0 on the grid $2^{-416}$ |
+| weights, 11 059 200 values | 0, equal in all bits |
+| area reading, each step | $2.8\cdot10^{-117}$ |
+| charge reading, each step | $2.9\cdot10^{-117}$ |
+
+The three small meshes are (8, 14), (6, 12) and (5, 9). The start potential was compared on mesh B and the weights on mesh A. The readings were compared with the records of the first program at each step that has a record: steps 0 to 58 of both meshes for the area reading, and steps 8 to 58 of mesh A and 0 to 58 of mesh B for the charge reading.
+
+**Result.** The readings of the second program give the same decision: the first qualifying step is 52, and each later step to step 58 qualifies with the same string. The 100 places are the same. The difference of the two meshes at step 58 is $4.2037\cdot10^{-102}$, as in the first program.
+
+**Time.** The card is an NVIDIA GeForce RTX 4080 with 16 GB. The two meshes ran one after the other and took 2 hours and 19 minutes together. The first program needed 13 hours and 49 minutes.
+
+| Stage | Mesh A | Mesh B |
+|:---|---:|---:|
+| rules and small tables (processor) | 15.2 s | 15.1 s |
+| tables of the kernel | 70.9 s | 68.7 s |
+| tables in sets for the products | 22.6 s | 24.0 s |
+| weights of the charge reading | 20.3 s | 18.5 s |
+| parent field, read and lifted | 38.7 s | 36.6 s |
+| first transfer and start potential | 118.8 s | 118.2 s |
+| steps 1 to 58 | 3970.5 s | 3824.0 s |
+| one step | 68.3 s | 65.8 s |
+| all | 71.0 min | 68.4 min |
+
+**What the second program does not test.** Both programs use the same method, meshes, kernel sum, parent field and weights. An error that is common to these is not seen. The estimated error does not change.
 
 ## How to reproduce the result
 
@@ -1459,6 +1504,16 @@ julia -t 28 charge_readout.jl 192 120 m192 m192 58
 ```
 
 The first line makes the tables and the second the weights. The third is the solver. Start the fourth line when the solver has written its step 0. It runs beside the solver, reads each new field and writes one line for each step. The rule needs the readings of the last two steps, so the fourth line must run before the solver ends. The solver can stop and start again with the same line.
+
+**6. The second program.** It needs a graphics card with 16 GB, 64 GB of memory and the package CUDA.jl. One line makes all stages of one mesh and writes both readings of each step. The last line compares the readings with the records of the first program.
+
+```
+julia -t 16 --heap-size-hint=30G grun.jl 192 120 58 g192
+julia -t 16 --heap-size-hint=30G grun.jl 189 119 58 g189
+julia gsummary.jl g192 g189
+```
+
+The tests of its parts are `test_gmat.jl` (exact products), `test_gapply.jl` (one transfer against the first program), `test_gjmat.jl`, `test_gstart.jl` and `test_gweights.jl`.
 
 **The parent field.** The warm start needs the file of the parent field, `trial128.sym`, 2.6 GB, in the folder of the programs. It is not in the package. Without it, set `CUBE_COLD=1`. The cold start goes to the same limit with more steps. I did not run it at full size. Estimate: at the factor 0.287 for each step, a fall of the error from $10^{-2}$ to $10^{-104}$ needs 189 steps. The first steps are also slower than the last, because the field is not small.
 
@@ -1592,13 +1647,11 @@ The post gives each source at the place where it uses it. This list has the full
 - C.-O. Hwang and M. Mascagni, [*Electrical capacitance of the unit cube*](https://doi.org/10.1063/1.1664031), J. Appl. Phys. 95 (2004), 3798–3802. Abstract only.
 - M. Mascagni and N. A. Simonov, [*The random walk on the boundary method for calculating capacitance*](https://www.cs.fsu.edu/~mascagni/papers/RIJP2003_6.pdf), J. Comput. Phys. 195 (2004), 465–473.
 - H. J. Wintle, [*The capacitance of the cube and square plate by random walk methods*](https://doi.org/10.1016/j.elstat.2004.04.005), J. Electrostatics 62 (2004), 51–62. Abstract only.
-- P. Lazić, H. Štefančić and H. Abraham, [*The Robin Hood method – a novel numerical method for electrostatic problems based on a non-local charge transfer*](https://arxiv.org/abs/physics/0411192), J. Comput. Phys. 213 (2006), 117–140. Read in the preprint.
-- P. Lazić, H. Štefančić and H. Abraham, [*The Robin Hood method – a new view on differential equations*](https://doi.org/10.1016/j.enganabound.2007.06.004), Eng. Anal. Bound. Elem. 32 (2008), 76–89. Record only.
+- P. Lazić, H. Štefančić and H. Abraham, [*The Robin Hood method – a new view on differential equations*](https://doi.org/10.1016/j.enganabound.2007.06.004), Eng. Anal. Bound. Elem. 32 (2008), 76–89.
 - S. Mukhopadhyay and N. Majumdar, [*A study of three-dimensional edge and corner problems using the neBEM solver*](https://arxiv.org/abs/0805.1462), Eng. Anal. Bound. Elem. 33 (2009), 105–119.
 - C.-O. Hwang, M. Mascagni and T. Won, [*Monte Carlo methods for computing the capacitance of the unit cube*](https://doi.org/10.1016/j.matcom.2008.03.003), Math. Comput. Simul. 80 (2010), 1089–1095. Value from Helsing and Perfekt (2013).
 - Y. I. Bontzios, M. G. Dimopoulos and A. A. Hatzopoulos, [*An evolutionary method for efficient computation of mutual capacitance for VLSI circuits based on the method of images*](https://doi.org/10.1016/j.simpat.2010.10.002), Simul. Model. Pract. Theory 19 (2011), 638–648. Record only.
 - W. Yu, K. Zhai, H. Zhuang and J. Chen, [*Accelerated floating random walk algorithm for the electrostatic computation with 3-D rectilinear-shaped conductors*](https://doi.org/10.1016/j.simpat.2013.01.003), Simul. Model. Pract. Theory 34 (2013), 20–36. Record only.
-- J. A. Formaggio, P. Lazić, T. J. Corona, H. Štefančić, H. Abraham and F. Glück, [*Solving for micro- and macro-scale electrostatic configurations using the Robin Hood algorithm*](https://arxiv.org/abs/1111.5035), Prog. Electromagn. Res. B 39 (2012), 1–37.
 - J. Helsing and K.-M. Perfekt, [*On the polarizability and capacitance of the cube*](https://arxiv.org/abs/1203.5997), Appl. Comput. Harmon. Anal. 34 (2013), 445–468.
 - S. Finch, [*Electrical capacitance*](https://oeis.org/A249205/a249205.pdf) (2014).
 - T. Betcke, A. Haberl and D. Praetorius, [*Adaptive boundary element methods for the computation of the electrostatic capacity on complex polyhedra*](https://arxiv.org/abs/1901.08393), J. Comput. Phys. 397 (2019), 108837.
@@ -1633,12 +1686,12 @@ The post gives each source at the place where it uses it. This list has the full
 - K. E. Atkinson, [*The Numerical Solution of Integral Equations of the Second Kind*](https://doi.org/10.1017/CBO9780511626340), Cambridge University Press (1997).
 - J.-P. Berrut and L. N. Trefethen, [*Barycentric Lagrange interpolation*](https://people.maths.ox.ac.uk/trefethen/barycentric.pdf), SIAM Rev. 46 (2004), 501–517.
 - L. N. Trefethen, [*Approximation Theory and Approximation Practice*](https://doi.org/10.1137/1.9781611975949), SIAM (2013).
-- M. Maischak and E. P. Stephan, [*The hp-version of the boundary element method in R³: the basic approximation results*](https://doi.org/10.1002/(SICI)1099-1476(19970325)20:5%3C461::AID-MMA819%3E3.0.CO;2-X), Math. Methods Appl. Sci. 20 (1997), 461–476.
+- M. Maischak and E. P. Stephan, [*The hp-version of the boundary element method in R<sup>3</sup>: the basic approximation results*](https://doi.org/10.1002/(SICI)1099-1476(19970325)20:5%3C461::AID-MMA819%3E3.0.CO;2-X), Math. Methods Appl. Sci. 20 (1997), 461–476.
 - J. Helsing and R. Ojala, [*Corner singularities for elliptic problems: integral equations, graded meshes, quadrature, and compressed inverse preconditioning*](https://lup.lub.lu.se/search/files/2843793/3878574.pdf), J. Comput. Phys. 227 (2008), 8820–8840.
 
 **Kernel sum and fast transfer.**
 
-- E. T. Goodwin, [*The evaluation of integrals of the form ∫ f(x) exp(−x²) dx*](https://doi.org/10.1017/S0305004100024786), Proc. Cambridge Philos. Soc. 45 (1949), 241–245.
+- E. T. Goodwin, [*The evaluation of integrals of the form ∫ f(x) exp(−x<sup>2</sup>) dx*](https://doi.org/10.1017/S0305004100024786), Proc. Cambridge Philos. Soc. 45 (1949), 241–245.
 - G. Beylkin and L. Monzón, [*Approximation by exponential sums revisited*](https://amath.colorado.edu/faculty/beylkin/papers/BEY-MON-2010.pdf), Appl. Comput. Harmon. Anal. 28 (2010), 131–149.
 - L. N. Trefethen and J. A. C. Weideman, [*The exponentially convergent trapezoidal rule*](https://doi.org/10.1137/130932132), SIAM Rev. 56 (2014), 385–458.
 - [*NIST Digital Library of Mathematical Functions*](https://dlmf.nist.gov/5.9.E1), release 1.2.8 (2026), equation 5.9.1.
@@ -1667,6 +1720,7 @@ The post gives each source at the place where it uses it. This list has the full
 - K. Goto and R. A. van de Geijn, [*Anatomy of high-performance matrix multiplication*](https://doi.org/10.1145/1356052.1356053), ACM Trans. Math. Software 34 (2008), article 12.
 - J.-G. Dumas, P. Giorgi and C. Pernet, [*Dense linear algebra over word-size prime fields: the FFLAS and FFPACK packages*](https://arxiv.org/abs/cs/0601133), ACM Trans. Math. Software 35 (2008), article 19.
 - R. P. Brent and P. Zimmermann, [*Modern Computer Arithmetic*](https://arxiv.org/abs/1004.4710), Cambridge University Press (2010).
+- K. Ozaki, Y. Uchino and T. Imamura, [*Ozaki scheme II: a GEMM-oriented emulation of floating-point matrix multiplication using an integer modular technique*](https://arxiv.org/abs/2504.08009), Int. J. High Perform. Comput. Appl. (2026). Read in the preprint.
 - K. Ozaki, T. Ogita, S. Oishi and S. M. Rump, [*Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications*](https://doi.org/10.1007/s11075-011-9478-1), Numer. Algorithms 59 (2012), 95–118.
 - T. Granlund and the GMP development team, [*GNU MP manual*](https://gmplib.org/manual/Nomenclature-and-Types.html), edition 6.3.0 (2023).
 - NIST, [*Secure Hash Standard*](https://doi.org/10.6028/NIST.FIPS.180-4), FIPS 180-4 (2015).

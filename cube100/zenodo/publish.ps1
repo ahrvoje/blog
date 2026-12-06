@@ -1,11 +1,12 @@
 # Makes the Zenodo record of the paper "The Capacitance of a Cube to 100 Decimal Places".
 #   pwsh publish.ps1 -ReserveOnly   # make the draft, or use the draft of deposition.json; print the reserved DOI
+#   pwsh publish.ps1 -NewVersion -ReserveOnly   # when the record of deposition.json is published: make the draft of its next version
 #   pwsh publish.ps1                # copy the files here, upload them, set the metadata, verify the draft
 #   pwsh publish.ps1 -Publish       # verify the draft against the files of this folder and publish it
 # A published record cannot be changed or removed. Read the PDF before the run with -Publish.
 # The token comes from the environment variable ZENODO_TOKEN. The script does not print it and does not write it.
 # Each network call has a time limit.
-param([string]$TokenVariable = "ZENODO_TOKEN", [string]$Version = "1", [string]$Date = "2026-12-05", [switch]$ReserveOnly, [switch]$Publish)
+param([string]$TokenVariable = "ZENODO_TOKEN", [string]$Version = "2", [string]$Date = "2026-12-06", [switch]$NewVersion, [switch]$ReserveOnly, [switch]$Publish)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $token = [Environment]::GetEnvironmentVariable($TokenVariable)
@@ -21,6 +22,16 @@ function Invoke-Zenodo($method, $uri, $body) {
 # 1. draft: one record only; a second run uses the draft of deposition.json
 if (Test-Path deposition.json) {
     $dep = Invoke-Zenodo GET "$api/$((Get-Content deposition.json -Raw | ConvertFrom-Json).id)" $null
+    if ($dep.submitted -and $NewVersion) {
+        # the author asked for a new version: a draft of the next version of the published record
+        $old = $dep.id
+        $nv = Invoke-Zenodo POST "$api/$old/actions/newversion" $null
+        $draftUrl = $nv.links.latest_draft
+        if (-not $draftUrl) { throw "No draft of a new version in the answer." }
+        $dep = Invoke-Zenodo GET $draftUrl $null
+        if ($dep.submitted -or $dep.id -eq $old) { throw "The new version is not a draft." }
+        @{ id = $dep.id } | ConvertTo-Json | Set-Content deposition.json
+    }
 } else {
     $dep = Invoke-Zenodo POST $api @{}
     @{ id = $dep.id } | ConvertTo-Json | Set-Content deposition.json
@@ -39,7 +50,7 @@ $lead = [regex]::Match($md, '\\kappa\\approx0\.([\s\S]*?)\\end\{aligned\}')
 if (-not $lead.Success) { throw "Lead formula not found in the post." }
 $places = $lead.Groups[1].Value -replace '\D', ''
 if ($places.Length -ne 100) { throw "The lead formula has $($places.Length) digits, not 100." }
-$rows = (0..3 | ForEach-Object { $places.Substring(25 * $_, 25) }) -join " "
+$rows = (0..19 | ForEach-Object { $places.Substring(5 * $_, 5) }) -join " "
 if (-not $Publish) { foreach ($f in $releaseFiles) { Copy-Item "..\$f" . -Force } }
 
 # 3. metadata
@@ -54,7 +65,7 @@ $meta = @{ metadata = @{
         @{ name = "Fable 5.2"; affiliation = "Language model of Anthropic" }
         @{ name = "GPT-6.2 Astra"; affiliation = "Language model of OpenAI" }
     )
-    description      = "<p>For an isolated conducting cube of side s, the capacitance is 4π ε₀ s times a dimensionless constant κ. We estimate κ = 0.$rows (100 decimal places, in four groups of 25).</p><p>The method is Ramm's iteration on a mesh that gets smaller toward the edges by a factor 4 for each interval, with 189 or 192 Gauss nodes for each interval. The kernel is a sum of 14 412 Gaussians. A hierarchy of blocks applies it, and all matrix products are exact sums of products of 20-bit limbs. A Chebyshev recurrence makes the steps, and weights near the equilibrium charge read the field. Two meshes give the same 100 places and differ by 4.2 × 10⁻¹⁰². An error model with two terms gives this difference to 0.13 %. The estimated error of the 100-place value is 3 × 10⁻¹⁰¹. It is an estimate and not a proved bound.</p><p>The record has the paper and a package with the programs, the records of the run and the logs.</p>"
+    description      = "<p>For an isolated conducting cube of side s, the capacitance is 4π ε₀ s times a dimensionless constant κ. We estimate κ = 0.$rows (100 decimal places, in groups of 5).</p><p>The method is Ramm's iteration on a mesh that gets smaller toward the edges by a factor 4 for each interval, with 189 or 192 Gauss nodes for each interval. The kernel is a sum of 14 412 Gaussians. A hierarchy of blocks applies it, and all matrix products are exact sums of products of 20-bit limbs. A Chebyshev recurrence makes the steps, and weights near the equilibrium charge read the field. Two meshes give the same 100 places and differ by 4.2 × 10⁻¹⁰². An error model with two terms gives this difference to 0.13 %. The estimated error of the 100-place value is 3 × 10⁻¹⁰¹. It is an estimate and not a proved bound.</p><p>Version 2 adds a second program that makes all stages on a graphics processor, with exact matrix products in residue arithmetic. It gives the same readings at each step to 3 × 10⁻¹¹⁷. The value and the numbers of version 1 are not changed.</p><p>The record has the paper and a package with the programs, the records of the run and the logs.</p>"
     access_right     = "open"
     license          = "cc-by-4.0"
     keywords         = @("capacitance", "cube", "Ramm's iteration", "boundary integral equation", "Nyström method", "graded mesh", "sum of Gaussians", "Chebyshev iteration", "multiple-precision arithmetic", "BLAS")
@@ -70,6 +81,7 @@ if (-not $Publish) {
     foreach ($f in $releaseFiles) {
         $remote = @($dep.files | Where-Object filename -eq $f)
         if ($remote.Count -eq 1 -and ($remote[0].checksum -replace '^md5:', '') -eq (Get-FileHash -LiteralPath $f -Algorithm MD5).Hash) { continue }
+        foreach ($r in $remote) { Invoke-Zenodo DELETE "$api/$($dep.id)/files/$($r.id)" $null | Out-Null; "Removed the file of the earlier version: $f" }
         Invoke-RestMethod -Method PUT -Uri "$($dep.links.bucket)/$f" -Headers $auth -InFile $f -ContentType "application/octet-stream" -TimeoutSec 600 | Out-Null
         "Uploaded $f"
     }
