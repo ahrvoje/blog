@@ -148,6 +148,118 @@ The first post reached 20 and 26 places with a boundary element method, and 60 p
 
 **In SI units.** A cube of side 1 m has the capacitance 73.510 358 53 pF. The last digit is uncertain by 1, because the electric constant $\varepsilon_0$ is known to a relative uncertainty of $1.6\cdot10^{-10}$. Thus $\kappa$ is now known much better than any capacitance in farads can be. [CODATA 2022 value of $\varepsilon_0$](https://physics.nist.gov/cgi-bin/cuu/Value?ep0)
 
+## The method as a recipe
+
+This section gives the full method in ten steps. The later sections give the reasons, the tests and the details.
+
+**Terms.**
+
+- **Cube.** A metal cube of side 1. A point charge $q$ makes the potential $q/r$ at the distance $r$.
+- **Surface.** The six faces of the cube.
+- **Equilibrium charge $\sigma$.** The surface charge density of the cube at rest, when its total charge is 1. It is not known. It is dense near the edges and the vertices.
+- **Voltage $V$.** The potential that $\sigma$ makes. It has the same value at each point of the surface. The capacitance is the total charge divided by $V$, thus $\kappa=1/V$.
+- **Field.** A function on the surface: one number for each surface point. Each field of this method is a potential. No field is a charge.
+- **Mean of a field $f$ with the weight $w$.** The number $\int w\,f\,dS\,/\int w\,dS$, with the two integrals over the surface. The area mean has $w=1$. The $\sigma$-mean has $w=\sigma$.
+- **Transfer.** The operation $P$ that makes a new field $Pf$ from a field $f$. Take a point $x$ of one face, not on an edge. The value of $Pf$ at $x$ is a mean of the values $f(y)$ over all points $y$ of the five faces that do not contain $x$.
+
+$$
+(Pf)(x)=\int K(x,y)\,f(y)\,dS_y,\qquad K(x,y)=\frac{n_y\cdot(y-x)}{2\pi\,|x-y|^3}.
+$$
+
+Here $n_y$ is the unit normal of the face of $y$, and it points out of the cube. The weight $K(x,y)\,dS_y$ is positive, and the weights of all $y$ add up to 1.
+
+**Four facts.**
+
+1. A transfer does not change a constant field: if $f$ has the same value at each point, then $Pf=f$.
+2. A transfer does not change the $\sigma$-mean of a field. In general it changes the area mean.
+3. A transfer makes a field more even: the difference between its largest and its smallest value falls.
+4. Let $g$ be the potential that a charge of total 1 makes on the surface when its density is the same at each point. The field $g$ is not constant. Its $\sigma$-mean is $V$.
+
+Consequence: the fields $g$, $Pg$, $PPg$, … go to a constant field (fact 3). Each of them has the $\sigma$-mean $V$ (facts 2 and 4). A constant field is equal to each of its means. So the constant is $V$. This is [Ramm’s iteration](#ramm-s-iteration). It finds $V$, and it does not compute $\sigma$.
+
+**The steps.**
+
+**1. Make the mesh.** Store a field on one quarter of one face: the points with $0<s,t<1/2$, where $s$ and $t$ are the distances from the two edges of the face that meet at one vertex. The symmetry of the cube gives the field at each other surface point. Cut the range of $s$ into $L$ intervals:
+
+$$
+\left[\tfrac18,\tfrac12\right],\quad\left[\tfrac1{32},\tfrac18\right],\quad\left[\tfrac1{128},\tfrac1{32}\right],\quad\dots,\quad\left[0,\;\tfrac12\,4^{1-L}\right].
+$$
+
+Each interval is 4 times shorter than the one before it, and the last one ends at the edge. Put $k$ Gauss–Legendre nodes in each interval. Do the same for $t$. One interval of $s$ and one interval of $t$ make a patch with $k^2$ nodes. A field is stored as its values at the nodes. Inside a patch the field is the polynomial of degree $k-1$ in $s$ and in $t$ that has these values. Use two meshes: mesh A with $k=192$ and $L=120$, and mesh B with $k=189$ and $L=119$.
+
+**2. Compute a transfer.** For each node $x$, the integral over $y$ is a sum over all patches of the five faces. In each patch, $f$ is its polynomial. Replace $1/r^3$, with $r=|x-y|$, by a sum of Gaussians:
+
+$$
+\small
+\frac{1}{r^{3}}\approx\frac{4h}{\sqrt\pi}\sum_{\nu=-4747}^{9664}\tau_\nu^{3}\,e^{-r^2\tau_\nu^2},\qquad \tau_\nu=e^{\nu h},\quad h=\frac{\ln4}{75}.
+$$
+
+The relative error of this sum is $1.1\cdot10^{-113}$. A Gaussian of $r$ is a product of one Gaussian for each coordinate. So the integral over a patch is a product of two integrals in one dimension, each of a Gaussian times a polynomial over one interval. These have a closed form. Keep each field value with 420 fraction bits, and make each matrix product as an exact sum of integers.
+
+**3. Test the transfer.** Compute the transfer of the field that is 1 at each node. By fact 1 the result is 1 at each node. On mesh A the largest difference from 1 was $2.1\cdot10^{-115}$.
+
+**4. Make the start field $v_0$.** Two choices have the $\sigma$-mean $V$.
+
+- $v_0=g$, computed at each node from its closed form. Its largest value is 0.35 above its smallest.
+- $v_0=g+PH-H$, where $H$ is a field from a smaller mesh that is near a solution of $H-PH=g-V$. The field $PH-H$ has the $\sigma$-mean 0 (fact 2). In the run, no node value of this $v_0$ differed from $V$ by more than $5.5\cdot10^{-28}$. The run used this choice.
+
+**5. Do the steps.** Ramm’s step is $v_{j+1}=Pv_j$. The run used a faster step, which also computes one transfer. Set $m=7/20$ and $z=13/7$. Let $T_0=1$, $T_1=z$ and $T_{j+1}=2z\,T_j-T_{j-1}$. For a field $f$, let $Qf$ be the field of the first line. Then
+
+$$
+\begin{aligned}
+Qf&=\frac{Pf-m\,f}{1-m},\\[2pt]
+v_1&=Qv_0,\\[2pt]
+v_{j+1}&=(1+\beta_j)\,Qv_j-\beta_j\,v_{j-1},\qquad \beta_j=\frac{T_{j-1}}{T_{j+1}}.
+\end{aligned}
+$$
+
+Each field $v_j$ has the $\sigma$-mean $V$. The run made 58 steps on each mesh.
+
+**6. Estimate $V$ from the field $v_j$.** On the mesh $(k,L)$ the fields $v_j$ go to a constant field. Call its value $V_{k,L}$. It is not exactly $V$; step 9 gives the difference. A reading of $v_j$ is its mean with known weights $w_i$ at the nodes $x_i$:
+
+$$
+V_j=\frac{\sum_i w_i\,v_j(x_i)}{\sum_i w_i},\qquad \kappa_j=\frac{1}{V_j}.
+$$
+
+The error of a reading is
+
+$$
+V_j-V_{k,L}=\sum_i\left(\hat w_i-\hat\sigma_i\right)\bigl(v_j(x_i)-V_{k,L}\bigr).
+$$
+
+Here $\hat w_i$ is $w_i$ divided by the sum of all weights. The numbers $\hat\sigma_i$ are the equilibrium charge of the mesh: the weights with the sum 1 that a transfer on the mesh does not change. They are not known. The error is small when the weights are near $\hat\sigma$, or when $v_j$ is near a constant. The run used both.
+
+- **The charge reading** has weights near the equilibrium charge. They come from a fit of the equilibrium charge on 56 320 nodes, with the power $-1/3$ of the distance from an edge and the power $-0.546$ of the distance from a vertex. This reading gives the result.
+- **The area reading** has the area of each node as its weight. It is the area mean of Ramm’s method. Here it is a check.
+
+**7. Watch three numbers at each step.**
+
+- The largest difference between a node value of $v_j$ and the charge reading $V_j$. On mesh A it fell from $5.5\cdot10^{-28}$ at the start to $1.2\cdot10^{-51}$ at step 58.
+- The change of $\kappa_j$ of the charge reading from step $j-1$ to step $j$. It fell by the factor 0.287 for each step.
+- The difference between $\kappa_j$ of the area reading and $\kappa_j$ of the charge reading. It must go to 0. At step 58 the area reading had 83 correct places.
+
+**8. Stop.** Let $\kappa_A(j)$ and $\kappa_B(j)$ be the number $\kappa_j$ of the charge reading on mesh A and on mesh B. At step $j$, round the four numbers $\kappa_A(j-1)$, $\kappa_A(j)$, $\kappa_B(j-1)$ and $\kappa_B(j)$ to 100 decimal places, with exact rational arithmetic. Step $j$ qualifies when the four rounded numbers are equal. The result is the rounded number of the first qualifying step, on the condition that each later step qualifies with the same number. The first qualifying step was 52, and the steps 53 to 58 gave the same number.
+
+**9. Estimate the error.** Let $\kappa_{k,L}=1/V_{k,L}$. It is not $\kappa$, because the polynomials of the mesh do not follow a field exactly near the edges. A model gives the difference:
+
+$$
+\small
+\kappa_{k,L}-\kappa\approx-a\,3^{-k}\left(k+\tfrac12\right)^{-4.2875}-c_k\,\eta^{4/3},\qquad \eta=\tfrac12\,4^{1-L}.
+$$
+
+Here $\eta$ is the length of the last interval. The numbers $a$ and $c_k$ come from smaller meshes: $a=0.0406$ for even $k$ and $0.0303$ for odd $k$, $c_{192}=1.34\cdot10^{-7}$ and $c_{189}=1.40\cdot10^{-7}$. The model is not proved. It gives $-3.2\cdot10^{-103}$ for mesh A and $-4.5\cdot10^{-102}$ for mesh B, thus the difference $4.198\cdot10^{-102}$. The run gave $\kappa_A(58)-\kappa_B(58)=4.204\cdot10^{-102}$.
+
+The result is $\kappa_A(58)$, rounded to 100 places. Its estimated error is the sum of four parts.
+
+- Rounding of $\kappa_A(58)$ to 100 places: $2.21\cdot10^{-101}$.
+- Mesh, as the full difference $\kappa_A(58)-\kappa_B(58)$: $4.2\cdot10^{-102}$.
+- Steps not made, as the sum of all later changes of $\kappa_A$, if each is 0.287 times the change before it: $5.8\cdot10^{-105}$.
+- Errors that are equal on both meshes, as the largest difference found in a test: $2.1\cdot10^{-115}$.
+
+The sum is $2.6\cdot10^{-101}$. I state $3\cdot10^{-101}$. It is an estimate and not a proved bound.
+
+**10. Get the capacitance.** $\kappa=1/V$. In SI units, the capacitance of a cube is $4\pi\varepsilon_0\,\kappa$ times the length of its side.
+
 ## The plan
 
 A result with 100 places must control five errors and one cost.

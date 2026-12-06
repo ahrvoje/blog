@@ -3,10 +3,12 @@
 #   pwsh publish.ps1 -NewVersion -ReserveOnly   # when the record of deposition.json is published: make the draft of its next version
 #   pwsh publish.ps1                # copy the files here, upload them, set the metadata, verify the draft
 #   pwsh publish.ps1 -Publish       # verify the draft against the files of this folder and publish it
+#   pwsh publish.ps1 -PreviewOnly   # when the record of deposition.json is published: make its file view show the paper; nothing else changes
+# The file view of the record shows the paper, not the file list of the package. Each run sets or checks this.
 # A published record cannot be changed or removed. Read the PDF before the run with -Publish.
 # The token comes from the environment variable ZENODO_TOKEN. The script does not print it and does not write it.
 # Each network call has a time limit.
-param([string]$TokenVariable = "ZENODO_TOKEN", [string]$Version = "2", [string]$Date = "2026-12-06", [switch]$NewVersion, [switch]$ReserveOnly, [switch]$Publish)
+param([string]$TokenVariable = "ZENODO_TOKEN", [string]$Version = "2", [string]$Date = "2026-12-06", [switch]$NewVersion, [switch]$ReserveOnly, [switch]$Publish, [switch]$PreviewOnly)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $token = [Environment]::GetEnvironmentVariable($TokenVariable)
@@ -18,10 +20,48 @@ function Invoke-Zenodo($method, $uri, $body) {
     if ($null -ne $body) { $a.Body = ($body | ConvertTo-Json -Depth 8); $a.ContentType = "application/json" }
     Invoke-RestMethod @a
 }
+# The file that the file view of the record shows. Only the records API has this field.
+$paper = "cube_capacitance_100.pdf"
+$records = "https://zenodo.org/api/records"
+$rdm = @{ Authorization = "Bearer $token"; Accept = "application/vnd.inveniordm.v1+json" }
+# The answer of the records API comes as bytes. Dates stay text, so that a record goes back as it came.
+function Read-Record($answer) { [Text.Encoding]::UTF8.GetString($answer.RawContentStream.ToArray()) | ConvertFrom-Json -Depth 50 -DateKind String }
+function Get-Preview($uri) {
+    $r = Read-Record (Invoke-WebRequest -Uri $uri -Headers $rdm -TimeoutSec 120)
+    if (-not $r.files.entries) { throw "The answer of $uri is not a record with files." }
+    $r.files.default_preview
+}
+function Set-Preview($id) {
+    $uri = "$records/$id/draft"
+    $d = Read-Record (Invoke-WebRequest -Uri $uri -Headers $rdm -TimeoutSec 120)
+    if (-not $d.files.entries.$paper) { throw "The draft does not have the file $paper." }
+    if ($d.files.default_preview -ceq $paper) { return }
+    $before = $d.metadata | ConvertTo-Json -Depth 50 -Compress
+    # the answer has the names of the licence and of the type; the request takes their ids only
+    $d.metadata.rights = @($d.metadata.rights | ForEach-Object { if ($_.id) { @{ id = $_.id } } else { $_ } })
+    $d.metadata.resource_type = @{ id = $d.metadata.resource_type.id }
+    $body = @{ access = $d.access; custom_fields = $d.custom_fields; metadata = $d.metadata; pids = $d.pids; files = @{ enabled = $true; default_preview = $paper } } | ConvertTo-Json -Depth 50
+    $put = Read-Record (Invoke-WebRequest -Method PUT -Uri $uri -Headers $rdm -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType "application/json" -TimeoutSec 120)
+    if ($put.errors) { throw "The draft has errors: $($put.errors | ConvertTo-Json -Depth 8 -Compress)" }
+    if ($put.files.default_preview -cne $paper) { throw "The file view of the draft does not show $paper." }
+    if (($put.metadata | ConvertTo-Json -Depth 50 -Compress) -cne $before) { throw "The metadata of the draft changed with the file view." }
+    "File view set to $paper"
+}
 
 # 1. draft: one record only; a second run uses the draft of deposition.json
 if (Test-Path deposition.json) {
     $dep = Invoke-Zenodo GET "$api/$((Get-Content deposition.json -Raw | ConvertFrom-Json).id)" $null
+    if ($PreviewOnly) {
+        # an edit of the published version: no new version, no change of a file or of another field
+        if (-not $dep.submitted) { throw "Deposition $($dep.id) is a draft. A run without -PreviewOnly sets its file view." }
+        if ((Get-Preview "$records/$($dep.id)") -ceq $paper) { "The file view of record $($dep.id) shows $paper already."; return }
+        Invoke-RestMethod -Method POST -Uri "$records/$($dep.id)/draft" -Headers $rdm -TimeoutSec 120 | Out-Null
+        Set-Preview $dep.id
+        Invoke-RestMethod -Method POST -Uri "$records/$($dep.id)/draft/actions/publish" -Headers $rdm -TimeoutSec 120 | Out-Null
+        if ((Get-Preview "$records/$($dep.id)") -cne $paper) { throw "The file view of the public record does not show $paper." }
+        "The file view of record $($dep.id) shows $paper"
+        return
+    }
     if ($dep.submitted -and $NewVersion) {
         # the author asked for a new version: a draft of the next version of the published record
         $old = $dep.id
@@ -43,7 +83,7 @@ if ($doi -notmatch '^10\.\d+/zenodo\.\d+$') { throw "No reserved DOI in the answ
 if ($ReserveOnly) { return }
 
 # 2. the files of the record, and the 100 places from the lead formula of the post
-$releaseFiles = "cube_capacitance_100.pdf", "cube100-programs.zip"
+$releaseFiles = $paper, "cube100-programs.zip"
 $md = (Get-Content ..\index.md -Raw).Replace("`r", "")
 if ($md -notmatch "(?m)^doi: $([regex]::Escape($doi))$") { throw "The post does not have the reserved DOI in its front matter." }
 $lead = [regex]::Match($md, '\\kappa\\approx0\.([\s\S]*?)\\end\{aligned\}')
@@ -87,6 +127,7 @@ if (-not $Publish) {
     }
     Invoke-Zenodo PUT "$api/$($dep.id)" $meta | Out-Null
     "Metadata set"
+    Set-Preview $dep.id
 }
 
 # 5. verify the saved draft against this folder
@@ -104,6 +145,7 @@ foreach ($f in $releaseFiles) {
     $remote = @($ready.files | Where-Object filename -eq $f)
     if ($remote.Count -ne 1 -or ($remote[0].checksum -replace '^md5:', '') -ne (Get-FileHash -LiteralPath $f -Algorithm MD5).Hash) { throw "Checksum mismatch for $f." }
 }
+if ((Get-Preview "$records/$($dep.id)/draft") -cne $paper) { throw "The file view of the draft does not show $paper." }
 "Verified draft $($dep.id), DOI ${doi}: $($releaseFiles -join ', ')"
 if (-not $Publish) { "Not published. Read the PDF, then run: pwsh publish.ps1 -Publish"; return }
 
