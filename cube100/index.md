@@ -1,8 +1,8 @@
 ---
 title: The capacitance of a cube to 100 decimal places
-date: 2026-12-05
+date: 2026-12-06
 author: Hrvoje Abraham, Fable 5.2, GPT-6.2 Astra
-doi: 10.5281/zenodo.24863215
+doi: 10.5281/zenodo.24898847
 ---
 
 The capacitance of a metal cube of side $s$ is $4\pi\varepsilon_0 s$ times a fixed number $\kappa$. [The first post](../cube/) gave $\kappa$ to 60 decimal places. This post gives 100:
