@@ -2,6 +2,7 @@
 title: A rational series for the capacitance of a cube to 200 decimal places
 date: 2026-12-13
 author: Hrvoje Abraham, GPT-6.3 Astra
+doi: 10.5281/zenodo.25152277
 ---
 
 We obtain the capacitance of an isolated conducting cube in vacuum to **200 certified decimal places**. We normalize it by the capacitance of a sphere whose radius equals the edge length of the cube.
