@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python’s brave atan2 · Enjoying the details</title>
+<meta name="description" content="Recently I browsed through the Python 2 source. As in any thriller, there were some surprises. First, it was a strange feeling to see an atan2(y, -1.) call inside of copysign(x, y). A creative soluti…">
+<meta name="author" content="Hrvoje Abraham">
+<link rel="preload" href="../assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Enjoying the details">
+<meta name="application-name" content="Enjoying the details">
+<meta name="msapplication-config" content="../browserconfig.xml">
+<meta name="msapplication-TileColor" content="#fcfbf8">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header class="site"><a href="../"><img src="../favicon-32x32.png" alt="" width="16" height="16">Enjoying the details</a></header>
+<main class="post">
+<h1>Python’s brave atan2</h1>
+<p class="meta"><span><time datetime="2015-12-07">7 December 2015</time></span> <span>Hrvoje Abraham</span></p>
+<p>Recently I browsed through the Python 2 source. As in any thriller, there were some surprises. First, it was a strange feeling to see an <code>atan2(y, -1.)</code> call inside of <code>copysign(x, y)</code>. A creative solution for handling some of the edge cases.</p>
+<p><a href="copysign.c">copysign.c</a></p>
+<pre><code class="language-c">/* \<span class="v">src</span>\<span class="f">Python</span>-<span class="n">2.7</span>.<span class="n">10</span>\<span class="f">Python</span>\<span class="v">pymath</span>.<span class="v">c</span>  */
+<span class="v">double</span>
+<span class="v">copysign</span>(<span class="v">double</span> <span class="v">x</span>, <span class="v">double</span> <span class="v">y</span>)
+{
+    /* <span class="v">use</span> <span class="v">atan2</span> <span class="v">to</span> <span class="v">distinguish</span> -<span class="n">0</span>. <span class="v">from</span> <span class="n">0</span>. */
+    <span class="v">if</span> (<span class="v">y</span> &gt; <span class="n">0</span>. || (<span class="v">y</span> == <span class="n">0</span>. &amp;&amp; <span class="v">atan2</span>(<span class="v">y</span>, -<span class="n">1</span>.) &gt; <span class="n">0</span>.)) {
+        <span class="v">return</span> <span class="v">fabs</span>(<span class="v">x</span>);
+    } <span class="v">else</span> {
+        <span class="v">return</span> -<span class="v">fabs</span>(<span class="v">x</span>);
+    }
+}
+</code></pre>
+<p>But the real thing followed. The most intense use of <code>copysign(x, y)</code> can be found inside Python’s <code>atan2(y, x)</code>, also to handle edge cases similarly as in the previous situation. Seven calls, no more, no less. It isn’t a circular construction, as it all comes down to the native <code>atan2</code>, but I hope it successfully passed all the tests.</p>
+<p><a href="m_atan2.c">m_atan2.c</a></p>
+<pre><code class="language-c">/* \<span class="v">src</span>\<span class="f">Python</span>-<span class="n">2.7</span>.<span class="n">10</span>\<span class="f">Modules</span>\<span class="v">mathmodule</span>.<span class="v">c</span> */
+/*
+   <span class="v">wrapper</span> <span class="v">for</span> <span class="v">atan2</span> <span class="v">that</span> <span class="v">deals</span> <span class="v">directly</span> <span class="v">with</span> <span class="v">special</span> <span class="v">cases</span> <span class="v">before</span>
+   <span class="v">delegating</span> <span class="v">to</span> <span class="v">the</span> <span class="v">platform</span> <span class="v">libm</span> <span class="v">for</span> <span class="v">the</span> <span class="v">remaining</span> <span class="v">cases</span>.  <span class="f">This</span>
+   <span class="v">is</span> <span class="v">necessary</span> <span class="v">to</span> <span class="v">get</span> <span class="v">consistent</span> <span class="v">behaviour</span> <span class="v">across</span> <span class="v">platforms</span>.
+   <span class="f">Windows</span>, <span class="f">FreeBSD</span> <span class="v">and</span> <span class="v">alpha</span> <span class="f">Tru64</span> <span class="v">are</span> <span class="v">amongst</span> <span class="v">platforms</span> <span class="v">that</span> <span class="v">don</span>'<span class="v">t</span>
+   <span class="v">always</span> <span class="v">follow</span> <span class="f">C99</span>.
+*/
+
+<span class="v">static</span> <span class="v">double</span>
+<span class="v">m</span>_<span class="v">atan2</span>(<span class="v">double</span> <span class="v">y</span>, <span class="v">double</span> <span class="v">x</span>)
+{
+    <span class="v">if</span> (<span class="f">Py</span>_<span class="f">IS</span>_<span class="f">NAN</span>(<span class="v">x</span>) || <span class="f">Py</span>_<span class="f">IS</span>_<span class="f">NAN</span>(<span class="v">y</span>))
+        <span class="v">return</span> <span class="f">Py</span>_<span class="f">NAN</span>;
+    <span class="v">if</span> (<span class="f">Py</span>_<span class="f">IS</span>_<span class="f">INFINITY</span>(<span class="v">y</span>)) {
+        <span class="v">if</span> (<span class="f">Py</span>_<span class="f">IS</span>_<span class="f">INFINITY</span>(<span class="v">x</span>)) {
+            <span class="v">if</span> (<span class="v">copysign</span>(<span class="n">1</span>., <span class="v">x</span>) == <span class="n">1</span>.)
+                /* <span class="v">atan2</span>(+-<span class="v">inf</span>, +<span class="v">inf</span>) == +-<span class="v">pi</span>/<span class="n">4</span> */
+                <span class="v">return</span> <span class="v">copysign</span>(<span class="n">0.25</span>*<span class="f">Py</span>_<span class="f">MATH</span>_<span class="f">PI</span>, <span class="v">y</span>);
+            <span class="v">else</span>
+                /* <span class="v">atan2</span>(+-<span class="v">inf</span>, -<span class="v">inf</span>) == +-<span class="v">pi</span>*<span class="n">3</span>/<span class="n">4</span> */
+                <span class="v">return</span> <span class="v">copysign</span>(<span class="n">0.75</span>*<span class="f">Py</span>_<span class="f">MATH</span>_<span class="f">PI</span>, <span class="v">y</span>);
+        }
+        /* <span class="v">atan2</span>(+-<span class="v">inf</span>, <span class="v">x</span>) == +-<span class="v">pi</span>/<span class="n">2</span> <span class="v">for</span> <span class="v">finite</span> <span class="v">x</span> */
+        <span class="v">return</span> <span class="v">copysign</span>(<span class="n">0.5</span>*<span class="f">Py</span>_<span class="f">MATH</span>_<span class="f">PI</span>, <span class="v">y</span>);
+    }
+    <span class="v">if</span> (<span class="f">Py</span>_<span class="f">IS</span>_<span class="f">INFINITY</span>(<span class="v">x</span>) || <span class="v">y</span> == <span class="n">0</span>.) {
+        <span class="v">if</span> (<span class="v">copysign</span>(<span class="n">1</span>., <span class="v">x</span>) == <span class="n">1</span>.)
+            /* <span class="v">atan2</span>(+-<span class="v">y</span>, +<span class="v">inf</span>) = <span class="v">atan2</span>(+-<span class="n">0</span>, +<span class="v">x</span>) = +-<span class="n">0</span>. */
+            <span class="v">return</span> <span class="v">copysign</span>(<span class="n">0</span>., <span class="v">y</span>);
+        <span class="v">else</span>
+            /* <span class="v">atan2</span>(+-<span class="v">y</span>, -<span class="v">inf</span>) = <span class="v">atan2</span>(+-<span class="n">0</span>., -<span class="v">x</span>) = +-<span class="v">pi</span>. */
+            <span class="v">return</span> <span class="v">copysign</span>(<span class="f">Py</span>_<span class="f">MATH</span>_<span class="f">PI</span>, <span class="v">y</span>);
+    }
+    <span class="v">return</span> <span class="v">atan2</span>(<span class="v">y</span>, <span class="v">x</span>);
+}
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+(* Test 14 fails with StringToDoubleA. *)
+test={"1.9e+22","4529953002929688*2^22"};
+precise=SetPrecision[StringToDoubleA[test[[1]]],\[Infinity]]
+exact=ToExpression[test[[2]]]
+
+On[Assert]
+Assert[precise==exact]
+Off[Assert]
+
+(* output: *)
+(* 18999999999999997902848 *)
+(* 19000000000000002097152 *)
+(* Assert::asrtf:Assertion precise==exact failed. *)

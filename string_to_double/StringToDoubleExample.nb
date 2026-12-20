@@ -1,0 +1,3 @@
+<<StringToDouble`
+
+StringToDouble["1.345e+18"]

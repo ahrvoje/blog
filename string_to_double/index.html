@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correctly rounded StringToDouble (strtod) for Mathematica · Enjoying the details</title>
+<meta name="description" content="After having some trouble with importing double precision strings into Mathematica, as described in the previous few posts, I decided to write something myself: StringToDouble.wl">
+<meta name="author" content="Hrvoje Abraham">
+<link rel="preload" href="../assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Enjoying the details">
+<meta name="application-name" content="Enjoying the details">
+<meta name="msapplication-config" content="../browserconfig.xml">
+<meta name="msapplication-TileColor" content="#fcfbf8">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header class="site"><a href="../"><img src="../favicon-32x32.png" alt="" width="16" height="16">Enjoying the details</a></header>
+<main class="post">
+<h1>Correctly rounded StringToDouble (strtod) for Mathematica</h1>
+<p class="meta"><span><time datetime="2016-05-01">1 May 2016</time></span> <span>Hrvoje Abraham</span></p>
+<p>After having some trouble with importing double precision strings into Mathematica, as described in the previous few posts, I decided to write something myself: <a href="StringToDouble.wl">StringToDouble.wl</a></p>
+<p>It is simple to use. Just import the package and <code>StringToDouble[str]</code> will return the correctly rounded double precision value.</p>
+<p><a href="StringToDoubleExample.nb">StringToDoubleExample.nb</a></p>
+<pre><code class="language-wolfram">&lt;&lt;<span class="f">StringToDouble`</span>
+
+<span class="f">StringToDouble</span>[<span class="s">&quot;1.345e+18&quot;</span>]
+</code></pre>
+<p>The implementation takes great advantage of the arbitrary precision integer arithmetic Mathematica provides. Arbitrary precision generally can’t be avoided in this kind of task as the input string can be of any length, containing any number of decimal digits, so it is the only way to get the correctly rounded result.</p>
+<p>The algorithm is based on Algorithm M from <a href="https://www.cs.uoregon.edu/Reports/TR-1990-001.pdf">this article</a>. This reference and many other details from <a href="https://www.exploringbinary.com/">Rick Regan’s blog</a> were of great help during the process.</p>
+<p>As string to double conversion has historically proved to be a tricky problem, and all compilers or systems have had or still have considerable problems with it (e.g. MinGW’s <code>atof</code> is heavily broken), rigorous testing was needed. For this purpose, I used a few of my tests, but also collected many cases from the most respected strtod implementation development (<a href="https://www.netlib.org/fp/">David Gay’s strtod</a> available in the atof.c file), Rick Regan’s blog, the GCC test suite, and other sources. This Mathematica implementation passes them all. The complete <a href="strtod_tests.toml">test collection</a> (<a href="StringToDouble_test.nb">test notebook</a>) is available in <a href="https://github.com/toml-lang/toml">TOML</a> format.</p>
+<p>Using them, I was also able to <a href="float_test.py">confirm</a> that Python’s <code>float(str)</code> implementation is of great quality. This was expected as it is using a modified version of David Gay’s work.</p>
+<style>
+@media (max-width: 410px) { main.post > h1 { font-size: min(2.3rem, 11.5vw); overflow-wrap: anywhere; } }
+</style>
+</main>
+</body>
+</html>

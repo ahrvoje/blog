@@ -1,0 +1,15 @@
+(* .NET import for method E *)
+Needs["NETLink`"];
+LoadNETType["System.Double"];
+
+StringToDoubleA[s_] := N@ToExpression@StringReplace[s, "e" | "E" -> "*10^"]  (*FAILS*)
+StringToDoubleB[s_] := N@ToExpression@StringReplace[s, "e" | "E" -> "*^"]  (*FAILS*)
+StringToDoubleC[s_] := N@# &[Read[#, Number], Close@#] &@StringToStream@s  (*FAILS*)
+StringToDoubleD[s_] := Internal`StringToDouble@s  (*FAILS*)
+StringToDoubleE[s_] := Double`Parse@s  (*FAILS*)
+StringToDoubleF[s_] := N@ImportString[s, "JSON"]  (*FAILS*)
+StringToDoubleG[s_] := N@Interpreter["Number"][s]  (*FAILS*)
+StringToDoubleH[s_] := N@First@ImportString[s, "List"]  (*FAILS*)
+StringToDoubleI[s_] := N@ImportString[s, "CSV"][[1, 1]]  (*FAILS*)
+StringToDoubleJ[s_] := N@ImportString[s, "Table"][[1, 1]]  (*FAILS*)
+StringToDoubleK[s_] := First@ImportString[ExportString[N@First@ImportString[s, "List"], "Real64"], "Real64"]  (*FAILS*)

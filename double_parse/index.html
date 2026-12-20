@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug in 64-bit .NET System.Double.Parse · Enjoying the details</title>
+<meta name="description" content="While preparing the previous post on problems with deserialization of a double precision value in Mathematica, I encountered a bug in MinGW-W64 atof, and now also another one in the 64-bit .NET Syste…">
+<meta name="author" content="Hrvoje Abraham">
+<link rel="preload" href="../assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Enjoying the details">
+<meta name="application-name" content="Enjoying the details">
+<meta name="msapplication-config" content="../browserconfig.xml">
+<meta name="msapplication-TileColor" content="#fcfbf8">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header class="site"><a href="../"><img src="../favicon-32x32.png" alt="" width="16" height="16">Enjoying the details</a></header>
+<main class="post">
+<h1>Bug in 64-bit .NET System.Double.Parse</h1>
+<p class="meta"><span><time datetime="2016-04-02">2 April 2016</time></span> <span>Hrvoje Abraham</span></p>
+<p>While preparing the previous post on problems with deserialization of a double precision value in Mathematica, I encountered a bug in MinGW-W64 atof, and now also another one in the 64-bit .NET <code>System.Double.Parse</code> and <code>Convert.ToDouble</code> methods (x64 mscorlib.dll v4.6.1073.0). The 32-bit versions don’t exhibit this behaviour. The case can be easily reproduced by running the following C# code for an x64 target:</p>
+<p><a href="SystemDoubleParse.cs">SystemDoubleParse.cs</a></p>
+<pre><code class="language-csharp">// .<span class="f">NET</span> <span class="v">v4</span>.<span class="n">6.1073</span>.<span class="n">0</span> <span class="v">for</span> <span class="v">x64</span> <span class="v">target</span> <span class="v">on</span> <span class="f">Windows</span> <span class="n">10</span>
+<span class="v">using</span> <span class="f">System</span>;
+
+<span class="v">namespace</span> <span class="f">NET</span>_<span class="v">double</span>_<span class="v">parse</span>
+{
+    <span class="v">class</span> <span class="f">Program</span>
+    {
+        <span class="v">static</span> <span class="v">void</span> <span class="f">Main</span>(<span class="f">string</span>[] <span class="v">args</span>)
+        {
+            <span class="f">Console</span>.<span class="f">WriteLine</span>(<span class="s">&quot;{0:G1}&quot;</span>, <span class="f">System</span>.<span class="f">Double</span>.<span class="f">Parse</span>(<span class="s">&quot;2.4703282292062325e-324&quot;</span>)); // <span class="n">0</span>       - <span class="v">correct</span>
+            <span class="f">Console</span>.<span class="f">WriteLine</span>(<span class="s">&quot;{0:G1}&quot;</span>, <span class="f">System</span>.<span class="f">Double</span>.<span class="f">Parse</span>(<span class="s">&quot;2.4703282292062326e-324&quot;</span>)); // <span class="n">5E-324</span>  - <span class="v">should</span> <span class="v">be</span> <span class="n">0</span> !!!
+            <span class="f">Console</span>.<span class="f">WriteLine</span>(<span class="s">&quot;{0:G1}&quot;</span>, <span class="f">System</span>.<span class="f">Double</span>.<span class="f">Parse</span>(<span class="s">&quot;2.4703282292062327e-324&quot;</span>)); // <span class="n">5E-324</span>  - <span class="v">should</span> <span class="v">be</span> <span class="n">0</span> !!!
+            <span class="f">Console</span>.<span class="f">WriteLine</span>(<span class="s">&quot;{0:G1}&quot;</span>, <span class="f">System</span>.<span class="f">Double</span>.<span class="f">Parse</span>(<span class="s">&quot;2.4703282292062328e-324&quot;</span>)); // <span class="n">5E-324</span>  - <span class="v">correct</span>
+            <span class="f">Console</span>.<span class="f">ReadKey</span>();
+        }
+    }
+}
+</code></pre>
+<p>In both problematic cases the returned value is larger than the correct result <span class="tie"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>,</span> as returned by other systems such as VisualC, MinGW-W64 <code>strtod</code>, Python…</p>
+<p><a href="to_double.py">to_double.py</a></p>
+<pre><code class="language-python"># <span class="f">Python</span> <span class="n">3.5</span>.<span class="n">1</span> <span class="n">64</span>-<span class="v">bit</span>
+<span class="v">print</span>(<span class="v">float</span>(<span class="s">&quot;2.4703282292062325e-324&quot;</span>))  #  <span class="n">0</span>       - <span class="v">correct</span>
+<span class="v">print</span>(<span class="v">float</span>(<span class="s">&quot;2.4703282292062326e-324&quot;</span>))  #  <span class="n">0</span>       - <span class="v">correct</span>
+<span class="v">print</span>(<span class="v">float</span>(<span class="s">&quot;2.4703282292062327e-324&quot;</span>))  #  <span class="n">0</span>       - <span class="v">correct</span>
+<span class="v">print</span>(<span class="v">float</span>(<span class="s">&quot;2.4703282292062328e-324&quot;</span>))  #  <span class="n">5e-324</span>  - <span class="v">correct</span>
+</code></pre>
+<p>The correct answer is easy to verify as the exact value, e.g. <span class="tie"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24703282292062327</mn><mo>∗</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>340</mn></mrow></msup></mrow><annotation encoding="application/x-tex">24703282292062327*10^{-340}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="tie"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24703282292062327</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">340</span></span></span></span></span></span></span></span></span></span></span></span></span>,</span> is closer to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> than to the wrong value <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mo>−</mo><mn>1074</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^{-1074}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1074</span></span></span></span></span></span></span></span></span></span></span></span> returned by .NET:</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>24703282292062327</mn><mo>∗</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>340</mn></mrow></msup><mo>−</mo><mn>0</mn><mo>&lt;</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1074</mn></mrow></msup><mo>−</mo><mn>24703282292062327</mn><mo>∗</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>340</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+24703282292062327*10^{-340} - 0 &lt; 2^{-1074} - 24703282292062327*10^{-340}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24703282292062327</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">340</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1074</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24703282292062327</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8641em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">340</span></span></span></span></span></span></span></span></span></span></span></span></span></div>
+<p>For double precision literals/strings, this logic should be respected to at least 17 significant decimal digits.</p>
+<style>
+@media (max-width: 410px) { main.post > h1 { font-size: min(2.3rem, 8.8vw); overflow-wrap: anywhere; } }
+@media (max-width: 316px) { main.post > p .katex { font-size: 0.88em; } }
+</style>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+f[x_] := Sqrt[x]
+
+infPrec[x_] := SetPrecision[x, \[Infinity]];
+error[f_, x_] := Block[{correct = f[infPrec[x]]}, (infPrec[f[x]] - correct)/ulp[correct]]
+
+errors = Table[{i/100, error[f, N[i/100]]}, {i, 1, 10000}];
+ListPlot[errors,
+ PlotRange -> All, Frame -> True, Axes -> True,
+ GridLines -> {{}, {{-0.5, {Red, Dashed, Thick}}, {0.5, {Red, Dashed, Thick}}}},
+ FrameLabel -> {Style["x", FontSize -> 20], 
+   Style["error(Sqrt[x]) [ULPs]", FontSize -> 20]}
+]

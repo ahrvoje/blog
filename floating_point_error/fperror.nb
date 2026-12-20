@@ -1,0 +1,16 @@
+(* double precision x *)
+xDouble = 11.13
+(* double precision sqrt(double x) *)
+sqrtDouble = Sqrt[xDouble]
+(* exact value of double precision sqrt(double x) *)
+sqrtDoubleExact = SetPrecision[sqrtDouble, \[Infinity]]
+(* exact value of double precision x *)
+xExact = SetPrecision[xDouble, \[Infinity]]
+(* exact value of sqrt(exact x) *)
+sqrtExact = Sqrt[xExact]
+(* error of exact value of double precision sqrt(double x)
+ * compared to exact value of sqrt(exact x) *)
+sqrtError = (sqrtDoubleExact - sqrtExact)/ulp[sqrtExact]
+(* error to 2 significant digits *)
+(* -0.47 ulps *)
+N[sqrtError, 2]

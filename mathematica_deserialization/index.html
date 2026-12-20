@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String to double precision value in Mathematica · Enjoying the details</title>
+<meta name="description" content="It’s not only surprisingly tricky to import a valid C-style double precision literal as a Mathematica double precision value, but it is still not known how to do it correctly. One could think there a…">
+<meta name="author" content="Hrvoje Abraham">
+<link rel="preload" href="../assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Enjoying the details">
+<meta name="application-name" content="Enjoying the details">
+<meta name="msapplication-config" content="../browserconfig.xml">
+<meta name="msapplication-TileColor" content="#fcfbf8">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header class="site"><a href="../"><img src="../favicon-32x32.png" alt="" width="16" height="16">Enjoying the details</a></header>
+<main class="post">
+<h1>String to double precision value in Mathematica</h1>
+<p class="meta"><span><time datetime="2016-03-28">28 March 2016</time></span> <span>Hrvoje Abraham</span></p>
+<p>It’s not only surprisingly tricky to import a valid C-style double precision literal as a Mathematica double precision value, but it is still not known how to do it correctly. One could think there are quite a few solutions available using various Mathematica APIs. The problem resulted in many forum posts (StackOverflow, StackExchange…) with many answers available, all of them containing serious drawbacks. In this post I will present a few different approaches, all of which fail for one reason or another.</p>
+<p>Methods tested:</p>
+<p><a href="StringToDouble.nb">StringToDouble.nb</a></p>
+<pre><code class="language-wolfram"><span class="c">(* .NET import for method E *)</span>
+<span class="f">Needs</span>[<span class="s">&quot;NETLink`&quot;</span>];
+<span class="f">LoadNETType</span>[<span class="s">&quot;System.Double&quot;</span>];
+
+<span class="f">StringToDoubleA</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">ToExpression</span>@<span class="f">StringReplace</span>[<span class="v">s</span>, <span class="s">&quot;e&quot;</span> | <span class="s">&quot;E&quot;</span> -&gt; <span class="s">&quot;*10^&quot;</span>]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleB</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">ToExpression</span>@<span class="f">StringReplace</span>[<span class="v">s</span>, <span class="s">&quot;e&quot;</span> | <span class="s">&quot;E&quot;</span> -&gt; <span class="s">&quot;*^&quot;</span>]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleC</span>[<span class="v">s</span>_] := <span class="f">N</span>@# &amp;[<span class="f">Read</span>[#, <span class="f">Number</span>], <span class="f">Close</span>@#] &amp;@<span class="f">StringToStream</span>@<span class="v">s</span>  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleD</span>[<span class="v">s</span>_] := <span class="f">Internal`StringToDouble</span>@<span class="v">s</span>  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleE</span>[<span class="v">s</span>_] := <span class="f">Double`Parse</span>@<span class="v">s</span>  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleF</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">ImportString</span>[<span class="v">s</span>, <span class="s">&quot;JSON&quot;</span>]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleG</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">Interpreter</span>[<span class="s">&quot;Number&quot;</span>][<span class="v">s</span>]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleH</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">First</span>@<span class="f">ImportString</span>[<span class="v">s</span>, <span class="s">&quot;List&quot;</span>]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleI</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">ImportString</span>[<span class="v">s</span>, <span class="s">&quot;CSV&quot;</span>][[<span class="n">1</span>, <span class="n">1</span>]]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleJ</span>[<span class="v">s</span>_] := <span class="f">N</span>@<span class="f">ImportString</span>[<span class="v">s</span>, <span class="s">&quot;Table&quot;</span>][[<span class="n">1</span>, <span class="n">1</span>]]  <span class="c">(*FAILS*)</span>
+<span class="f">StringToDoubleK</span>[<span class="v">s</span>_] := <span class="f">First</span>@<span class="f">ImportString</span>[<span class="f">ExportString</span>[<span class="f">N</span>@<span class="f">First</span>@<span class="f">ImportString</span>[<span class="v">s</span>, <span class="s">&quot;List&quot;</span>], <span class="s">&quot;Real64&quot;</span>], <span class="s">&quot;Real64&quot;</span>]  <span class="c">(*FAILS*)</span>
+</code></pre>
+<p>They were checked against the following tests:</p>
+<table>
+<thead>
+<tr>
+<th>test ID</th>
+<th>input string</th>
+<th>C-style %.17g format</th>
+<th>exact value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1e-400</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.4703282292062326e-324</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2.4703282292062327e-324</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.4703282292062328e-324</td>
+<td>4.9406564584124654e-324</td>
+<td>1*2^-1074</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4.9406564584124654e-324</td>
+<td>4.9406564584124654e-324</td>
+<td>1*2^-1074</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1e-320</td>
+<td>9.9998886718268301e-321</td>
+<td>2024*2^-1074</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2.2250738585072009e-308</td>
+<td>2.2250738585072009e-308</td>
+<td>4503599627370495*2^-1074</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2.2250738585072014e-308</td>
+<td>2.2250738585072014e-308</td>
+<td>4503599627370496*2^-1074</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1e-25</td>
+<td>1e-25</td>
+<td>8711228593176025*2^-136</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1e-23</td>
+<td>9.9999999999999996e-24</td>
+<td>6805647338418769*2^-129</td>
+</tr>
+<tr>
+<td>11</td>
+<td>1.2345678901234567890</td>
+<td>1.2345678901234567</td>
+<td>5559999489923579*2^-52</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.13e1</td>
+<td>11.300000000000001</td>
+<td>6361334473660826*2^-49</td>
+</tr>
+<tr>
+<td>13</td>
+<td>1e+19</td>
+<td>1e+19</td>
+<td>4882812500000000*2^11</td>
+</tr>
+<tr>
+<td>14</td>
+<td>1.9e+22</td>
+<td>1.9000000000000002e+22</td>
+<td>4529953002929688*2^22</td>
+</tr>
+<tr>
+<td>15</td>
+<td>2.7e22</td>
+<td>2.7000000000000002e+22</td>
+<td>6437301635742188*2^22</td>
+</tr>
+<tr>
+<td>16</td>
+<td>3.1e22</td>
+<td>3.1000000000000002e+22</td>
+<td>7390975952148438*2^22</td>
+</tr>
+<tr>
+<td>17</td>
+<td>7e22</td>
+<td>7.0000000000000004e+22</td>
+<td>8344650268554688*2^23</td>
+</tr>
+<tr>
+<td>18</td>
+<td>1.7976931348623158e+308</td>
+<td>1.7976931348623157e+308</td>
+<td>9007199254740991*2^971</td>
+</tr>
+<tr>
+<td>19</td>
+<td>1.7976931348623159e+308</td>
+<td>inf</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord">∞</span></span></span></span></td>
+</tr>
+<tr>
+<td>20</td>
+<td>1e+400</td>
+<td>inf</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord">∞</span></span></span></span></td>
+</tr>
+</tbody>
+</table>
+<p>Example of checking method A against test 14:</p>
+<p><a href="strtod_fail_example.nb">strtod_fail_example.nb</a></p>
+<pre><code class="language-wolfram"><span class="c">(* Test 14 fails with StringToDoubleA. *)</span>
+<span class="v">test</span>={<span class="s">&quot;1.9e+22&quot;</span>,<span class="s">&quot;4529953002929688*2^22&quot;</span>};
+<span class="v">precise</span>=<span class="f">SetPrecision</span>[<span class="f">StringToDoubleA</span>[<span class="f">test</span>[[<span class="n">1</span>]]],\[<span class="f">Infinity</span>]]
+<span class="v">exact</span>=<span class="f">ToExpression</span>[<span class="f">test</span>[[<span class="n">2</span>]]]
+
+<span class="f">On</span>[<span class="f">Assert</span>]
+<span class="f">Assert</span>[<span class="v">precise</span>==<span class="v">exact</span>]
+<span class="f">Off</span>[<span class="f">Assert</span>]
+
+<span class="c">(* output: *)</span>
+<span class="c">(* 18999999999999997902848 *)</span>
+<span class="c">(* 19000000000000002097152 *)</span>
+<span class="c">(* Assert::asrtf:Assertion precise==exact failed. *)</span>
+</code></pre>
+<p>Results:</p>
+<table>
+<thead>
+<tr>
+<th>method ID</th>
+<th>failed test IDs</th>
+<th>comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1, 2, 3, 4, 5, 6, 9, 10, 12, 14, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>1, 2, 3, 4, 6, 9, 10, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>1, 2, 3, 4, 5, 6, 9, 10, 13, 19, 20</td>
+<td>returns 0 for test 13 due to a bug in <code>Read[#, Number]</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td>1, 2, 3, 4, 5, 6, 7, 11, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>E</td>
+<td>2, 3, 19, 20</td>
+<td>tests 2-3 fail due to a bug in 64-bit .NET</td>
+</tr>
+<tr>
+<td>F</td>
+<td>4, 14, 15, 16, 17, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>G</td>
+<td>1, 2, 3, 4, 6, 9, 10, 12, 14, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>H</td>
+<td>1, 2, 3, 4, 6, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>I</td>
+<td>1, 2, 3, 4, 6, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>J</td>
+<td>1, 2, 3, 4, 6, 19, 20</td>
+<td></td>
+</tr>
+<tr>
+<td>K</td>
+<td>4, 5, 7</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Most methods are close, but often the last bit is not correct, which nevertheless makes the results unusable. None of the native methods handle underflow, overflow and subnormal (denormalized) cases at all. Method D detects these cases but raises various errors. In other cases the result for literals of denormalized values tends to contain considerable error as they are deserialized using the complete 53-bit precision, regardless of the IEEE-754 double precision format limits. There is a hack to overcome these problems using ImportString/ExportString with “Real64” type argument exploited in method K.</p>
+<p>The biggest disappointments are methods D, E, F. They should be able to import any valid double literal. In the case of F, JSON number literals really can’t end with a decimal point (RFC 4627, Section 2.4), but it also contains a bug preventing it from correctly deserializing numbers in some rather normal cases (tests 4, 14-17).</p>
+<p>It seems there is no efficient and reliable method to load an IEEE-754 double precision literal in Mathematica and correctly reconstruct the value being serialized in a bit-precise way. To be continued…</p>
+</main>
+</body>
+</html>
