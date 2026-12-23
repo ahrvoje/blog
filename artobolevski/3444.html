@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism 3444: Friction-gear centrifugal tachometer mechanism</title>
+<meta name="claude:search" content="Interactive 3D model of mechanism 3444, a friction-gear centrifugal tachometer. A governor with a slipping cone wheel turns at almost constant speed. A roller between two bevel gears moves until its lift equals the fall that the measured shaft causes, and its place moves the hand. Contact dynamics drive every part except the spin of shaft 1.">
+<style>
+/* machine-enamel palette: petrol stage, ivory casting, one colour per link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2227);--ink:light-dark(#0f2b31,#e9f1ef);--mute:light-dark(#4d666b,#9fb8b9);--line:light-dark(#c9d5d4,#29474d);--field:light-dark(#e4eeec,#12333a);--stage:#17505a;--red:#e5482d;--hot:light-dark(#d01464,#ff5c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:600;text-wrap:balance}h2{font-size:24px}p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+</head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(760px,96vh)}
+#stage{position:relative;background:var(--stage);color:#fff;min-height:430px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#stage h1{position:relative;margin:18px 20px 9px;font-size:clamp(24px,3vw,34px);pointer-events:none;z-index:2;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-weight:600;font-size:17px;font-style:italic;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.views{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:#0e3a42;border-color:#4a8089;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#0f2b31}
+#state{position:relative;width:fit-content;margin-left:20px;z-index:2;padding:5px 11px;border-radius:5px;background:#0e3a42;font-weight:500;max-width:calc(100% - 40px)}
+#state.bad{background:#fff;color:#a3112f}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;padding:0 10px}
+.panel label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.panel output{font-variant-numeric:tabular-nums}
+.added{color:var(--mute);font-size:14px;margin-top:-6px}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--red)}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;border-top:1px solid var(--line);padding-top:12px}
+.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top{display:block}#stage{height:max(430px,58vh)}}
+@media(max-width:520px){#stage{height:max(500px,66vh)}#stage h1{font-size:22px}}
+@media(max-width:860px) and (max-height:500px){#stage{height:80vh;min-height:0}}
+</style>
+<div class="top">
+<section id="stage" aria-label="3D view of the mechanism"><h1>Mechanism 3444: Friction-gear centrifugal tachometer mechanism</h1><div id="state" role="status">Loading 3D view…</div>
+<div class="views" id="views"></div></section>
+<section class="panel" id="panel" aria-label="Controls">
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Reassemble</button><button id="dir">Reverse</button></div>
+<select id="preset" aria-label="Preset"></select>
+<p class="added" id="note">Violet parts are added.</p>
+<dl id="read"></dl>
+</section></div>
+<style>
+.band{padding:30px max(20px,calc((100% - 1240px)/2)) 34px}.tint{background:var(--field)}
+.band>p{margin-top:8px}
+#dials{display:grid;grid-template-columns:repeat(var(--dials,8),minmax(0,1fr));gap:18px 12px;margin-top:20px}
+#dials figure{margin:0;text-align:center}#dials canvas{width:100%;aspect-ratio:1;display:block}
+#dials b{display:block;font-weight:600;line-height:1.2;text-wrap:balance}#dials span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.plot canvas{width:100%;height:270px;display:block;margin-top:10px}.two p{margin-top:8px}
+@media(max-width:1100px){#dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#dials{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}#dials b,#dials span{font-size:14px}}
+@media(max-width:640px){.views{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:4px 16px}.views button{flex:none}}
+</style>
+<section class="band tint"><h2>Contacts, gaps magnified</h2><p>Each dial shows one contact. In the dials with teeth, the worm or gear 7 is below. An arrow shows the mean force.</p><div id="dials"></div></section>
+<section class="band two">
+<div class="plot"><h2>The hand follows the shaft</h2><p>Gold: speed that hand 16 shows. Blue: speed of the governor. Plain line: speed of shaft 1. When shaft 1 slows down, roller 9 must lift shaft 10. This work slows the governor from 1080 to 840 rpm.</p><canvas id="p1" role="img" aria-label="Speed over time: shaft 1, governor, and the reading of hand 16"></canvas></div>
+<div class="plot"><h2>Constant speed and reading</h2><p>Gold dots: speed that hand 16 shows. Blue dots: speed of the governor. Plain lines: exact reading, and a governor without friction losses. Move the speed slider slowly to draw the curves.</p><canvas id="p2" role="img" aria-label="Reading of hand 16 and speed of the governor against the speed of shaft 1"></canvas></div></section>
+<section class="band tint two">
+<div><h2>What the caption leaves out</h2><p><b>As drawn, shaft 1 slides out of place.</b> Spring 3 presses wheel 5 on the cone of disk 2, and the cone pushes shaft 1 to the left. No collar in the drawing stops it. At 1200 rpm it moves about 10 mm in 0.2 s. Then disk 2 meets the post, the governor stands still, and roller 9 falls on its guide. I added stops for shaft 1, for the governor shaft and for the rear gear 8, and a second bearing of the governor shaft. Without the stop of the rear gear 8, the hand shows more than 1400 rpm at 1200 rpm. Without the second bearing, the governor turns at 825 rpm, not at 1055 rpm. Without the stops of the governor shaft, roller 9 runs off gears 8 at 2000 rpm.</p>
+<p><b>It reads from 300 to 2400 rpm.</b> Below 290 rpm the balls do not hold wheel 5 back. The governor then turns 3.8 times as fast as shaft 1, and roller 9 stays where it is. The hand shows about 290 rpm at 60 rpm and at 250 rpm, so it has no zero. At 2500 rpm the balance point lies outside the flat face of gears 8, and roller 9 runs off. In reverse it runs off at once.</p>
+<p><b>The governor speed is not constant.</b> It goes from 1113 rpm at 400 rpm down to about 1000 rpm at 1800 rpm. A scale with one constant is thus wrong by up to 5 %. The governor works as a brake. At 1200 rpm, wheel 5 slips by 77 %. The rubbing of wheel 5 on disk 2 turns 68 % of the power of shaft 1 into heat.</p>
+<p><b>The guide of shaft 10 is too short.</b> It is 8.6 mm long, but the shaft reaches 132 mm below it. A clearance of 0.10 mm lets the lower end move by 2 mm. At 1200 rpm the hand then shows 1025 or 1230 rpm, and the history decides which. With 0.20 mm, worm 12 skips teeth of wheel 15, and roller 9 runs off gears 8.</p></div>
+<div><h2>What is simulated</h2><p>Fifteen rigid bodies move in space, each with six free directions. Only the spin of shaft 1 is imposed. The balls fly out because of their inertia: the solver contains no centrifugal force. No gear ratio is imposed either.</p>
+<p>Shafts, bearing edges, stops, arm pins, both friction drives and all teeth push on each other through stiff contacts with friction, computed every 20 µs. There are no joint constraints. Roller 9 creeps on gears 8 as a real rolling contact does. The motor torque equals the friction losses and the stored energy within 1 %.</p>
+<p>Sizes come from the scan, 1 px = 1 mm, and gears 8 have the 88 teeth that I counted. The drawing hides the depth. I set shaft 1 behind shaft 10 by 14 mm, because they cross. I read four starts from the slope of the worms, and took 57 and 24 teeth for wheels 14 and 15. The two views disagree on the width of roller 9. I took 20 mm, which fits gears 8.</p>
+<p>These values are assumed: friction 0.3 between 2 and 5 and between 8 and 9, and 0.1 elsewhere. Spring 3 pulls with 4 N, and spring 11 presses with 6 N. The clearance is 0.02 mm. The teeth are exact and rigid. The contact looks at the middle plane of each wheel. After a failure, when roller 9 has fallen and shaft 10 strikes the wheels, parts can sink into each other by up to 1.5 mm. The support of the front gear 8 and the scale of hand 16 are mine.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ---------- solver ----------
+// Rigid bodies in space with unilateral compliant contact. There are NO joint constraints here: each body has six free directions.
+// Kit part for mechanisms with axes in several directions. SI units inside, millimetres in G. A page adds: const G (all geometry), class Sim extends Spatial { contacts() {...} }.
+const mm = 1e-3, RHO = 7.85e-6, TAU = 2 * Math.PI, RAD = Math.PI / 180, hyp = Math.hypot;
+// solid of revolution from slices [radius, from, to, bore = 0, radius at "to" = radius], mm along its axis: mass, centroid, inertia about the axis (Ia) and across it (It)
+const revolve = (slices, rho = RHO) => {
+  let m = 0, c = 0, Ia = 0, I0 = 0; for (const [r, a, b, q = 0, r2 = r] of slices) for (let i = 0; i < 8; i++) { const h = (b - a) / 8, x = a + (i + 0.5) * h, R = r + (r2 - r) * (i + 0.5) / 8, d = Math.PI * (R * R - q * q) * h * rho, j = d * (R * R + q * q) / 2; m += d; c += d * x; Ia += j; I0 += j / 2 + d * h * h / 12 + d * x * x; }
+  return { m, c: c / m, Ia: Ia * mm * mm, It: (I0 - c * c / m) * mm * mm };
+};
+class Body {
+  id = ''; axis = 0; driven = false; x = 0.1; y = 0.1; z = 0.1; vx = 0.1; vy = 0.1; vz = 0.1; Lx = 0.1; Ly = 0.1; Lz = 0.1; wx = 0.1; wy = 0.1; wz = 0.1; fx = 0.1; fy = 0.1; fz = 0.1; tx = 0.1; ty = 0.1; tz = 0.1; ax = 0.1; ay = 0.1; az = 0.1; im = 0.1; iIa = 0.1; iIt = 0.1; m = 0.1; Ia = 0.1; It = 0.1; q0 = 0.1; q1 = 0.1; q2 = 0.1; q3 = 0.1; spin = 0.1; want = 0.1; motor = 0.1; tmax = 0.1; x0 = 0.1; y0 = 0.1; z0 = 0.1; r = null; o = null; a0 = null;      // all fields first, as decimals: the engine then keeps them fast
+  // axis: 0, 1 or 2 for x, y, z. at: part origin in the world, mm. The mass centre lies at q.c along the axis, or at the point q.c = [x, y, z].
+  // The part axes start parallel to the world axes, or turned by "lean" radians about z
+  constructor(id, axis, q, at, driven = false, lean = 0) {
+    Object.assign(this, { id, axis, driven, m: q.m, im: 1 / q.m, Ia: q.Ia, It: q.It, iIa: driven ? 0 : 1 / q.Ia, iIt: 1 / q.It, vx: 0, vy: 0, vz: 0, Lx: 0, Ly: 0, Lz: 0, wx: 0, wy: 0, wz: 0, fx: 0, fy: 0, fz: 0, tx: 0, ty: 0, tz: 0, q0: 1, q1: 0, q2: 0, q3: 0, spin: 0, want: 0, motor: 0, tmax: Infinity });
+    this.r = new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]); this.o = [0, 0, 0]; if (q.c.length) this.o = q.c.map(v => v * mm); else this.o[axis] = q.c * mm;
+    const c = Math.cos(lean), s = Math.sin(lean), [u, v, w] = this.o, [x, y, z] = [at[0] * mm + c * u - s * v, at[1] * mm + s * u + c * v, at[2] * mm + w]; this.r.set([c, -s, 0, s, c, 0, 0, 0, 1]); this.q0 = Math.cos(lean / 2); this.q3 = Math.sin(lean / 2);
+    Object.assign(this, { x, y, z, x0: x, y0: y, z0: z, ax: this.r[axis], ay: this.r[3 + axis], az: this.r[6 + axis] }); this.a0 = [this.ax, this.ay, this.az];
+  }
+  local(p) { return p.map((v, i) => v * mm - this.o[i]); }              // part coordinates in mm -> metres from the mass centre
+  at(l) { const r = this.r; return [this.x + r[0] * l[0] + r[1] * l[1] + r[2] * l[2], this.y + r[3] * l[0] + r[4] * l[1] + r[5] * l[2], this.z + r[6] * l[0] + r[7] * l[1] + r[8] * l[2]]; }
+  spinRate() { return this.wx * this.ax + this.wy * this.ay + this.wz * this.az; }
+  turnRate() { const k = (this.Lx * this.ax + this.Ly * this.ay + this.Lz * this.az) * (1 / this.Ia - 1 / this.It), i = 1 / this.It; this.wx = this.Lx * i + k * this.ax; this.wy = this.Ly * i + k * this.ay; this.wz = this.Lz * i + k * this.az; }
+  move(dt) {                                                           // momentum and angular momentum are integrated, so gyroscopic and centrifugal effects need no terms of their own
+    this.vx += dt * this.fx * this.im; this.vy += dt * this.fy * this.im; this.vz += dt * this.fz * this.im; this.Lx += dt * this.tx; this.Ly += dt * this.ty; this.Lz += dt * this.tz;
+    if (this.driven) { const lim = this.tmax * dt, d = Math.max(-lim, Math.min(lim, this.Ia * this.want - (this.Lx * this.ax + this.Ly * this.ay + this.Lz * this.az))); this.Lx += d * this.ax; this.Ly += d * this.ay; this.Lz += d * this.az; this.motor = d / dt; }      // the motor gives the torque that the imposed spin needs, up to tmax. Without a limit it crushes jammed parts into each other
+    this.x += dt * this.vx; this.y += dt * this.vy; this.z += dt * this.vz; const i = 1 / this.It, H = dt * i / 2, { ax, ay, az } = this, k0 = (this.Lx * ax + this.Ly * ay + this.Lz * az) * (1 / this.Ia - i);
+    const wx = this.Lx * i + k0 * (ax + H * (this.Ly * az - this.Lz * ay)), wy = this.Ly * i + k0 * (ay + H * (this.Lz * ax - this.Lx * az)), wz = this.Lz * i + k0 * (az + H * (this.Lx * ay - this.Ly * ax));      // rate at mid-step: a fast top keeps its energy
+    this.spin += dt * (wx * this.ax + wy * this.ay + wz * this.az);
+    const h2 = (wx * wx + wy * wy + wz * wz) * dt * dt / 4, s = dt / 2 * (1 - h2 / 6), c = 1 - h2 / 2 + h2 * h2 / 24, ex = s * wx, ey = s * wy, ez = s * wz; let { q0, q1, q2, q3 } = this;
+    let a = c * q0 - ex * q1 - ey * q2 - ez * q3, b = c * q1 + ex * q0 + ey * q3 - ez * q2, d = c * q2 + ey * q0 + ez * q1 - ex * q3, e = c * q3 + ez * q0 + ex * q2 - ey * q1; const n = 1 / Math.sqrt(a * a + b * b + d * d + e * e); a *= n; b *= n; d *= n; e *= n; this.q0 = a; this.q1 = b; this.q2 = d; this.q3 = e;
+    const r = this.r; r[0] = 1 - 2 * (d * d + e * e); r[1] = 2 * (b * d - a * e); r[2] = 2 * (b * e + a * d); r[3] = 2 * (b * d + a * e); r[4] = 1 - 2 * (b * b + e * e); r[5] = 2 * (d * e - a * b); r[6] = 2 * (b * e - a * d); r[7] = 2 * (d * e + a * b); r[8] = 1 - 2 * (b * b + d * d);
+    const k = this.axis; this.ax = r[k]; this.ay = r[3 + k]; this.az = r[6 + k]; this.turnRate();
+  }
+  shift(px, py, pz, o) {                                               // small displacement, without spin, of the material of this body that lies at a world point
+    const [a, b, c] = this.a0, tx = b * this.az - c * this.ay, ty = c * this.ax - a * this.az, tz = a * this.ay - b * this.ax, lx = px - this.x, ly = py - this.y, lz = pz - this.z;
+    o[0] = this.x - this.x0 + ty * lz - tz * ly; o[1] = this.y - this.y0 + tz * lx - tx * lz; o[2] = this.z - this.z0 + tx * ly - ty * lx;
+  }
+}
+class Rec { n = 0.1; fx = 0.1; fy = 0.1; fz = 0.1; x = 0.1; y = 0.1; z = 0.1; ex = 0.1; ey = 0.1; ez = 0.1; nx = 0.1; ny = 0.1; nz = 0.1; sx = 0.1; sy = 0.1; sz = 0.1; gap = 0.1; slip = 0.1; live = false; key = 0; off = false; constructor() { this.n = this.fx = this.fy = this.fz = this.x = this.y = this.z = this.ex = this.ey = this.ez = this.nx = this.nz = this.sx = this.sy = this.sz = this.slip = 0; this.ny = this.gap = 1; } }
+const GROUND = () => { const g = new Body('ground', 0, { m: 1, c: 0, Ia: 1, It: 1 }, [0, 0, 0]); g.im = g.iIa = g.iIt = 0; return g; };
+const mobility = (b, rx, ry, rz, nx, ny, nz) => { const ux = ry * nz - rz * ny, uy = rz * nx - rx * nz, uz = rx * ny - ry * nx, s = ux * b.ax + uy * b.ay + uz * b.az; return b.im + (ux * ux + uy * uy + uz * uz) * b.iIt + s * s * (b.iIa - b.iIt); };      // 1 / effective mass at a point, along n
+/* Teeth. A pushes B along +t or -t. Flanks are conjugate, so on each side the gap follows from the two arcs at the pitch point and the small shift of the bodies.
+   P pitch point; t direction in which both gears move there; n from A to B; p pitch, b backlash, alpha pressure angle; depth: how far the teeth reach into each other, the sum of both addenda; reach: how far contact runs along the line of action into B (tip of A) and into A (tip of B).
+   screw: A is a worm along t with this advance per radian (right hand +), rw its pitch radius, len its [from, to] along t, mm from its part origin */
+const reach = (r, tip, al) => -r * Math.sin(al) + Math.sqrt(tip * tip - (r * Math.cos(al)) ** 2);      // involute gear: pitch radius, tip radius
+const unit = v => { const l = hyp(...v); return v.map(q => q / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], along = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const toothed = q => { if (!(q.depth > 0)) throw new Error('toothed: depth, the sum of both addenda, is missing'); if (Math.abs(along(q.t, q.n)) > 1e-9 || Math.abs(hyp(...q.t) - 1) > 1e-9 || Math.abs(hyp(...q.n) - 1) > 1e-9) throw new Error('toothed: t and n must be unit vectors at right angles'); const al = q.alpha * RAD, w = [q.t[1] * q.n[2] - q.t[2] * q.n[1], q.t[2] * q.n[0] - q.t[0] * q.n[2], q.t[0] * q.n[1] - q.t[1] * q.n[0]]; return { P: q.P.map(v => v * mm), t: q.t, n: q.n, w, p: q.p * mm, b: q.b * mm, ca: Math.cos(al), sa: Math.sin(al), into: q.into * mm, back: q.back * mm, depth: q.depth * mm, screw: q.screw ? q.screw * mm : 0, rw: q.rw ? q.rw * mm : 0, len: q.len ? q.len.map(v => v * mm) : null, name: q.name }; };
+// bevel pair with its apex at the origin. axisA: axis of gear A; P: pitch point at mid-face; zA, zB teeth, shafts at right angles. Taken as the equivalent spur gears at mid-face. n is derived, so it cannot point the wrong way
+const bevel = ({ P, axisA, zA, zB, b, alpha = 20, ha = 0.9 }) => {
+  const e = unit(P), c = along(P, axisA), out = unit(P.map((v, i) => v - c * axisA[i])), t = cross(axisA, out), n0 = cross(t, e), n = along(n0, out) > 0 ? n0 : n0.map(v => -v), rA = hyp(...P.map((v, i) => v - c * axisA[i])), rB = Math.abs(c), d = Math.atan2(zA, zB), m = 2 * rA / zA, al = alpha * RAD, vA = rA / Math.cos(d), vB = rB / Math.sin(d);
+  if (Math.abs(rA / rB - zA / zB) > 1e-6) throw new Error('bevel: the pitch point does not fit the tooth numbers'); return Object.assign(toothed({ P, t, n, p: Math.PI * m, b, alpha, depth: 2 * ha * m, into: reach(vA, vA + ha * m, al), back: reach(vB, vB + ha * m, al) }), { rA: rA * mm, rB: rB * mm, m });
+};
+const D1 = [0, 0, 0], D2 = [0, 0, 0], SLACK = 3e-4;
+// In a run, a new clearance comes at 1 mm/s. In one step it would put all walls inside the parts, and the state is lost. Both numbers are fields of the simulation: a stored state must hold them
+const eased = S => { S.clr = S.clrGoal = S.p.clr; Object.defineProperty(S.p, 'clr', { enumerable: false, get: () => S.clr, set: v => { S.clrGoal = v; if (!S.steps) S.clr = v; } }); }, ease = S => { const e = S.clrGoal - S.clr, u = S.p.dt * mm; if (e) S.clr += e > u ? u : e < -u ? -u : e; };
+class Spatial {
+  constructor(p, defaults) { this.p = Object.assign({ g: 9.81, k: 2e6, zeta: 0.35, dt: 2e-5, mu: 0.1, clr: 0.05e-3, patch: 1e-3 }, defaults, p); this.bodies = []; this.C = {}; this.list = []; this.t = 0; this.steps = 0; this.maxPen = 0; this.ground = GROUND();
+    eased(this);
+  }
+  body(...a) { const b = new Body(...a); if (b.id in this) throw new Error('body name is taken: ' + b.id); this.bodies.push(b); return this[b.id] = b; }
+  rec(...names) { for (const k of names) { if (k in this.C) throw new Error('record name is taken: ' + k); this.list.push(this.C[k] = new Rec()); } }
+  // Body b is pushed along the unit normal n, body a the other way. Friction sticks on a tangential spring, then slides at mu N.
+  // load: a given normal force, for a face that a spring presses on.
+  // roll: speed at which fresh metal enters a rolling contact. It lets the tangential spring relax over the length of the contact patch, which gives creep in place of a false grip.
+  hit(a, b, x, y, z, nx, ny, nz, pen, c, k = this.p.k, mu = this.p.mu, roll = 0, load) {
+    const p = this.p, dt = p.dt, ax = x - a.x, ay = y - a.y, az = z - a.z, bx = x - b.x, by = y - b.y, bz = z - b.z;
+    let rx = b.vx + b.wy * bz - b.wz * by - a.vx - a.wy * az + a.wz * ay, ry = b.vy + b.wz * bx - b.wx * bz - a.vy - a.wz * ax + a.wx * az, rz = b.vz + b.wx * by - b.wy * bx - a.vz - a.wx * ay + a.wy * ax; const vn = rx * nx + ry * ny + rz * nz;
+    const mn = 1 / (mobility(a, ax, ay, az, nx, ny, nz) + mobility(b, bx, by, bz, nx, ny, nz)), N = load === undefined ? k * pen - 2 * p.zeta * Math.sqrt(k * mn) * vn : load; if (N <= 0) return;      // surfaces push, never pull
+    rx -= vn * nx; ry -= vn * ny; rz -= vn * nz; if (!c.live) c.sx = c.sy = c.sz = 0; let sx = c.sx + rx * dt, sy = c.sy + ry * dt, sz = c.sz + rz * dt; const sn = sx * nx + sy * ny + sz * nz, f = roll ? Math.max(0, 1 - Math.abs(roll) * dt / p.patch) : 1; sx = (sx - sn * nx) * f; sy = (sy - sn * ny) * f; sz = (sz - sn * nz) * f;
+    const kt = 0.5 * k, v = Math.sqrt(rx * rx + ry * ry + rz * rz); let d = 0; if (v > 1e-9) { const i = 1 / v; d = 2 * p.zeta * Math.sqrt(kt / (mobility(a, ax, ay, az, rx * i, ry * i, rz * i) + mobility(b, bx, by, bz, rx * i, ry * i, rz * i))); }
+    let Tx = -kt * sx - d * rx, Ty = -kt * sy - d * ry, Tz = -kt * sz - d * rz; const T = Math.sqrt(Tx * Tx + Ty * Ty + Tz * Tz), lim = mu * N; if (T > lim) { const i = lim / T; Tx *= i; Ty *= i; Tz *= i; sx = -Tx / kt; sy = -Ty / kt; sz = -Tz / kt; } c.sx = sx; c.sy = sy; c.sz = sz;
+    const fx = N * nx + Tx, fy = N * ny + Ty, fz = N * nz + Tz; a.fx -= fx; a.fy -= fy; a.fz -= fz; a.tx -= ay * fz - az * fy; a.ty -= az * fx - ax * fz; a.tz -= ax * fy - ay * fx; b.fx += fx; b.fy += fy; b.fz += fz; b.tx += by * fz - bz * fy; b.ty += bz * fx - bx * fz; b.tz += bx * fy - by * fx;
+    c.n += N; c.fx += fx; c.fy += fy; c.fz += fz; c.x = x; c.y = y; c.z = z; c.nx = nx; c.ny = ny; c.nz = nz; c.slip = v; if (pen > this.maxPen) { this.maxPen = pen; this.maxAt = c; }
+  }
+  // round pin of P in one edge of a round hole of H. pl, hl: points from the mass centres; d: the part axis along which pin and hole run
+  pin(P, pl, H, hl, d, R, clr, c, k) {
+    const r = H.r, s = P.r, hx = H.x + r[0] * hl[0] + r[1] * hl[1] + r[2] * hl[2], hy = H.y + r[3] * hl[0] + r[4] * hl[1] + r[5] * hl[2], hz = H.z + r[6] * hl[0] + r[7] * hl[1] + r[8] * hl[2], ux = r[d], uy = r[3 + d], uz = r[6 + d], tx = s[d], ty = s[3 + d], tz = s[6 + d];
+    let x = P.x + s[0] * pl[0] + s[1] * pl[1] + s[2] * pl[2] - hx, y = P.y + s[3] * pl[0] + s[4] * pl[1] + s[5] * pl[2] - hy, z = P.z + s[6] * pl[0] + s[7] * pl[1] + s[8] * pl[2] - hz; const q = -(x * ux + y * uy + z * uz) / (tx * ux + ty * uy + tz * uz); x += q * tx; y += q * ty; z += q * tz;
+    const e = Math.sqrt(x * x + y * y + z * z); c.ex = x; c.ey = y; c.ez = z; c.gap = clr - e; if (e > clr) this.hit(H, P, hx + x / e * R, hy + y / e * R, hz + z / e * R, -x / e, -y / e, -z / e, e - clr, c, k);
+  }
+  // cheeks at both ends of a pin: the part H may slide by "play" each way along axis d of P
+  cheek(P, pl, H, hl, d, play, c, k) {
+    const a = P.at(pl), b = H.at(hl), r = P.r, ux = r[d], uy = r[3 + d], uz = r[6 + d], s = (b[0] - a[0]) * ux + (b[1] - a[1]) * uy + (b[2] - a[2]) * uz, g = s > 0 ? -1 : 1; c.gap = play - Math.abs(s); if (c.gap < 0) this.hit(P, H, b[0], b[1], b[2], g * ux, g * uy, g * uz, -c.gap, c, k);
+  }
+  // ball on P, radius R, captive in a socket of H
+  ball(P, pl, H, hl, R, clr, c, k) {
+    const a = P.at(pl), b = H.at(hl), x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2], e = Math.sqrt(x * x + y * y + z * z); c.ex = x; c.ey = y; c.ez = z; c.gap = clr - e; if (e > clr) this.hit(H, P, b[0] + x / e * R, b[1] + y / e * R, b[2] + z / e * R, -x / e, -y / e, -z / e, e - clr, c, k);
+  }
+  // flat faces across axis d: B is kept on the side sg of A. Three points on a ring of radius R, or one point if R = 0. c: list of records
+  face(A, al, B, bl, d, sg, R, c, k = this.p.k) {
+    const r = A.r, s = B.r, ux = r[d], uy = r[3 + d], uz = r[6 + d], px = A.x + r[0] * al[0] + r[1] * al[1] + r[2] * al[2], py = A.y + r[3] * al[0] + r[4] * al[1] + r[5] * al[2], pz = A.z + r[6] * al[0] + r[7] * al[1] + r[8] * al[2];
+    const g = sg * ((B.x + s[0] * bl[0] + s[1] * bl[1] + s[2] * bl[2] - px) * ux + (B.y + s[3] * bl[0] + s[4] * bl[1] + s[5] * bl[2] - py) * uy + (B.z + s[6] * bl[0] + s[7] * bl[1] + s[8] * bl[2] - pz) * uz), wx = s[d] - ux, wy = s[3 + d] - uy, wz = s[6 + d] - uz; for (const q of c) q.gap = g; if (g > R * 0.1) return; const e = (d + 1) % 3, f = (d + 2) % 3, n = c.length;
+    for (let i = 0; i < n; i++) { const a = R * RING[i][0], b = R * RING[i][1], x = a * r[e] + b * r[f], y = a * r[3 + e] + b * r[3 + f], z = a * r[6 + e] + b * r[6 + f], h = g - sg * (x * wx + y * wy + z * wz); c[i].gap = h; if (h < 0) this.hit(A, B, px + x, py + y, pz + z, sg * ux, sg * uy, sg * uz, -h, c[i], k / n); }
+  }
+  // sA, sB: how far the teeth of A and B have moved along t at the pitch point, metres. c: two records for each side
+  mesh(A, B, q, sA, sB, c, k = this.p.k) {
+    const { P, t, n, w, p, ca, sa } = q; A.shift(P[0], P[1], P[2], D1); B.shift(P[0], P[1], P[2], D2); const ma = D1[0] * t[0] + D1[1] * t[1] + D1[2] * t[2]; sA += ma; sB += D2[0] * t[0] + D2[1] * t[1] + D2[2] * t[2];
+    const x = D2[0] - D1[0], y = D2[1] - D1[1], z = D2[2] - D1[2], dn = x * n[0] + y * n[1] + z * n[2], dw = x * w[0] + y * w[1] + z * w[2]; let e = sB - sA; const s = q.len ? q.screw / q.rw * dw : 0; e -= p * Math.round((e - s) / p); q.e = e; q.dn = dn;      // s: a worm that moves sideways, along its thread, is out of step by this much
+    const out = q.depth - dn; if (out <= 0) { for (let i = 0; i < 4; i++) c[i].gap = -out; return; }      // the teeth are out of mesh
+    for (let i = 0; i < 2; i++) {
+      const sg = i ? -1 : 1, g = ca * (sg * e + q.b / 2) + sa * dn, near = g - ca * sg * s, full = q.len ? -near / Math.sqrt(1 + (ca * q.screw / q.rw) ** 2) : -near; c[2 * i].gap = c[2 * i + 1].gap = near; if (near > 0.2e-3) continue; const f = sA + sg * p / 4, lo = -q.back, hi = q.into, far = 1.45 * (q.into + q.back), all = far + p / 2, j0 = Math.ceil((-all / ca - f) / p), j1 = Math.floor((all / ca - f) / p);
+      for (let q0 = 0; q0 <= j1 - j0; q0++) {                         // counted, so that it ends also when the numbers are lost
+        const j = j0 + q0, u = f + j * p, l = sg * ca * u, rim = Math.min(l - lo, hi - l), a = sg * ca, X = l * a, Y = l * sa, h = q.len ? -sg * ca * q.screw / (q.rw + l * sa) : 0, N = 1 / Math.sqrt(1 + h * h), pen = Math.max(0, -(g + h * dw) * N); if (pen <= 0 && full < SLACK) continue;
+        const soft = Math.min(1, Math.min(rim, q.len ? Math.min(X - q.len[0] - ma, q.len[1] + ma - X) : 1) / 0.3e-3);      // the point lies on both flanks, and on the thread, when this is above 0. Softer at the last 0.3 mm, like tip relief
+        // A blow, or teeth that come back out of step, go deeper. Then a tooth also holds beyond the end of the flank, with its edge, which leaves the flank slowly: 0.2 mm after 6 mm, from the involute of a gear of 23 mm. SLACK is larger than that, and larger than each error of full, so this never touches teeth that run in step. Of all ways out of an overlap the shortest one counts:
+        // along the flanks, over the tip, or past the end of the worm. Any other choice makes energy from nothing. full, tip and end are the same for both flanks of a tooth, so nothing jumps when the nearer flank changes
+        const mid = X - sg * ca * ca * p / 4, low = q.len ? mid - q.len[0] - ma : 1, high = q.len ? q.len[1] + ma - mid : 1, tip = out - q.depth * (mid / ca / far) ** 2, way = Math.min(tip, low, high), firm = full - SLACK, deep = Math.min(firm, way) > pen * Math.max(0, soft);      // tip: the gears are round, so away from the pitch point the teeth reach less far into each other
+        if (!deep && (soft <= 0 || pen <= 0)) continue; const r = c[2 * i + (j & 1)]; if (r.key !== j) { r.key = j; r.live = false; } const x = P[0] + X * t[0] + Y * n[0], y = P[1] + X * t[1] + Y * n[1], z = P[2] + X * t[2] + Y * n[2];
+        if (deep && firm > way) { const s = way === tip ? 0 : way === low ? -1 : 1, m = s ? 0 : 1; this.hit(A, B, x, y, z, s * t[0] + m * n[0], s * t[1] + m * n[1], s * t[2] + m * n[2], way, r, k); }
+        else this.hit(A, B, x, y, z, (a * t[0] + sa * n[0] + h * w[0]) * N, (a * t[1] + sa * n[1] + h * w[1]) * N, (a * t[2] + sa * n[2] + h * w[2]) * N, deep ? firm : pen, r, deep ? k : k * soft);
+      }
+    }
+  }
+  pull(A, al, B, bl, f0, k, l0) {                                      // tension spring between two points
+    const a = A.at(al), b = B.at(bl), x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], l = Math.sqrt(x * x + y * y + z * z), f = Math.max(0, f0 + k * (l - l0)) / l; this.push(A, a, f * x, f * y, f * z); this.push(B, b, -f * x, -f * y, -f * z); return f * l;
+  }
+  push(b, p, fx, fy, fz) { const x = p[0] - b.x, y = p[1] - b.y, z = p[2] - b.z; b.fx += fx; b.fy += fy; b.fz += fz; b.tx += y * fz - z * fy; b.ty += z * fx - x * fz; b.tz += x * fy - y * fx; }
+  step() {
+    ease(this); for (const b of this.bodies) { b.fx = b.fz = b.tx = b.ty = b.tz = 0; b.fy = -this.p.g * b.m; } for (const c of this.list) { c.live = c.n > 0; c.n = c.fx = c.fy = c.fz = 0; }
+    this.contacts(); for (const b of this.bodies) b.move(this.p.dt); this.t += this.p.dt; this.steps++;
+  }
+  energy() { return this.bodies.reduce((e, b) => e + 0.5 * b.m * (b.vx ** 2 + b.vy ** 2 + b.vz ** 2) + 0.5 * (b.Lx * b.wx + b.Ly * b.wy + b.Lz * b.wz) + b.m * this.p.g * b.y, 0); }      // springs are not included
+}
+const RING = [0, 1, 2].map(i => [Math.cos(i * TAU / 3), Math.sin(i * TAU / 3)]);
+// Millimetres and degrees, read off the drawing at 1 px = 1 mm. Origin where the governor shaft meets the axis of gears 8. x right, y up, z to the reader.
+const G = {
+  R1: 5.2, y1: -76.85, z1: -14, b1: [-213.7, 21.3], ends1: [-243, 37.5],                       // shaft 1: radius, axis height, depth behind the governor shaft (hidden in the drawing), its two bearings, its ends
+  disk2: { x: [-191.2, -174.2], cone: 23 }, wheel5: { x: [-183.2, -168.2, -157.7], r: 13, hub: 9.6, cone: 23 },   // friction cones: faces, small radius of 5, half angle
+  gov: { R: 5.3, ends: [-230.7, -44], bear: [-220.2, -206.2], extra: [-62.7, -52.7] },        // governor shaft: radius, ends, the bearing as drawn (two edges), the bearing that I added
+  pinL: [-160.2, 12.4], pinR: [-107.2, 9.6], ball: [-136.7, 27.2], ballR: 6, collar: [-109.7, -98.7, 7.6],       // governor 4: arm pins on wheel 5 and on the fixed collar, balls 6 (distance along the shaft, distance from it)
+  z7: 28, z8: 88, rim8: 44.0, in8: 33.4, face: 10, faceR: 31, back8: 18, R8: 4.5, bearB: [-25.5, -34], bearF: [43.5, 53], washer: 7, seat: 38.5,   // bevel gears: teeth, tooth ends, plane and radius of the friction face, bearings of both gears, washer of spring 11
+  roller: { R: 10, h: 5.5, d: 20.7 }, R10: 4, guide: [-44.2, -52.8], worm12: [-123.2, -153.2], end10: -184.4,   // roller 9, shaft 10: guide edges, worm 12 from and to, ball at the lower end
+  m: 1.9, starts: 4, z14: 57, z15: 24, wheel: [-29.06, -137.7], RW: 5, w14: [-18.5, -9.5], w15: [-4.5, 4.5], stud: [-21, 6], worm13: [-44.5, -14.5],   // worms and wheels: module, starts (left-hand), teeth, axis, bore, widths, stud
+  pivot: [-1.6, -214.3], joint: [-23.6, -197.0], tip: [59.3, -206.4], tail: [-44.5, -220.5], RP: 2.6,          // hand 16: pivot, joint with the link, tip, tail
+  flare: [-202.2, -141], collarR: 8, gap: 0.05, set8: 0.04,                                   // flare: right edge of the left post at the lowest point of disk 2, the only thing that stops shaft 1 as drawn. Thrust collars, added: radius, end play. The collar of the rear gear 8 is set forward by this much, so that both gears load roller 9
+};
+const Q = { cone: Math.tan(G.disk2.cone * RAD), d5: Math.atan(G.z7 / G.z8), rm: (G.rim8 + G.in8) / 2, alpha: 20, ha: 0.9 };
+const PITCH5 = -178.7, r5 = x => G.wheel5.r + (x - G.wheel5.x[0]) * Q.cone, AXIS = hyp(G.y1, G.z1), r2 = x => AXIS - r5(PITCH5) - (x - PITCH5) * Q.cone;      // cone radii at x. Disk 2 is sized so that the cones just touch as drawn
+const W14 = G.m * G.z14 / 2, W15 = G.m * G.z15 / 2, P13 = G.y1 - G.wheel[1] - W14, P12 = -G.wheel[0] - W15, LEAD = G.starts * Math.PI * G.m;                // pitch radii of worm wheels and worms, lead of both worms
+const ADD = Q.ha * G.m, MB = 2 * Q.rm / G.z8;                          // addendum of the worm teeth; module of gears 7 and 8 at mid-face
+const BEVEL = s => bevel({ P: [-Q.rm, 0, s * Q.rm * G.z7 / G.z8], axisA: [1, 0, 0], zA: G.z7, zB: G.z8, b: 0.25 });      // gear 7 with the rear (s = -1) or the front gear 8
+const WORM = (P, t, n, r, rw, len) => toothed({ P, t, n, p: Math.PI * G.m, b: 0.1, alpha: Q.alpha, depth: 2 * ADD, into: ADD / Math.sin(Q.alpha * RAD), back: reach(r, r + ADD, Q.alpha * RAD), screw: -LEAD / TAU, rw, len });
+const T13 = WORM([G.wheel[0], G.wheel[1] + W14, G.z1], [1, 0, 0], [0, -1, 0], W14, P13, G.worm13.map(x => x - G.wheel[0])), T12 = WORM([-P12, G.wheel[1], 0], [0, 1, 0], [-1, 0, 0], W15, P12, [G.worm12[1] - G.wheel[1], G.worm12[0] - G.wheel[1]]);
+const LINK = hyp(G.joint[0], G.joint[1] - G.end10), ARM16 = hyp(G.joint[0] - G.pivot[0], G.joint[1] - G.pivot[1]), LEFT = hyp(G.pinL[0] - G.ball[0], G.ball[1] - G.pinL[1]), RIGHT = hyp(G.pinR[0] - G.ball[0], G.ball[1] - G.pinR[1]);
+
+const at0 = (m, c, Ia, It) => ({ m, c, Ia, It }), rod = L => at0(1.1e-3 + L * 5e-5, [L / 2, 0, 0], 2e-8, (1.1e-3 + L * 5e-5) * L * L * 1e-6 / 9);      // arm of the governor: flat bar with two eyes
+const MASS = {
+  shaft1: revolve([[G.R1, ...G.ends1], [r2(G.disk2.x[0]), ...G.disk2.x, G.R1, r2(G.disk2.x[1])], [P13, ...G.worm13, G.R1]]),
+  shaft7: revolve([[G.gov.R, ...G.gov.ends], [G.collar[2], G.collar[0], G.collar[1], G.gov.R], [14, -44, -33.4, 0, 10.6]]),
+  wheel5: revolve([[r5(G.wheel5.x[0]), G.wheel5.x[0], G.wheel5.x[1], G.gov.R, r5(G.wheel5.x[1])], [G.wheel5.hub, G.wheel5.x[1], G.wheel5.x[2], G.gov.R]]),
+  ball: at0(4 / 3 * Math.PI * G.ballR ** 3 * RHO, 0, 0.4 * 4 / 3 * Math.PI * G.ballR ** 5 * RHO * 1e-6, 0.4 * 4 / 3 * Math.PI * G.ballR ** 5 * RHO * 1e-6),
+  gearB: revolve([[G.rim8, -G.back8, -12], [G.faceR, -12, -10], [G.R8, -46, -G.back8]]), gearF: revolve([[G.rim8, 12, G.back8], [G.faceR, 10, 12], [G.R8, G.back8, 61]]),
+  shaft10: revolve([[G.R10, G.end10 + 3, -G.roller.d - 2], [G.roller.R, -G.roller.d - G.roller.h / 2, -G.roller.d + G.roller.h / 2], [P12, G.worm12[1], G.worm12[0], G.R10]]),
+  wheels: revolve([[W14, ...G.w14, G.RW], [W15, ...G.w15, G.RW], [9, G.w14[1], G.w15[0], G.RW]]),
+  link: at0(4e-3, [G.joint[0] / 2, (G.joint[1] + G.end10) / 2, 0], 4e-3 * LINK * LINK * 1e-6 / 8, 4e-3 * LINK * LINK * 1e-6 / 16), hand: at0(14e-3, [G.pivot[0] + 2, G.pivot[1] + 2, 6], 14e-3 * 1e-3, 14e-3 * 0.5e-3),
+};
+const REACHBALL = MASS.ball.m + 0.5 * (rod(LEFT).m + rod(RIGHT).m), TANS = (G.ball[1] - G.pinL[1]) / (G.ball[0] - G.pinL[0]) + (G.ball[1] - G.pinR[1]) / (G.pinR[0] - G.ball[0]);      // mass that flies out with each ball
+
+/* ---------- closed form: rigid parts, no slip at roller 9, teeth without backlash. Draws the scale and the reference lines, never moves a part ---------- */
+const dropAt = ratio => G.roller.R * (G.z15 / G.z14) * (G.z8 / G.z7) * ratio;            // distance of roller 9 below the axis of gears 8, for shaft 1 speed / governor speed
+const handAt = d => { const ex = 0, ey = G.end10 + G.roller.d - d, dx = ex - G.pivot[0], dy = ey - G.pivot[1], D = hyp(dx, dy), A = Math.acos((ARM16 ** 2 + D * D - LINK ** 2) / (2 * ARM16 * D)); return Math.atan2(dy, dx) + A - Math.atan2(G.joint[1] - G.pivot[1], G.joint[0] - G.pivot[0]); };      // angle of hand 16 from the drawn position, anticlockwise +
+const dropOf = a => { const u = Math.atan2(G.joint[1] - G.pivot[1], G.joint[0] - G.pivot[0]) + a, x = G.pivot[0] + ARM16 * Math.cos(u), y = G.pivot[1] + ARM16 * Math.sin(u); return G.end10 + G.roller.d - (y + Math.sqrt(Math.max(0, LINK ** 2 - x * x))); };      // the same, solved for d
+const SCALE = 77.07, readingAt = a => SCALE * dropOf(a);               // scale of hand 16: one constant, set so that a steady 1200 rpm reads 1200
+const KNEE = 3.83;                     // speed ratio of the cones while the balls do not hold wheel 5 back, read from the solver. The radii give 3.8 to 4.8 along the line of contact; wheel 5 follows its slow end
+const topSpeed = f3 => Math.sqrt(f3 / (REACHBALL * G.ball[1] * mm));   // governor speed at which the balls carry the whole force of spring 3
+
+class Sim extends Spatial {
+  constructor(p) {
+    super(p, { rpm: 1200, dir: 1, swing: 0, period: 2, added: true, grip: 0.3, clr: 2e-5, f3: 4, k3: 100, f11: 6, k11: 2000, kArm: 2e5, kLink: 1e6, tmax: 2.2 }); const S = this, fit = q => S.p[q] = S.p[q] === undefined ? S.p.added : S.p[q]; ['stop1', 'stop7', 'stop8', 'bear7'].forEach(fit);      // the four parts that I added; a test can leave out one of them
+    const z = [0, 0, 0], O = z;
+    S.body('shaft1', 0, MASS.shaft1, [0, G.y1, G.z1], true).tmax = S.p.tmax; S.body('shaft7', 0, MASS.shaft7, O); S.body('wheel5', 0, MASS.wheel5, O); S.arms = [];
+    for (const s of [1, -1]) {
+      const b = S.body(s > 0 ? 'ballA' : 'ballB', 2, MASS.ball, [G.ball[0], s * G.ball[1], 0]), a1 = Math.atan2(s * (G.ball[1] - G.pinL[1]), G.ball[0] - G.pinL[0]), a2 = Math.atan2(s * (G.ball[1] - G.pinR[1]), G.ball[0] - G.pinR[0]), n = s > 0 ? 'A' : 'B';
+      S.arms.push({ arm: S.body('armL' + n, 0, rod(LEFT), [G.pinL[0], s * G.pinL[1], 0], false, a1), root: S.wheel5, foot: [G.pinL[0], s * G.pinL[1]], L: LEFT, h: 7.7, ball: b, id: 'L' + n }, { arm: S.body('armR' + n, 0, rod(RIGHT), [G.pinR[0], s * G.pinR[1], 0], false, a2), root: S.shaft7, foot: [G.pinR[0], s * G.pinR[1]], L: RIGHT, h: 6.6, ball: b, id: 'R' + n });
+    }
+    S.body('gearB', 2, MASS.gearB, O); S.body('gearF', 2, MASS.gearF, O); S.body('shaft10', 1, MASS.shaft10, O); S.body('wheels', 2, MASS.wheels, [...G.wheel, 0]); S.body('link', 2, MASS.link, O); S.body('hand', 2, MASS.hand, O);
+    S.rec('b1a', 'b1b', 'b1l0', 'b1l1', 'b1l2', 'b1r0', 'b1r1', 'b1r2', 'b7a', 'b7b', 'b7x', 'b7l0', 'b7l1', 'b7l2', 'b7r0', 'b7r1', 'b7r2', 'bore0', 'bore1', 'cone0', 'cone1', 'cone2', 'stop5', 'hitA', 'hitB', 'bb0', 'bb1', 'bt0', 'bt1', 'bt2', 'fb0', 'fb1', 'fw0', 'fw1', 'fw2', 'rollB', 'rollF', 'g0', 'g1', 'rub', 'drop', 'ball10', 'w0', 'w1', 'wl0', 'wl1', 'wl2', 'wr0', 'wr1', 'wr2', 'lp0', 'lp1', 'lc', 'hp0', 'hp1', 'hc');
+    for (const a of S.arms) S.rec('r0' + a.id, 'r1' + a.id, 'e0' + a.id, 'e1' + a.id, 'c0' + a.id, 'c1' + a.id); for (const k of ['mb', 'mf', 'm12', 'm13']) S.rec(...[0, 1, 2, 3].map(i => k + i));
+    const C = S.C, L = (b, ...p) => S[b].local(p), g = (...p) => p.map(v => v * mm), pick = (...k) => k.map(q => C[q]), three = k => [0, 1, 2].map(i => C[k + i]); S.mB = BEVEL(-1); S.mF = BEVEL(1); S.x5 = L('wheel5', 0, 0, 0)[0];
+    S.k = {                                                            // points that the contact list needs, once, in metres from the mass centres
+      b1: G.b1.map(x => g(x, G.y1, G.z1)), o1: L('shaft1', 0, 0, 0), b7: [...G.gov.bear, (G.gov.extra[0] + G.gov.extra[1]) / 2].map(x => g(x, 0, 0)), o7: L('shaft7', 0, 0, 0), o5: L('wheel5', 0, 0, 0),
+      left1: [g(G.b1[0] - 7, G.y1, G.z1), L('shaft1', G.b1[0] - 7 - G.gap / 2, 0, 0)], right1: [g(G.b1[0] + 7, G.y1, G.z1), L('shaft1', G.b1[0] + 7 + G.gap / 2, 0, 0)], disk1: L('shaft1', G.disk2.x[0], 0, 0), flare: g(...G.flare, G.z1), left7: [g(G.gov.bear[0], 0, 0), L('shaft7', G.gov.bear[0] - G.gap / 2, 0, 0)], right7: [g(G.gov.bear[1], 0, 0), L('shaft7', G.gov.bear[1] + G.gap / 2, 0, 0)],
+      bore: [G.wheel5.x[0], G.wheel5.x[2]].map(x => L('wheel5', x, 0, 0)), face5: L('wheel5', G.wheel5.x[0], 0, 0), bearB: G.bearB.map(z => g(0, 0, z)), bearF: G.bearF.map(z => g(0, 0, z)), oB: L('gearB', 0, 0, 0), oF: L('gearF', 0, 0, 0), backB: L('gearB', 0, 0, G.bearB[0] - G.set8), backBfree: L('gearB', 0, 0, -G.back8), endB: g(0, 0, G.bearB[0]), backF: L('gearF', 0, 0, G.back8), seatF: L('gearF', 0, 0, G.bearF[0]),
+      planeB: L('gearB', 0, 0, -G.face), planeF: L('gearF', 0, 0, G.face), rol: L('shaft10', 0, -G.roller.d, 0), under: L('shaft10', 0, -G.roller.d - G.roller.h / 2, 0), o10: L('shaft10', 0, 0, 0), guide: G.guide.map(y => g(0, y, 0)), end: L('shaft10', 0, G.end10, 0), stud: G.stud.map(z => S.wheels.local([0, 0, z])), axle: g(...G.wheel, 0), sl: [g(...G.wheel, G.stud[0] - 0.05), S.wheels.local([0, 0, G.stud[0]])], sr: [g(...G.wheel, G.stud[1] + 0.05), S.wheels.local([0, 0, G.stud[1]])],
+      eye: L('link', 0, G.end10, 0), lj: [-2, 2, 0].map(z => L('link', ...G.joint, z)), hj: L('hand', ...G.joint, 0), hp: [2, 10, 6].map(z => L('hand', ...G.pivot, z)), piv: g(...G.pivot, 6),
+    };
+    for (const a of S.arms) Object.assign(a, { r: [C['r0' + a.id], C['r1' + a.id]], e: [C['e0' + a.id], C['e1' + a.id]], c: [C['c0' + a.id], C['c1' + a.id]], pr: a.root.local([...a.foot, 0]), or: [-a.h, a.h].map(z => a.arm.local([0, 0, z])), oe: [-a.h, a.h].map(z => a.arm.local([a.L, 0, z])), mr: a.arm.local([0, 0, 0]), me: a.arm.local([a.L, 0, 0]) });
+    S.R = { b1l: three('b1l'), b1r: three('b1r'), b7l: three('b7l'), b7r: three('b7r'), bt: three('bt'), fw: three('fw'), wl: three('wl'), wr: three('wr'), cone: three('cone'), stop5: [C.stop5], drop: [C.drop], free1: [C.b1r0], freeB: [C.bt0], mb: pick('mb0', 'mb1', 'mb2', 'mb3'), mf: pick('mf0', 'mf1', 'mf2', 'mf3'), m12: pick('m120', 'm121', 'm122', 'm123'), m13: pick('m130', 'm131', 'm132', 'm133') };
+  }
+  cones() {                                                            // friction cones 2 and 5, at three places along the line where they overlap
+    const A = this.shaft1, B = this.wheel5, a = A.x - A.x0, b = B.x - B.x0, lo = Math.max(G.disk2.x[0] * mm + a, G.wheel5.x[0] * mm + b), hi = Math.min(G.disk2.x[1] * mm + a, G.wheel5.x[1] * mm + b), n = 3; for (const c of this.R.cone) c.gap = 1; if (hi <= lo) return; const cs = Math.cos(G.disk2.cone * RAD), sn = Math.sin(G.disk2.cone * RAD);
+    for (let i = 0; i < n; i++) {
+      const x = lo + (hi - lo) * (2 * i + 1) / 6, u = (x - A.x) / A.ax, v = (x - B.x) / B.ax, ya = A.y + u * A.ay, za = A.z + u * A.az, y = B.y + v * B.ay - ya, z = B.z + v * B.az - za, D = Math.sqrt(y * y + z * z), Ra = r2((x - a) / mm) * mm, Rb = r5((x - b) / mm) * mm, h = (D - Ra - Rb) * cs, c = this.R.cone[i]; c.gap = h; c.nx = sn; c.ny = cs * y / D; c.nz = cs * z / D;
+      if (h < 0) this.hit(A, B, x, ya + Ra * y / D, za + Ra * z / D, c.nx, c.ny, c.nz, -h, c, this.p.k / n, this.p.grip, Rb * B.wx);
+    }
+  }
+  rub() {                                                              // beside worm 12, the plain shaft 10 can lean on the tips of wheel 15
+    const A = this.shaft10, W = this.wheels, u = (W.y - A.y) / A.ay, s = (A.y0 - A.y) / mm + G.wheel[1], c = this.C.rub; if (s > G.worm12[1] && s < G.worm12[0]) { c.gap = 1; return; } const x = A.x + u * A.ax, h = x - W.x - (W15 + ADD + G.R10) * mm; c.gap = h; if (h < 0) this.hit(W, A, x - G.R10 * mm, W.y, A.z + u * A.az, 1, 0, 0, -h, c);
+  }
+  roll(A, face, s, c) {                                                // roller 9 with its round rim on the flat face of a gear 8. s: direction of the outward normal
+    const B = this.shaft10, r = A.r, nx = s * r[2], ny = s * r[5], nz = s * r[8], q = nx * B.ax + ny * B.ay + nz * B.az, e = G.roller.h / 2 * mm, R = G.roller.R * mm - e; let gx = q * B.ax - nx, gy = q * B.ay - ny, gz = q * B.az - nz; const l = 1 / Math.sqrt(gx * gx + gy * gy + gz * gz), o = B.at(this.k.rol), f = A.at(face); gx *= l; gy *= l; gz *= l;
+    const x = o[0] + R * gx - e * nx, y = o[1] + R * gy - e * ny, z = o[2] + R * gz - e * nz, h = (x - f[0]) * nx + (y - f[1]) * ny + (z - f[2]) * nz, X = x - f[0], Y = y - f[1]; c.nx = nx; c.ny = ny; c.nz = nz; c.off = X * X + Y * Y > (G.faceR * mm) ** 2; c.gap = c.off ? 1 : h; if (h < 0 && h > -1.5 * mm && !c.off) this.hit(A, B, x, y, z, nx, ny, nz, -h, c, this.p.k, this.p.grip, G.roller.R * mm * B.spinRate());
+  }
+  contacts() {
+    const S = this, p = S.p, C = S.C, k = S.k, R = S.R, F = S.ground, O = [0, 0, 0], clr = p.clr, { shaft1, shaft7, wheel5, gearB, gearF, shaft10, wheels, link, hand } = S;
+    const goal = p.dir * (p.rpm + p.swing * Math.sin(TAU * S.t / p.period)) * TAU / 60, up = 400 * p.dt; shaft1.want += Math.max(-up, Math.min(up, goal - shaft1.want));      // the one imposed motion: spin of shaft 1
+    S.pin(shaft1, k.o1, F, k.b1[0], 0, G.R1 * mm, clr, C.b1a); S.pin(shaft1, k.o1, F, k.b1[1], 0, G.R1 * mm, clr, C.b1b); S.pin(shaft7, k.o7, F, k.b7[0], 0, G.gov.R * mm, clr, C.b7a); S.pin(shaft7, k.o7, F, k.b7[1], 0, G.gov.R * mm, clr, C.b7b);
+    if (p.bear7) S.pin(shaft7, k.o7, F, k.b7[2], 0, G.gov.R * mm, clr, C.b7x);
+    if (p.stop1) { S.face(F, k.left1[0], shaft1, k.left1[1], 0, -1, 7e-3, R.b1l); S.face(F, k.right1[0], shaft1, k.right1[1], 0, 1, 7e-3, R.b1r); } else S.face(F, k.flare, shaft1, k.disk1, 0, 1, 0, R.free1);      // as drawn, only disk 2 itself can stop shaft 1
+    if (p.stop7) { S.face(F, k.left7[0], shaft7, k.left7[1], 0, -1, 7e-3, R.b7l); S.face(F, k.right7[0], shaft7, k.right7[1], 0, 1, 7e-3, R.b7r); }
+    if (p.stop8) { if (S.steps <= 500) k.backB[2] = gearB.local([0, 0, G.bearB[0] - G.set8 * S.steps / 500])[2]; S.face(F, k.endB, gearB, k.backB, 2, 1, 6e-3, R.bt); } else S.face(F, k.endB, gearB, k.backBfree, 2, 1, 0, R.freeB);      // the collar is set forward during the first 10 ms. As drawn, only its own back can stop the rear gear 8
+    S.pin(shaft7, k.o7, wheel5, k.bore[0], 0, G.gov.R * mm, clr, C.bore0); S.pin(shaft7, k.o7, wheel5, k.bore[1], 0, G.gov.R * mm, clr, C.bore1); S.face(F, k.right7[0], wheel5, k.face5, 0, 1, 0, R.stop5); S.cones();
+    for (const a of S.arms) { for (let i = 0; i < 2; i++) { S.pin(a.root, a.pr, a.arm, a.or[i], 2, 1.5e-3, clr / 2, a.r[i], p.kArm); S.pin(a.ball, O, a.arm, a.oe[i], 2, 1.5e-3, clr / 2, a.e[i], p.kArm); } S.cheek(a.root, a.pr, a.arm, a.mr, 2, 5e-5, a.c[0], p.kArm); S.cheek(a.ball, O, a.arm, a.me, 2, 5e-5, a.c[1], p.kArm); }
+    for (const [b, c] of [[S.ballA, C.hitA], [S.ballB, C.hitB]]) { const u = (b.x - shaft7.x) / shaft7.ax, y = b.y - shaft7.y - u * shaft7.ay, z = b.z - shaft7.z - u * shaft7.az, D = Math.sqrt(y * y + z * z), rs = G.gov.R * mm; c.gap = D - rs - G.ballR * mm; if (c.gap < 0) S.hit(shaft7, b, b.x, shaft7.y + u * shaft7.ay + y / D * rs, shaft7.z + u * shaft7.az + z / D * rs, 0, y / D, z / D, -c.gap, c); }
+    S.f3 = S.pull(S.ballA, O, S.ballB, O, p.f3, p.k3, 2 * G.ball[1] * mm);      // spring 3
+    S.pin(gearB, k.oB, F, k.bearB[0], 2, G.R8 * mm, clr, C.bb0); S.pin(gearB, k.oB, F, k.bearB[1], 2, G.R8 * mm, clr, C.bb1); S.pin(gearF, k.oF, F, k.bearF[0], 2, G.R8 * mm, clr, C.fb0); S.pin(gearF, k.oF, F, k.bearF[1], 2, G.R8 * mm, clr, C.fb1);
+    { const f = Math.max(0, p.f11 + p.k11 * (gearF.z - gearF.z0)) / 3; for (let i = 0; i < 3; i++) S.hit(F, gearF, G.washer * mm * RING[i][0], G.washer * mm * RING[i][1], G.seat * mm, 0, 0, -1, 0, R.fw[i], p.k, p.mu, 0, f); S.f11 = 3 * f; }      // spring 11 presses gear 8 on the roller. Its washer turns with the gear and rubs on the seat
+    for (const [g, q, c] of [[gearB, S.mB, R.mb], [gearF, S.mF, R.mf]]) S.mesh(shaft7, g, q, q.rA * shaft7.spin, -q.t[1] * q.rB * g.spin, c);
+    S.roll(gearB, k.planeB, 1, C.rollB); S.roll(gearF, k.planeF, -1, C.rollF); S.pin(shaft10, k.o10, F, k.guide[0], 1, G.R10 * mm, clr, C.g0); S.pin(shaft10, k.o10, F, k.guide[1], 1, G.R10 * mm, clr, C.g1); S.face(F, k.guide[0], shaft10, k.under, 1, 1, 0, R.drop);      // below the face, roller 9 can fall as far as the guide
+    S.rub();
+    const L = LEAD / TAU * mm; S.mesh(shaft1, wheels, T13, L * shaft1.spin, -W14 * mm * wheels.spin, R.m13); S.mesh(shaft10, wheels, T12, L * shaft10.spin, W15 * mm * wheels.spin, R.m12);      // left-hand threads: a positive turn moves the thread pattern forwards
+    S.pin(F, k.axle, wheels, k.stud[0], 2, G.RW * mm, clr, C.w0); S.pin(F, k.axle, wheels, k.stud[1], 2, G.RW * mm, clr, C.w1); S.face(F, k.sl[0], wheels, k.sl[1], 2, 1, 7e-3, R.wl); S.face(F, k.sr[0], wheels, k.sr[1], 2, -1, 7e-3, R.wr);
+    S.ball(shaft10, k.end, link, k.eye, 2.5e-3, clr, C.ball10, p.kLink); S.pin(hand, k.hj, link, k.lj[0], 2, 1.5e-3, clr, C.lp0, p.kLink); S.pin(hand, k.hj, link, k.lj[1], 2, 1.5e-3, clr, C.lp1, p.kLink); S.cheek(hand, k.hj, link, k.lj[2], 2, 5e-5, C.lc, p.kLink);
+    S.pin(F, k.piv, hand, k.hp[0], 2, G.RP * mm, clr, C.hp0, p.kLink); S.pin(F, k.piv, hand, k.hp[1], 2, G.RP * mm, clr, C.hp1, p.kLink); S.cheek(F, k.piv, hand, k.hp[2], 2, 5e-5, C.hc, p.kLink);
+  }
+  // measured from simulated bodies only
+  measure() { const e = this.shaft10.at(this.k.rol); return { rpm1: this.p.dir * this.shaft1.spinRate() * 60 / TAU, gov: -this.p.dir * this.shaft7.spinRate() * 60 / TAU, d: -e[1] / mm, hand: this.hand.spin, rot10: this.shaft10.spinRate() * 60 / TAU, lift5: (this.wheel5.x - this.wheel5.x0) / mm }; }
+}
+// ---------- kit ----------
+// Shared by the pages of the series. Change it in the skill, not in a page. A page builds its meshes, then calls boot({...}) once.
+const $ = id => document.getElementById(id), M = 1000, PI = Math.PI, DEG = 180 / PI, stage = $('stage');
+const COL = { red: 0xe5482d, gold: 0xf4c542, blue: 0x7fd0ea, green: 0x9ccf8a, orange: 0xf0935a, indigo: 0x7f9be8, steel: 0xb9c4c8, spring: 0x8fa3a8, frame: 0xece6d6, added: 0xa78bfa, ink: 0x0b2b31, hot: 0xff3d8b };   // red is the input link
+const PLAY = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+
+/* ---------- 3D scene. Millimetres, z towards the reader ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 6000), lin = c => new THREE.Color(c).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a6a72, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4; scene.add(sun, sun.target);
+const inkMat = new THREE.LineBasicMaterial({ color: lin(COL.ink) });
+function part(geo, color, parent, edge = 32) {                         // mesh with ink edges; edge = 0 leaves them out
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: lin(color), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide }));
+  m.castShadow = m.receiveShadow = true; if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), inkMat)); parent.add(m); return m;
+}
+const glass = (m, o) => { Object.assign(m.material, { transparent: true, opacity: o, depthWrite: false }); m.castShadow = false; return m; };
+const turn = (g, axis) => axis === 'x' ? g.rotateZ(-PI / 2) : axis === 'z' ? g.rotateX(PI / 2) : g;                       // a solid made along y, laid along another axis
+const cyl = (axis, r, a, b, x = 0, y = 0, z = 0, r2 = r, n = 40) => { const g = new THREE.CylinderGeometry(r2, r, b - a, n); g.translate(0, (a + b) / 2, 0); turn(g, axis); g.translate(x, y, z); return g; };   // from a to b along the axis; r at a, r2 at b
+const cylZ = (r, a, b, x = 0, y = 0) => cyl('z', r, a, b, x, y);
+const box = (x0, x1, y0, y1, z0, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return g; };
+const ext = (s, z0, z1) => { const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, z0); return g; };
+const poly = (pts, holes = []) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); for (const [x, y, r] of holes) { const h = new THREE.Path(); h.absarc(x, y, r, 0, 2 * PI, true); s.holes.push(h); } return s; };
+const ring = (x, y, ri, ro) => poly([...Array(61)].map((_, i) => [x + ro * Math.cos(i * PI / 30), y + ro * Math.sin(i * PI / 30)]), [[x, y, ri]]);
+const lathe = (axis, pts, n = 64) => turn(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n), axis);   // pts: radius, position along the axis
+// helical spring as a swept wire along local y; the returned function sets its length each frame
+function coil(parent, R, wire, turns, col, hook) {
+  const N = turns * 24, K = 8, pos = new Float32Array((N + 1) * K * 3), idx = []; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * K + j, b = i * K + (j + 1) % K; idx.push(a, a + K, b, b, a + K, b + K); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(col), roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide })); m.castShadow = true; m.frustumCulled = false; m.userData.open = true; parent.add(m);
+  const ends = [1, -1].map(s => { const c = new THREE.CylinderGeometry(wire, wire, Math.hypot(R, hook), 10); c.translate(0, Math.hypot(R, hook) / 2, 0); c.rotateZ(-Math.atan2(R, hook)); if (s < 0) c.scale(1, -1, 1); return part(c, col, parent, 0); });
+  return len => { ends[1].position.y = len; for (let i = 0; i <= N; i++) { const a = i / 24 * 2 * PI, y = hook + wire + i / N * (len - 2 * hook - 2 * wire); for (let j = 0; j < K; j++) { const b = j / K * 2 * PI, r = R + wire * Math.cos(b), o = (i * K + j) * 3; pos[o] = r * Math.cos(a); pos[o + 1] = y + wire * Math.sin(b); pos[o + 2] = r * Math.sin(a); } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
+}
+
+/* ---------- canvas drawing ---------- */
+let ink, mute, line, hot; const probe = document.createElement('i'); document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }, theme = () => { ink = css('--ink'); mute = css('--mute'); line = css('--line'); hot = css('--hot'); }; theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function ctxOf(cv) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+function arrow2(g, x, y, fx, fy, U) {                                  // force arrow, length on a log scale
+  const F = Math.hypot(fx, fy); if (F < 0.05) return; const dx = fx / F, dy = -fy / F, len = Math.min(U * 0.6, U * 0.12 * Math.log2(1 + F)), X = x + dx * len, Y = y + dy * len;
+  g.strokeStyle = g.fillStyle = hot; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.moveTo(X + dx * 7, Y + dy * 7); g.lineTo(X - dy * 5, Y + dx * 5); g.lineTo(X + dy * 5, Y - dx * 5); g.fill();
+}
+function axes(cv, x0, x1, xt, lo, hi, ticks, fx, fy, name) {
+  const [g, w, h] = ctxOf(cv), l = 62, r = w - 12, t = 12, b = h - 42, X = v => l + (v - x0) / (x1 - x0) * (r - l), Y = v => b - (v - lo) / (hi - lo) * (b - t);
+  g.font = '14px Barlow,sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (const v of ticks) { g.strokeStyle = line; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(r, Y(v)); g.stroke(); g.fillStyle = mute; g.fillText(fy(v), l - 8, Y(v)); }
+  g.textAlign = 'center'; for (const v of xt) g.fillText(fx(v), Math.min(X(v), r - 8), b + 14); g.fillText(name, (l + r) / 2, b + 33); g.save(); g.beginPath(); g.rect(l, t - 6, r - l, b - t + 10); g.clip(); return [g, X, Y];
+}
+const curve = (g, X, Y, pts, col) => { g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); };
+const dots = (g, X, Y, pts, col) => { g.fillStyle = col; for (const p of pts) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 2.2, 0, 7); g.fill(); } };
+const fix = (v, n) => { const s = v.toFixed(n); return +s === 0 ? s.replace('-', '') : s; };      // no "-0.0"
+
+/* ---------- boot: one table for each kind of element, so that two lists cannot disagree ----------
+sliders  { id: { label, min, max, step, show: v => text } }        toggles  { id: { on, off, added, restart, sets } }     added: a violet part, listed first. sets: { on: {slider: v}, off: {slider: v} } for a button that only moves sliders; it is on when a slider is not at its off value, and presets leave it out
+presets  { key: { label, play, ...every slider, ...every toggle, dir } }      the first one runs at the start
+views    { key: [label, azimuth, elevation, zoom, [x, y, z]] }     home, span: point and [width, height] in mm that the camera shows
+ended    sim => true when nothing more happens in this run, rest: seconds to wait then, whole: keep the run from its start on the time slider
+contacts { id: { name, recs, off, dial } }     dial: { pin: 1, clr, axes } | { flat: 1, axes } | { half, mid, shapes, pt }
+solids   { name: group }     one entry for each body and one for the frame. The overlap test takes the drawn triangles from here
+tags     [[text, sim => [[x, y, z], dx, dy] or null]]              readouts [[label, sim => text]]
+make(set), live(sim, set), clear(), sample(sim), means { id: sim => value }, state(sim, on) => [text, bad], draw(sim), plots [fn, fn] */
+function boot(P) {
+  const need = (o, ks, w) => { for (const k of ks) if (o[k] === undefined) throw new Error(`${w}: "${k}" is missing`); };
+  need(P, ['make', 'live', 'clear', 'sample', 'means', 'sliders', 'toggles', 'presets', 'views', 'home', 'span', 'contacts', 'solids', 'tags', 'readouts', 'state', 'draw', 'plots'], 'boot');
+  const SL = Object.keys(P.sliders), TG = Object.keys(P.toggles), BY = TG.filter(k => P.toggles[k].sets), OWN = TG.filter(k => !BY.includes(k)), set = {}, hasDir = P.dir !== false; let sim;
+  for (const [k, p] of Object.entries(P.presets)) { need(p, ['label', 'play', ...SL, ...OWN], 'preset ' + k); for (const q in p) if (!['label', 'play', 'dir', ...SL, ...OWN].includes(q)) throw new Error(`preset ${k}: unknown "${q}"`); }
+
+  /* controls, built from the tables */
+  const el = (tag, at, txt, into, before) => { const e = document.createElement(tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; into.insertBefore(e, before || null); return e; };
+  const panel = $('panel'), note = $('note'), read = $('read'), added = TG.filter(k => P.toggles[k].added), plain = TG.filter(k => !P.toggles[k].added);
+  for (const [k, p] of Object.entries(P.presets)) el('option', { value: k }, p.label, $('preset')); el('option', { value: 'custom', hidden: '' }, 'Custom settings', $('preset'));
+  for (let i = 0; i < added.length; i += 2) { const row = added.length > 1 ? el('div', { class: 'row' }, '', panel, note) : 0; for (const k of added.slice(i, i + 2)) row ? el('button', { id: k }, '', row) : el('button', { id: k }, '', panel, note); }      // in pairs. Long labels take a line each
+  if (!note.textContent) note.remove();
+  for (let i = 0; i < plain.length; i += 2) { const row = el('div', { class: 'row' }, '', panel, read); for (const k of plain.slice(i, i + 2)) el('button', { id: k }, '', row); }
+  const say = {}; for (const k of TG) say[k] = faces($(k), [P.toggles[k].on, P.toggles[k].off]);
+  const slider = (id, label, a) => { const l = el('label', { for: id }, label + ' ', panel, read); el('output', { id: 'o_' + id }, '', l); el('input', { id, type: 'range', ...a }, '', l); };
+  SL.forEach((k, i) => { const s = P.sliders[k]; slider(k, s.label, { min: s.min, max: s.max, step: s.step }); if (!i) slider('play', 'Playback', { min: 0, max: PLAY.length - 1, step: 1 }); });
+  const outs = P.readouts.map(([label, f]) => { el('dt', {}, label, read); return [el('dd', {}, '', read), f]; });
+  const vw = $('views'); for (const k in P.views) el('button', { 'data-v': k }, P.views[k][0], vw); el('button', { id: 'zin', 'aria-label': 'Zoom in' }, '+', vw); el('button', { id: 'zout', 'aria-label': 'Zoom out' }, '−', vw); el('button', { id: 'bF', 'aria-pressed': false }, 'Forces', vw); el('button', { id: 'bL', 'aria-pressed': true }, 'Labels', vw);
+
+  /* settings */
+  function readUI() {
+    for (const k of SL) { set[k] = +$(k).value; $('o_' + k).value = P.sliders[k].show(set[k]); } set.play = PLAY[+$('play').value]; $('o_play').value = set.play === 1 ? 'real time' : '1/' + Math.round(1 / set.play) + ' speed';
+    for (const k of BY) { const o = P.toggles[k].sets.off; set[k] = Object.keys(o).some(q => set[q] !== o[q]); }
+    for (const k of TG) { $(k).setAttribute('aria-pressed', set[k]); say[k](set[k] ? P.toggles[k].on : P.toggles[k].off); } if (sim) P.live(sim, set);
+  }
+  function start() { sim = P.make(set); P.live(sim, set); P.clear(sim); accReset(); }
+  function preset(k) { const p = P.presets[k]; for (const q of SL) $(q).value = p[q]; $('play').value = p.play; for (const q of OWN) set[q] = !!p[q]; set.dir = p.dir || 1; sim = null; readUI(); start(); }
+  const custom = () => { $('preset').value = 'custom'; };
+  const time = timeline({ sim: () => sim, run, start, speed: () => set.play, ended: P.ended, rest: P.rest || 0, whole: P.whole, ui: () => [$('preset').value, set.dir, ...SL.map(k => $(k).value), ...OWN.map(k => set[k])], put: ([p, d, ...v]) => { $('preset').value = p; set.dir = d; SL.forEach(k => $(k).value = v.shift()); OWN.forEach(k => set[k] = v.shift()); readUI(); } });
+  $('preset').onchange = e => { if (P.presets[e.target.value]) { preset(e.target.value); time.play(true); } };
+  for (const k of SL) $(k).oninput = () => { custom(); readUI(); if (P.sliders[k].restart) start(); }; $('play').oninput = readUI;
+  for (const k of TG) $(k).onclick = () => { set[k] = !set[k]; const v = P.toggles[k].sets; if (v) for (const [q, x] of Object.entries(v[set[k] ? 'on' : 'off'])) $(q).value = x; custom(); readUI(); if (P.toggles[k].restart) start(); };
+  $('again').onclick = () => { start(); time.play(true); }; if (hasDir) $('dir').onclick = () => { set.dir = -set.dir; custom(); start(); }; else $('dir').remove();
+
+  /* camera. view.q, its attitude, is the only record of the rotation. There are no angles, so no angle can have a limit. view.dir points from the model to the camera */
+  const view = { q: new THREE.Quaternion(), zoom: 1, at: P.home, get dir() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.q); } }; let labels = true, forces = false;
+  sun.position.set(P.home[0] - 110, P.home[1] + 240, P.home[2] + 360); sun.target.position.set(...P.home); const half = Math.max(...P.span) * 0.62; Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 50, far: 1100 }); sun.shadow.camera.updateProjectionMatrix();
+  const title = stage.querySelector('h1');
+  function aim() {
+    const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    cam.aspect = w / h; const t = Math.tan(cam.fov * PI / 360), d = Math.max(P.span[0] / 2 / t / cam.aspect, P.span[1] / 2 / t) / view.zoom;
+    cam.quaternion.copy(view.q); cam.position.set(0, w < 520 ? (title.offsetTop + title.offsetHeight) * t * d / h : 0, d).applyQuaternion(view.q).add(new THREE.Vector3(...view.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();      // phone: lower by half the height of the title, so the model stands between the state text and the buttons
+  }
+  const ball = ([px, py]) => {                                          // the point under the pointer on a ball around the model. Outside the ball a sheet goes on without an edge
+    const b = stage.getBoundingClientRect(), c = new THREE.Vector3(...view.at).project(cam), R = 0.45 * Math.min(b.width, b.height), x = (px - b.left - (1 + c.x) / 2 * b.width) / R, y = (b.top + (1 - c.y) / 2 * b.height - py) / R, q = x * x + y * y; return new THREE.Vector3(x, y, q < 0.5 ? Math.sqrt(1 - q) : 0.5 / Math.sqrt(q)).normalize();
+  };
+  const markView = k => vw.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)), look = k => { let az, el; [, az, el, view.zoom = 1, view.at = P.home] = P.views[k]; view.q.setFromEuler(new THREE.Euler(-el, az, 0, 'YXZ')); markView(k); aim(); };
+  vw.querySelectorAll('[data-v]').forEach(b => b.onclick = () => look(b.dataset.v)); const zoom = f => { view.zoom = Math.min(8, Math.max(0.5, view.zoom * f)); aim(); }; $('zin').onclick = () => zoom(1.3); $('zout').onclick = () => zoom(1 / 1.3);
+  $('bF').onclick = e => { forces = !forces; e.target.setAttribute('aria-pressed', forces); }; $('bL').onclick = e => { labels = !labels; e.target.setAttribute('aria-pressed', labels); };
+  {
+    const cv = renderer.domElement, pts = new Map(); cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+    cv.addEventListener('pointermove', e => {
+      const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
+      if (pts.size === 1) { view.q.multiply(new THREE.Quaternion().setFromUnitVectors(ball(n), ball(o))).normalize(); markView(''); aim(); }
+      else { const q = [...pts.entries()].find(k => k[0] !== e.pointerId)[1], f = p => Math.hypot(p[0] - q[0], p[1] - q[1]); zoom(f(n) / Math.max(1, f(o))); }
+      pts.set(e.pointerId, n);
+    });
+    for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => pts.delete(e.pointerId));
+    cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.004)); } }, { passive: false });
+  }
+  { const o = new ResizeObserver(aim); o.observe(stage); o.observe(title); }
+
+  /* solver, with contact forces averaged over the frame */
+  let acc; const accReset = () => { acc = { n: 0, m: {}, c: {} }; for (const k in P.means) acc.m[k] = 0; for (const k in sim.C) acc.c[k] = { n: 0, fx: 0, fy: 0, fz: 0, on: 0 }; };
+  for (const id in P.contacts) need(P.contacts[id], ['name', 'recs', 'dial'], 'contact ' + id);
+  function run(n, all) {
+    const t0 = performance.now(), names = Object.keys(sim.C); accReset(); const A = names.map(k => acc.c[k]), C = names.map(k => sim.C[k]);
+    for (let i = 0; i < n; i++) {
+      sim.step(); acc.n++; for (const k in P.means) acc.m[k] += P.means[k](sim); for (let j = 0; j < C.length; j++) { const r = C[j]; if (r.n) { const a = A[j]; a.n += r.n; a.fx += r.fx; a.fy += r.fy; a.fz += r.fz || 0; a.on++; } }
+      if ((sim.steps & 15) === 0) P.sample(sim); if (!all && (i & 127) === 127 && performance.now() - t0 > 14) break;        // slow device: play slower, never skip physics
+    }
+    if (n) { for (const k in acc.m) acc.m[k] /= acc.n; sim.mean = acc.m; }
+  }
+  const total = id => { const s = { fx: 0, fy: 0, fz: 0, n: 0, on: false }, q = 1 / (acc.n || 1); for (const k of P.contacts[id].recs) { const a = acc.c[k]; if (!a) throw new Error(`contact ${id}: the solver has no record "${k}"`); s.fx += a.fx * q; s.fy += a.fy * q; s.fz += a.fz * q; s.n += a.n * q; if (a.on) s.on = true; } return s; };
+
+  /* stage: arrows and labels */
+  const arrows = {}, hotMat = new THREE.MeshBasicMaterial({ color: lin(COL.hot), depthTest: false, transparent: true }), v3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  for (const id in P.contacts) { const g = new THREE.Group(), sh = new THREE.CylinderGeometry(1, 1, 1, 12), co = new THREE.ConeGeometry(3, 7.5, 16); sh.translate(0, 0.5, 0); co.translate(0, 3.75, 0); g.add(new THREE.Mesh(sh, hotMat), new THREE.Mesh(co, hotMat)); g.children.forEach(m => m.renderOrder = 9); g.visible = false; scene.add(g); arrows[id] = g; }
+  const tags = P.tags.map(([text, at]) => [el('div', { class: 'tag' }, text, stage), at]);
+  function draw3D() {
+    P.draw(sim, view);
+    for (const id in arrows) {
+      const a = total(id), g = arrows[id], f = Math.hypot(a.fx, a.fy, a.fz), r = P.contacts[id].recs.map(k => sim.C[k]).find(q => q.n > 0); g.visible = forces && f > (P.minArrow || 0.3) && !!r; if (!g.visible) continue;
+      const len = 6 * Math.log2(1 + f / 2); g.position.set(r.x * M, r.y * M, P.contacts[id].z !== undefined ? P.contacts[id].z : r.z * M); v3.set(a.fx, a.fy, a.fz).normalize(); g.quaternion.setFromUnitVectors(up, v3); g.children[0].scale.y = len; g.children[1].position.y = len;
+    }
+    const placed = []; for (const [d, at] of tags) { const q = labels ? at(sim, view) : null; let show = !!q; if (q) { const far = view.zoom > 1.5 && Math.hypot(...q[0].map((v, i) => v - view.at[i])) > 0.5 * P.span[0] / view.zoom; v3.set(...q[0]).project(cam); const w = stage.clientWidth, h = stage.clientHeight, x = (v3.x + 1) / 2 * w + (q[1] || 0) - 5, y = (1 - v3.y) / 2 * h + (q[2] || 0) - 13; d.style.transform = `translate(${x}px,${y}px)`; show = !far && !(view.zoom > 1.5 && (x < 4 || x > w - 24 || y < 4 || y > h - 30)) && !head.some(e => x + 20 > e[0] && x < e[2] && y + 20 > e[1] && y < e[3]); const n = d.textContent.length * 10 + 4; if (show && placed.some(e => Math.min(x + n, e[2]) - Math.max(x, e[0]) > 2 && Math.min(y + 25, e[3]) - Math.max(y, e[1]) > 6)) show = false; if (show) placed.push([x, y, x + n, y + 25]); } d.style.display = show ? '' : 'none'; }      // labels under the title or the state text are left out, in a close view those of far parts too, and where parts meet those that would cover a label before them in the table
+    renderer.render(scene, cam);
+  }
+
+  /* dials */
+  const ids = Object.keys(P.contacts); $('dials').style.setProperty('--dials', Math.min(10, ids.length));
+  $('dials').innerHTML = ids.map(id => `<figure><canvas></canvas><b>${P.contacts[id].name.replace(/ (?=\w{1,2}( |$))/g, '\u00a0')}</b><span></span></figure>`).join('');
+  const XY = [[1, 0, 0], [0, 1, 0]], dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * (z || 0);
+  function drawDials() {
+    ids.forEach((id, i) => {
+      const fig = $('dials').children[i], c = P.contacts[id], D = c.dial, a = total(id), away = c.off && c.off(sim), [g, w] = ctxOf(fig.children[0]), o = w / 2, U = w * 0.42, th = w * 0.045, recs = c.recs.map(k => sim.C[k]), [ax, ay] = (typeof D.axes === 'function' ? D.axes(sim) : D.axes) || XY;
+      const fx = dot(ax, a.fx, a.fy, a.fz), fy = dot(ay, a.fx, a.fy, a.fz), r = recs.reduce((p, q) => q.gap < p.gap ? q : p), clip = () => { g.save(); g.beginPath(); g.arc(o, o, U + th, 0, 7); g.clip(); };
+      fig.children[2].textContent = away || (!a.on ? (D.flat ? 'open ' + (Math.max(0, r.gap) * M).toFixed(2) + ' mm' : D.pin ? 'floating' : 'clear') : a.n < 0.05 ? '<0.1 N' : a.n.toFixed(a.n < 10 ? 1 : 0) + ' N'); if (away) return;
+      if (D.pin) {                                                     // ring and pin, the clearance magnified
+        const q = D.clr(sim), ex = dot(ax, r.ex, r.ey, r.ez) / q, ey = dot(ay, r.ex, r.ey, r.ez) / q, k = Math.min(1, 1.12 / (Math.hypot(ex, ey) || 1)) * U * 0.34, x = o + ex * k, y = o - ey * k; g.lineWidth = th; g.strokeStyle = ink; g.beginPath(); g.arc(o, o, U + th / 2, 0, 7); g.stroke();
+        g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, U * 0.66, 0, 7); g.fill(); g.stroke(); if (a.on) { const t = Math.atan2(-ey, ex); g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(o, o, U + th / 2, t - 0.42, t + 0.42); g.stroke(); } arrow2(g, x, y, fx, fy, U);
+      } else if (D.flat) {                                             // dark part below, grey part above, turned to the contact direction; a gap of 0.1 mm shows as a fifth of the dial
+        const nx = dot(ax, r.nx, r.ny, r.nz), ny = dot(ay, r.nx, r.ny, r.nz), gap = Math.min(1.6, Math.max(0, r.gap) / 1e-4) * U * 0.2, y0 = U * 0.15; clip(); g.translate(o, o); g.rotate(Math.atan2(nx, ny)); g.fillStyle = ink; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, 0, 7); g.fill();
+        g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.rect(-2 * U, y0 - gap - 3 * U, 4 * U, 3 * U); g.fill(); g.stroke(); if (a.on) { g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, -PI / 2 - 0.1, -PI / 2 + 0.1); g.stroke(); } g.restore(); arrow2(g, o - nx * y0, o + ny * y0, fx, fy, U);
+      } else {                                                         // true outlines, enlarged. shapes: [[points, 'ink' or 'grey'], ...] in mm; pt: where a record lies in the same plane
+        const n = D.mid(sim), k = U / D.half, X = p => o + (p[0] - n[0]) * k, Y = p => o - (p[1] - n[1]) * k; clip(); g.strokeStyle = mute; g.lineWidth = 1.5;
+        for (const [pts, col] of D.shapes(sim)) { g.fillStyle = col === 'ink' ? ink : line; g.beginPath(); pts.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](X(p), Y(p))); g.closePath(); g.fill(); if (col !== 'ink') g.stroke(); }
+        g.fillStyle = hot; let f = null; for (const q of recs) if (q.n > 0) { const p = D.pt ? D.pt(q, sim) : [q.x * M, q.y * M], far = t => Math.hypot(t[0] - n[0], t[1] - n[1]); if (!f || far(p) < far(f)) f = p; g.beginPath(); g.arc(X(p), Y(p), th, 0, 7); g.fill(); } g.restore(); if (f && Math.hypot(f[0] - n[0], f[1] - n[1]) < D.half) arrow2(g, X(f), Y(f), fx, fy, U);
+      }
+    });
+  }
+
+  /* loop */
+  let last = 0, tick = 0, said = 0; const on = id => total(id);
+  const heads = () => [stage.querySelector('h1'), $('state')].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]); let head = heads();
+  function readouts() { const st = $('state'), now = performance.now(), [txt, bad] = P.state(sim, on); if (st.textContent !== txt && now - said > 220) { st.textContent = txt; st.className = bad ? 'bad' : ''; said = now; } for (const [e, f] of outs) e.textContent = f(sim); head = heads(); }
+  function render() { if (tick % 5 === 0) readouts(); draw3D(); drawDials(); if (tick % 3 === 0) P.plots.forEach(f => f(sim)); tick++; }
+  function loop(t) { const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; time.tick(dt); render(); if (!window.__hold) requestAnimationFrame(loop); }
+  const first = Object.keys(P.presets)[0]; $('preset').value = first; preset(first); time.play(!matchMedia('(prefers-reduced-motion:reduce)').matches); look(P.start || 'persp'); time.advance(1e-9);
+  window.__m = { P, set, cam, view, time, advance: time.advance, solids: P.solids, render() { tick = 0; said = -1e9; render(); }, get sim() { return sim; } };      // used by the tests only
+  requestAnimationFrame(loop);
+}
+/* ---------- meshes for the spatial core. Teeth come from the same numbers as the contact: tooth of A and gap of B stand at the pitch point when both spins are zero ---------- */
+const pose = (g, b) => { const r = b.r, o = b.o; g.matrixAutoUpdate = false; g.matrix.set(r[0], r[1], r[2], (b.x - r[0] * o[0] - r[1] * o[1] - r[2] * o[2]) * M, r[3], r[4], r[5], (b.y - r[3] * o[0] - r[4] * o[1] - r[5] * o[2]) * M, r[6], r[7], r[8], (b.z - r[6] * o[0] - r[7] * o[1] - r[8] * o[2]) * M, 0, 0, 0, 1); };      // group in part coordinates, mm -> the body
+// skin over rings with the same number of points. loop: the last ring joins the first (a solid with a bore). Without loop both ends are closed with a fan
+function loft(rings, loop) {
+  const v = [], n = rings[0].length, tri = (a, b, c) => v.push(...a, ...b, ...c), k = rings.length; for (const r of rings) if (r.length !== n) throw new Error('loft: rings differ in length');
+  for (let i = 0; i < (loop ? k : k - 1); i++) { const A = rings[i], B = rings[(i + 1) % k]; for (let j = 0; j < n; j++) { const q = (j + 1) % n; tri(A[j], B[j], B[q]); tri(A[j], B[q], A[q]); } }
+  if (!loop) for (const [r, f] of [[rings[0], 1], [rings[k - 1], 0]]) { const c = [0, 1, 2].map(i => r.reduce((s, p) => s + p[i], 0) / n); for (let j = 0; j < n; j++) { const q = (j + 1) % n; f ? tri(c, r[j], r[q]) : tri(c, r[q], r[j]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals(); return g;
+}
+const around = { x: (r, a, s) => [s, r * Math.cos(a), r * Math.sin(a)], y: (r, a, s) => [r * Math.sin(a), s, r * Math.cos(a)], z: (r, a, s) => [r * Math.cos(a), r * Math.sin(a), s] };      // radius, right-hand angle, position along the axis
+// half the thickness of a tooth at height h above the pitch line. R: pitch radius, Infinity for a rack or worm
+const halfTooth = (h, R, p, b, al) => { const s = (p - b) / 4; if (R === Infinity) return s - h * Math.tan(al); const inv = a => Math.tan(a) - a, r = R + h, a = Math.acos(Math.min(1, R * Math.cos(al) / r)); return r * (s / R + inv(al) - inv(a)); };
+// one turn of z teeth as [angle, height]. a0: middle of the first tooth. R: radius for the tooth form (equivalent gear), own: h => real radius
+const teeth = (z, a0, add, ded, R, p, b, al, own = h => R + h) => { const H = [-ded, -ded * 0.4, add * 0.3, add], o = []; for (let k = 0; k < z; k++) for (const [sg, L] of [[-1, H], [1, [...H].reverse()]]) for (const h of L) o.push([a0 + k * TAU / z + sg * halfTooth(h, R, p, b, al) / own(h), h]); return o; };
+// worm along an axis: thread ridge at [aP, sP] (angle and position of the pitch point). lead: advance of the pattern for a positive turn
+function wormMesh(axis, rw, add, ded, p, b, al, lead, aP, sP, from, to) {
+  const n = Math.round((to - from) / p * 20), rings = [], N = 72; for (let i = 0; i <= n; i++) { const s = from + (to - from) * i / n; rings.push([...Array(N)].map((_, j) => { const a = j / N * TAU; let u = s - sP + (a - aP) * lead / TAU; u -= p * Math.round(u / p); return around[axis](rw + Math.max(-ded, Math.min(add, ((p - b) / 4 - Math.abs(u)) / Math.tan(al))), a, s); })); } return loft(rings);
+}
+// ring of bevel teeth, apex at the origin, body on the side sg of the axis. ro, ri: pitch radius at the outer and inner end; d: pitch cone angle; back: more points [radius, |position|] that close the ring behind the teeth
+function bevelMesh(axis, sg, z, a0, ro, ri, d, add, ded, b, al, back) {
+  const c = Math.cos(d), s = Math.sin(d), p = TAU * ro / z, T = teeth(z, a0, add, ded, ro / c, p, b, al, h => ro + h * c), at = k => T.map(([a, h]) => around[axis](k * (ro + h * c), a, sg * k * (ro * c / s - h * s))); return loft([at(ri / ro), at(1), ...back.map(([r, q]) => T.map(([a]) => around[axis](r, a, sg * q)))], true);
+}
+const band = (axis, T, R, list) => loft(list.map(([s, turn, r]) => T.map(([a, h]) => around[axis](r === undefined ? R + h : r, a + turn, s))), true);      // toothed ring with a bore. list: [position, twist] for the teeth, [position, twist, radius] for plain circles
+// ---------- timeline ----------
+// The Run button, the time slider, and buttons of constant width. One text for all pages of the series. Change it in the skill, then run tools/sync.js.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.faces{display:inline-grid;place-items:center}.faces>span{grid-area:1/1;visibility:hidden}.faces>.on{visibility:visible}' }));
+// A button that shows one text of a list. All texts lie in one cell of a grid, so the button always has the width of the longest. Returns the function that chooses the text
+const faces = (b, texts) => { b.classList.add('faces'); b.replaceChildren(...texts.map(t => Object.assign(document.createElement('span'), { textContent: t }))); return t => { if (!texts.includes(t)) throw new Error('button text is not in its list: ' + t); for (const s of b.children) s.classList.toggle('on', s.textContent === t); }; };
+/* The slider goes back to a stored state and computes from there. It draws nothing that was not computed.
+sim()        the simulation: { p: { dt }, t, steps, ... }. All that a next step depends on is reachable from it. The restore test (tools/watch.js) fails when it is not
+run(n, all)  make n steps and average the forces over them. all: do not stop early on a slow device. n = 0 clears the averages
+start()      a new simulation with the settings of the panel          speed()  playback, model seconds for each second
+ui(), put(list)      the settings of the panel as a flat list, and back. Not the playback: it does not change the motion
+page(), back(o)      what the page keeps outside the simulation: traces, counters. Left out when there is nothing
+ended(sim), rest     nothing more happens in this run, and has not for "rest" seconds: the run stops, and the button says Replay. Left out when a run has no end
+whole        keep the run from its start. Without it, the slider covers the last 20 seconds of watching */
+function timeline(A) {
+  const N = 600, LONG = 48, fields = o => o !== null && typeof o === 'object';
+  // the complete state: each object that can be reached, with a copy of its values. A list of more than LONG objects is a trace or a curve: its entries never change, so only the list is copied, and only when it is new
+  let kept = new WeakMap(); const store = root => {
+    const all = new Map(), todo = [root];
+    while (todo.length) {
+      const o = todo.pop(); if (all.has(o)) continue; if (o.isObject3D || o.nodeType) throw new Error('the state holds a part of the drawing'); let c;
+      if (ArrayBuffer.isView(o)) c = o.slice(); else if (!Array.isArray(o)) { c = { ...o }; for (const k in c) if (fields(c[k])) todo.push(c[k]); }
+      else if (o.length > LONG && fields(o[0])) { const q = kept.get(o); c = q && q.length === o.length && q.every((v, i) => v === o[i]) ? q : o.slice(); kept.set(o, c); } else { c = o.slice(); for (const v of c) if (fields(v)) todo.push(v); }
+      all.set(o, c);
+    } return { root, all };
+  };
+  const restore = ({ all }) => { for (const [o, c] of all) if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; } else { for (const k in o) if (!(k in c)) o[k] = undefined; Object.assign(o, c); } };
+
+  const button = document.getElementById('run'), say = faces(button, ['Run', 'Pause', 'Replay']), label = document.createElement('label'), out = document.createElement('output'), bar = Object.assign(document.createElement('input'), { type: 'range', id: 'time', step: 1 }); label.append('Time ', out, bar); button.parentNode.after(label);
+  let sim = null, shots = [], at = 0, edge = 0, ui = '', on = false, gap = 1, still = null, end = null;      // steps: at is now, edge is the newest that was computed, end is where the run ended
+  const settings = () => JSON.stringify(A.ui()), over = () => end !== null && sim.steps >= end, picture = () => Math.max(1, Math.round(A.speed() / 60 / sim.p.dt));
+  const add = () => {
+    shots.push({ steps: sim.steps, ui, state: store({ sim, page: A.page ? A.page() : null }) }); if (shots.length <= N) return;
+    if (A.whole) { shots = shots.filter((q, i) => i % 2 === 0 || q.ui !== shots[i - 1].ui); gap = 2 * space(); } else shots.shift();
+  };
+  const cut = keep => { shots = shots.filter(keep); edge = at; end = end !== null && at >= end ? at : null; }, space = () => Math.max(gap, 2 * picture());
+  const show = () => { const t = sim.t.toFixed(3) + ' s'; say(over() ? 'Replay' : on ? 'Pause' : 'Run'); bar.min = shots[0].steps; bar.max = edge; bar.value = at; if (out.value !== t) { out.value = t; bar.setAttribute('aria-valuetext', t); } };
+  function mark() {                                                    // sees by itself that the page made a new simulation, that a setting changed, or that time went on
+    const s = A.sim(), u = settings(); if (s !== sim) { sim = s; shots = []; kept = new WeakMap(); at = edge = s.steps; still = end = null; gap = 1; ui = u; add(); }
+    if (u !== ui) { cut(q => q.steps < at); ui = u; add(); }                            // from here the future is another one
+    if (s.steps !== at) { if (s.steps <= edge && shots.some(q => q.steps > at && q.ui !== ui)) cut(q => q.steps <= at); at = s.steps; if (at > edge) { edge = at; if (at - shots[shots.length - 1].steps >= space()) add(); } }
+    if (A.ended && end === null && at === edge) { still = A.ended(s) ? still === null ? at : still : null; if (still !== null && (at - still) * s.p.dt >= A.rest) end = at; }
+    if (over()) on = false; show();
+  }
+  function advance(time) { mark(); A.run(Math.max(1, Math.round(time / sim.p.dt)), false); mark(); }
+  function seek(n) {
+    n = Math.max(shots[0].steps, Math.min(edge, Math.round(n))); let i = shots.length - 1; while (shots[i].steps > n) i--; const w = picture(); if (i && shots[i].steps > n - w && shots[i - 1].ui === shots[i].ui) i--;
+    const q = shots[i], m = n - q.steps; if (settings() !== q.ui) A.put(JSON.parse(q.ui)); restore(q.state); if (A.back) A.back(q.state.root.page); ui = q.ui; still = null; if (m > w) A.run(m - w, true); A.run(Math.min(m, w), true); at = n; show();      // the forces shown are the means over the last picture, as in a run
+  }
+  bar.oninput = () => { on = false; seek(+bar.value); };
+  bar.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); on = false; seek(at + d * picture()); } };      // one picture for each stroke
+  const play = v => { on = v; mark(); }; button.onclick = () => { if (over()) { A.start(); play(true); } else play(!on); };
+  return { play, advance, seek, tick: dt => { if (on) { if (end !== null) dt = Math.min(dt, (end - at) * sim.p.dt / A.speed()); advance(dt * A.speed()); } else mark(); }, ends: !!A.ended, get on() { return on; }, get over() { return over(); }, get range() { return [shots[0].steps, at, edge]; } };
+}
+// ---------- end of timeline ----------
+// ---------- page ----------
+/* ---------- parts. One group for each body, in part coordinates ---------- */
+const g3 = () => { const g = new THREE.Group(); scene.add(g); return g; }, B3 = {}, AL = Q.alpha * RAD, PW = PI * G.m, DED = 1.12 * G.m;
+for (const k of ['shaft1', 'shaft7', 'wheel5', 'ballA', 'ballB', 'armLA', 'armRA', 'armLB', 'armRB', 'gearB', 'gearF', 'shaft10', 'wheels', 'link', 'hand']) B3[k] = g3();
+const frame = g3(), front = g3(), added = g3(), scale = g3(), rays = (parent, n, a, b) => { const v = []; for (let i = 0; i < n; i++) { const t = i / n * TAU; v.push(a[0], a[1] * Math.cos(t), a[1] * Math.sin(t), b[0], b[1] * Math.cos(t), b[1] * Math.sin(t)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); parent.add(new THREE.LineSegments(g, inkMat)); };      // hatch lines on a cone, as in the drawing. They show the turning
+// shaft 1 with disk 2 and worm 13
+part(cyl('x', G.R1, ...G.ends1), COL.red, B3.shaft1); { const [a, b] = G.disk2.x; part(lathe('x', [[0, a], [r2(a), a], [r2(b), b], [0, b]], 120), COL.red, B3.shaft1); rays(B3.shaft1, 36, [a, r2(a) + 0.1], [b, r2(b) + 0.1]); rays(B3.shaft1, 6, [b + 0.1, 12], [b + 0.1, r2(b) - 4]); rays(B3.shaft1, 6, [a - 0.1, 12], [a - 0.1, r2(a) - 4]); }
+part(wormMesh('x', P13, ADD, DED, PW, 0.1, AL, LEAD, PI, G.wheel[0], ...G.worm13), COL.red, B3.shaft1, 38);
+const collar1 = [-1, 1].map(s => part(cyl('x', G.collarR, ...[G.b1[0] + s * (7 + G.gap / 2), G.b1[0] + s * (12 + G.gap / 2)].sort((a, b) => a - b)), COL.added, B3.shaft1));
+// governor shaft with its fixed collar and gear 7
+part(cyl('x', G.gov.R, ...G.gov.ends), COL.gold, B3.shaft7); part(cyl('x', G.collar[2], G.collar[0], G.collar[1]), COL.gold, B3.shaft7); const D7 = Q.d5, D8 = PI / 2 - Q.d5, M8 = 2 * G.rim8 / G.z8, k7 = G.z7 / G.z8;
+part(bevelMesh('x', -1, G.z7, PI / 2, G.rim8 * k7, G.in8 * k7, D7, Q.ha * M8, 1.12 * M8, 0.25 / 2, AL, [[4, G.rim8], [4, G.in8]]), COL.gold, B3.shaft7, 40);
+const collar7 = [[G.gov.bear[0], -1], [G.gov.bear[1], 1]].map(([x, s]) => part(cyl('x', G.collarR, ...[x + s * G.gap / 2, x + s * 5].sort((a, b) => a - b)), COL.added, B3.shaft7));
+// friction wheel 5, governor 4, balls 6, spring 3
+{ const [a, b, c] = G.wheel5.x, o = G.gov.R + 0.12; part(lathe('x', [[o, a], [r5(a), a], [r5(b), b], [G.wheel5.hub, b], [G.wheel5.hub, c], [o, c], [o, a]]), COL.green, B3.wheel5); rays(B3.wheel5, 18, [a, r5(a) + 0.1], [b, r5(b) + 0.1]); }
+for (const s of [1, -1]) {
+  for (const [p, g, y0] of [[G.pinL, B3.wheel5, 8.6], [G.pinR, B3.shaft7, 6.6]]) { part(box(p[0] - 2.2, p[0] + 2.2, Math.min(s * y0, s * (p[1] + 2)), Math.max(s * y0, s * (p[1] + 2)), -3.4, 3.4), g === B3.wheel5 ? COL.green : COL.gold, g); part(cylZ(1.5, -8.6, 8.6, p[0], s * p[1]), COL.steel, g, 0); }
+  const n = s > 0 ? 'A' : 'B'; part(new THREE.SphereGeometry(G.ballR, 32, 20), COL.orange, B3['ball' + n], 0); part(cylZ(1.5, -12, 12), COL.steel, B3['ball' + n], 0);
+  for (const [k, L, h] of [['armL', LEFT, 7.7], ['armR', RIGHT, 6.6]]) { const arc = (x, a) => [...Array(13)].map((_, i) => [x + 2.8 * Math.cos(a + i * PI / 12), 2.8 * Math.sin(a + i * PI / 12)]), sh = poly([...arc(L, -PI / 2), ...arc(0, PI / 2)], [[0, 0, 1.62], [L, 0, 1.62]]); for (const z of [-h, h]) part(ext(sh, z - 0.45, z + 0.45), COL.indigo, B3[k + n]); }
+}
+const coils = [-10.5, 10.5].map(z => { const g = g3(); g.matrixAutoUpdate = false; return [g, z, coil(g, 1.9, 0.4, 9, COL.spring, 5)]; });
+// bevel gears 8, spring 11
+for (const [k, s] of [['gearB', -1], ['gearF', 1]]) {
+  const g = B3[k], q = [part(lathe('z', [[0, s * G.face], [G.faceR, s * G.face], [G.in8 - 0.3, s * 12.4], [G.in8 - 0.3, s * (G.back8 - 0.1)], [0, s * (G.back8 - 0.1)]], 88), COL.blue, g), part(bevelMesh('z', s, G.z8, PI + PI / G.z8, G.rim8, G.in8, D8, Q.ha * M8, 1.12 * M8, 0.25 / 2, AL, [[43, G.back8], [31, G.back8]]), COL.blue, g, 40), part(cylZ(G.R8, ...(s < 0 ? [-46, -G.back8] : [G.back8, 61])), COL.blue, g)];
+  if (s > 0) q.forEach(m => { glass(m, 0.3); m.receiveShadow = false; });
+}
+const bow = [0, 1, 2, 3].map(i => { const a = i * PI / 2 + PI / 4, n = 14, f = u => [36 - 28 * u, G.back8 + 0.6 + (G.seat - G.back8 - 2.4) * (1 - (1 - u) ** 2)], rings = [...Array(n + 1)].map((_, j) => { const [r, z] = f(j / n), c = Math.cos(a), s = Math.sin(a); return [[-2.5, 0], [2.5, 0], [2.5, 0.8], [-2.5, 0.8]].map(([w, t]) => [r * c - w * s, r * s + w * c, z + t]); }); return part(loft(rings), COL.spring, B3.gearF, 50); }); part(cylZ(8.2, G.seat - 1.6, G.seat - 0.03), COL.spring, B3.gearF);
+const collar8 = part(cylZ(G.collarR, G.bearB[0] - G.set8, -20), COL.added, B3.gearB);
+// shaft 10 with roller 9 and worm 12
+{ const d = -G.roller.d, e = G.roller.h / 2, R = G.roller.R - e; part(lathe('y', [[0, d - e], [R, d - e], ...[...Array(11)].map((_, i) => { const a = -PI / 2 + (i + 1) * PI / 12; return [R + e * Math.cos(a), d + e * Math.sin(a)]; }), [R, d + e], [0, d + e]], 72), COL.orange, B3.shaft10, 40);
+  for (const s of [1, -1]) part(box(3, 6.5, d + e, d + e + 0.5, -0.7, 0.7).scale(s, 1, 1), COL.ink, B3.shaft10, 0); part(cyl('y', G.R10, G.end10 + 3.6, d + e + 2), COL.steel, B3.shaft10); part(cyl('y', 1.3, G.end10, G.end10 + 4), COL.steel, B3.shaft10, 0); part(new THREE.SphereGeometry(2.5, 24, 16).translate(0, G.end10, 0), COL.steel, B3.shaft10, 0);
+  part(wormMesh('y', P12, ADD, DED, PW, 0.1, AL, LEAD, -PI / 2, G.wheel[1], G.worm12[1], G.worm12[0]), COL.orange, B3.shaft10, 38); }
+// worm wheels 14 and 15 on one hub
+for (const [z, W, w, rw, a0, col] of [[G.z14, W14, G.w14, P13, PI / 2, COL.green], [G.z15, W15, G.w15, P12, 0, COL.gold]]) {
+  const T = teeth(z, a0 + PI / z, ADD, DED, W, PW, 0.1, AL), mid = (w[0] + w[1]) / 2, L = [...Array(7)].map((_, i) => { const s = w[0] + (w[1] - w[0]) * i / 6; return [s, -LEAD / TAU * Math.atan((s - mid) / rw) / W]; }), bore = z === G.z14 ? 8.5 : 8.5; part(band('z', T, W, [...L, [w[1], L[6][1], bore], [w[0], L[0][1], bore]]), col, B3.wheels, 40);
+  if (z === G.z14) for (let i = 0; i < 4; i++) part(cylZ(5, w[1] + 0.05, w[1] + 0.35, 38 * Math.cos(i * PI / 2 + 0.6), 38 * Math.sin(i * PI / 2 + 0.6)), COL.ink, B3.wheels, 0); else part(box(12, 16, -1, 1, w[1] + 0.05, w[1] + 0.35), COL.ink, B3.wheels, 0);
+}
+part(lathe('z', [[G.RW + 0.12, G.stud[0]], [9, G.stud[0]], [9, G.stud[1]], [G.RW + 0.12, G.stud[1]], [G.RW + 0.12, G.stud[0]]]), COL.gold, B3.wheels);
+// link and hand 16
+{ const u = Math.atan2(G.joint[1] - G.end10, G.joint[0]), a = [...Array(25)].map((_, i) => PI / 2 + 1.15 + i / 24 * (TAU - 2.3)), C = [...a.map(t => [4.4 * Math.cos(t), G.end10 + 4.4 * Math.sin(t)]), ...a.reverse().map(t => [2.62 * Math.cos(t), G.end10 + 2.62 * Math.sin(t)])]; part(ext(poly(C), -1.9, 1.9), COL.steel, B3.link); part(ext(ring(...G.joint, 1.62, 3.6), -1.9, 1.9), COL.steel, B3.link);
+  const c = Math.cos(u), s = Math.sin(u), P = (d, w) => [c * d - s * w, G.end10 + s * d + c * w]; part(ext(poly([P(4, -1.2), P(LINK - 3.2, -1.2), P(LINK - 3.2, 1.2), P(4, 1.2)]), -1.2, 1.2), COL.steel, B3.link);
+  const [px, py] = G.pivot, [tx, ty] = G.tip, [qx, qy] = G.tail, v = Math.atan2(ty - py, tx - px), D = hyp(tx - px, ty - py), H = (d, w) => [px + d * Math.cos(v) - w * Math.sin(v), py + d * Math.sin(v) + w * Math.cos(v)], h = B3.hand;
+  part(ext(poly([H(4, -1), H(D - 12, -1), H(D - 12, -3.6), H(D, 0), H(D - 12, 3.6), H(D - 12, 1), H(4, 1)]), 4, 5.6), COL.red, h); const bar = (x, y, r) => { const t = Math.atan2(y - py, x - px), L = hyp(x - px, y - py) - r, w = (d, k) => [px + d * Math.cos(t) - k * Math.sin(t), py + d * Math.sin(t) + k * Math.cos(t)]; part(ext(poly([w(4, -1.3), w(L, -1.3), w(L, 1.3), w(4, 1.3)]), 4, 5.6), COL.red, h); };
+  bar(...G.joint, 0); bar(qx, qy, 1); part(cylZ(2.6, 3.8, 5.8, ...G.joint), COL.red, h, 0); part(cylZ(1.5, -2.4, 4, ...G.joint), COL.steel, h, 0); part(cylZ(3, 3.8, 5.8, qx, qy), COL.red, h, 0); part(ext(ring(px, py, G.RP + 0.12, 5), 2, 10), COL.red, h); }
+
+/* ---------- frame. The drawing gives its outline; the depth is mine ---------- */
+{ const post = (x0, x1, holes, z0, z1, y0, y1) => { const g = ext(poly([[-z1, y0], [-z0, y0], [-z0, y1], [-z1, y1]], holes), 0, x1 - x0); g.rotateY(PI / 2); g.translate(x0, 0, 0); return g; }, hole1 = [-G.z1, G.y1, G.R1 + 0.15], hole7 = [0, 0, G.gov.R + 0.15];      // plate across the shafts, with real holes
+  part(post(...G.gov.bear, [hole7], -26, 11, -50, 12), COL.frame, frame); part(post(G.b1[0] - 7, G.b1[0] + 7, [hole1], -26, 11, -96, -50), COL.frame, frame); part(ext(poly([[-222, -230], [-196.5, -230], [-198.2, -216], [-200.2, -176], G.flare, [-204.2, -116], [-206.7, -96], [-220.7, -96], [-220.7, -176]]), -26, 11), COL.frame, frame);
+  part(post(G.b1[1] - 7, G.b1[1] + 7, [hole1], -34, -3, -90, -64), COL.frame, frame); part(ext(poly([[12, -230], [42, -230], [33, -170], [28.3, -90], [14.3, -90], [14.3, -150]]), -34, -21), COL.frame, frame); part(ext(poly([[14.3, -64], [28.3, -64], [28.3, -50], [25, -45.4], [14.3, -45.4]]), -34, -3), COL.frame, frame);
+  part(ext(poly([[8.4, -52.8], [28.3, -52.8], [27, -45.4], [8.4, -45.4]]), -3, 5), COL.frame, frame); part(lathe('y', [[G.R10 + 0.15, G.guide[1]], [8.6, G.guide[1]], [8.6, G.guide[0]], [G.R10 + 0.15, G.guide[0]], [G.R10 + 0.15, G.guide[1]]]), COL.frame, frame);
+  const top = [...Array(17)].map((_, i) => [14 * Math.cos(i * PI / 16), 14 * Math.sin(i * PI / 16)]); part(ext(poly([...top, [-15, -80], [-42, -128], [-42, -148], [-30, -190], [-36, -230], [14.2, -230], [14.2, 0]], [[0, 0, G.R8 + 0.15]]), G.bearB[1], G.bearB[0]), COL.frame, frame); part(cylZ(9, G.bearB[0], G.stud[0] - 0.05, ...G.wheel), COL.frame, frame); part(cylZ(G.RW, G.stud[0] - 0.05, G.stud[1] + 0.05, ...G.wheel), COL.steel, frame, 0); part(cylZ(8, G.stud[1] + 0.05, 8.5, ...G.wheel), COL.steel, frame);
+  part(cylZ(5, G.bearB[0], 1.6, ...G.pivot), COL.frame, frame); part(cylZ(G.RP, 1.6, 11, ...G.pivot), COL.steel, frame, 0); part(ext(poly([[-236, -14], [-188, -14], [-188, -2.4], [46, -2.4], [46, 40], [-236, 40]]), 0, 13).rotateX(-PI / 2).translate(0, -243, 0), COL.frame, frame);
+  part(ext(ring(0, 0, G.R8 + 0.15, 9), G.seat, G.bearF[1]), COL.frame, front); part(box(-5, 5, 8.6, 56, 43.5, 53), COL.frame, front); part(box(-5, 5, 48, 56, -34, 43.5), COL.frame, front); part(box(-5, 5, 13.5, 48, -34, -25.5), COL.frame, frame); front.children.forEach(m => glass(m, 0.35));
+  part(post(...G.gov.extra, [hole7], -33, 9, -9, 9), COL.added, added); part(box(G.gov.extra[1], -10, -6, 6, -40, -34.1), COL.added, added); part(box(G.gov.extra[0], G.gov.extra[1], -9, 9, -40, -33), COL.added, added); }
+// scale of hand 16, added: speeds from the closed form and one constant
+const LEAN = Math.atan2(G.tip[1] - G.pivot[1], G.tip[0] - G.pivot[0]), tipR = hyp(G.tip[0] - G.pivot[0], G.tip[1] - G.pivot[1]);
+{ const [px, py] = G.pivot, at = (r, a) => [px + r * Math.cos(a), py + r * Math.sin(a)], a0 = LEAN - 24 * RAD, a1 = LEAN + 12 * RAD, arc = r => [...Array(25)].map((_, i) => at(r, a0 + (a1 - a0) * i / 24)); part(ext(poly([...arc(50), ...arc(82).reverse()]), 0, 1.6), COL.added, scale); part(box(46, 60, -243, -232, -6, 0), COL.added, scale);
+  const text = (s, x, y, h) => { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 256; c.height = 96; k.font = '600 84px Barlow,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#0b2b31'; k.fillText(s, 128, 52); const m = new THREE.Mesh(new THREE.PlaneGeometry(h * 256 / 96, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); m.position.set(x, y, 1.8); m.userData.open = true; scale.add(m); };
+  for (let v = 400; v <= 2200; v += 200) { const a = LEAN + handAt(v / SCALE), big = v % 400 === 0, m = part(box(tipR + 1, tipR + (big ? 7 : 4), -0.3, 0.3, 1.6, 1.8), COL.ink, scale, 0); m.position.set(px, py, 0); m.rotation.z = a; if (big) text(String(v), ...at(tipR + 14, a), 5.5); } }
+
+/* ---------- contact dials ---------- */
+// both tooth forms at the pitch point, in the plane of t (to the right) and n (up). A is dark in the dial, B is grey
+const toothDial = (q, RA, RB, b, half, sA) => {
+  const p = q.p * M, side = (R, c, h) => [...Array(7)].flatMap((_, i) => { const k = c + (i - 3) * p, H = [-1.12, -0.5, 0.2, 0.9].map(v => v * p / PI), at = (d, g) => { const w = g * halfTooth(d, R, p, b, AL); if (R === Infinity) return [k + w, d]; const a = k / R + w / (R + d); return [(R + d) * Math.sin(a), (R + d) * Math.cos(a) - R]; }; return [...H.map(d => at(d, -1)), ...H.reverse().map(d => at(d, 1))]; }).concat([[3 * p, -3 * p], [-3 * p, -3 * p]]);
+  return { half, mid: () => [0, 0], shapes: s => { let a = sA(s) * M; a -= p * Math.round(a / p); const e = q.of(s).e * M, dn = q.of(s).dn * M; return [[side(RA, a), 'ink'], [side(RB, a + e + p / 2).map(([x, y]) => [x, dn - y]), 'grey']]; }, pt: r => { const d = [r.x - q.P[0], r.y - q.P[1], r.z - q.P[2]]; return [along(d, q.t) * M, along(d, q.n) * M]; } };
+};
+const worm = (T, W, sA) => toothDial(Object.assign(Object.create(T), { of: () => T }), Infinity, W, 0.1, 3.6, sA), LP = LEAD / TAU * mm, mB = BEVEL(-1), up5 = [0, -G.y1 / AXIS, -G.z1 / AXIS], flat8 = [[0, 0, 1], [0, 1, 0]];
+const out = b => { const y = b.y, z = b.z, D = hyp(y, z) || 1; return [[1, 0, 0], [0, y / D, z / D]]; };      // along the shaft, and away from it: these axes turn with the governor
+
+/* ---------- history ---------- */
+const GOLD = '#d99a00', BLUE = '#3d9ad1', m4 = new THREE.Matrix4(), vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), lost = s => s.mean.d > G.faceR, slipOf = s => 1 - s.mean.gov / (KNEE * Math.max(1, s.mean.rpm1)), SPAN = 4;
+const rate = s => { const h = s.log, n = h.length; return n > 20 ? h[n - 1][4] - h[n - 21][4] : 9; };      // change of the place of roller 9 in 0.1 s, mm
+
+boot({
+  sliders: {
+    rpm: { label: 'Speed of shaft 1', min: 0, max: 2800, step: 10, show: v => v + ' rpm' },
+    clr: { label: 'Clearance in the joints', min: 0.01, max: 0.15, step: 0.01, show: v => v.toFixed(2) + ' mm' },
+    mu: { label: 'Friction in bearings and teeth', min: 0, max: 0.3, step: 0.01, show: v => 'μ ' + v.toFixed(2) },
+    grip: { label: 'Friction of 2 on 5 and 8 on 9', min: 0.1, max: 0.5, step: 0.01, show: v => 'μ ' + v.toFixed(2) },
+  },
+  toggles: {
+    added: { on: 'Stops and second bearing fitted', off: 'As drawn: no stops, one bearing', added: true, restart: true },
+    swing: { on: 'Speed rises and falls', off: 'Speed is steady' },
+  },
+  ended: lost, rest: 0.25,      // wheel 15 only pushes shaft 10 down, so nothing brings roller 9 back
+  presets: {
+    swing: { label: 'Speed rises and falls, 780 to 1620 rpm', play: 3, rpm: 1200, clr: 0.02, mu: 0.1, grip: 0.3, added: true, swing: true },
+    steady: { label: 'Steady, 1200 rpm', play: 2, rpm: 1200, clr: 0.02, mu: 0.1, grip: 0.3, added: true, swing: false },
+    drawn: { label: 'As drawn: shaft 1 slides out of place', play: 2, rpm: 1200, clr: 0.02, mu: 0.1, grip: 0.3, added: false, swing: false },
+    reverse: { label: 'Reversed: roller 9 runs off gears 8', play: 2, rpm: 1200, clr: 0.02, mu: 0.1, grip: 0.3, added: true, swing: false, dir: -1 },
+    slow: { label: 'Too slow, 150 rpm: no reading', play: 4, rpm: 150, clr: 0.02, mu: 0.1, grip: 0.3, added: true, swing: false },
+    fast: { label: 'Too fast, 2700 rpm: roller 9 runs off', play: 3, rpm: 2700, clr: 0.02, mu: 0.1, grip: 0.3, added: true, swing: false },
+    worn: { label: 'Worn joints, 0.10 mm: wrong reading', play: 3, rpm: 1200, clr: 0.1, mu: 0.1, grip: 0.3, added: true, swing: false },
+    oil: { label: 'Oil on both drives: roller 9 runs off', play: 3, rpm: 1200, clr: 0.02, mu: 0.1, grip: 0.1, added: true, swing: false },
+  },
+  views: {
+    drawn: ['As drawn', 0, 0],
+    persp: ['Perspective', 0.42, 0.2],
+    gears: ['Gears 8', 1.12, 0.3, 2.6, [2, -22, 4]],
+    gov: ['Governor', 0.3, 0.25, 2.3, [-150, -14, 0]],
+  },
+  home: [-81, -99, 0], span: [334, 350],
+  contacts: {
+    cone: { name: '5 on 2', recs: ['cone0', 'cone1', 'cone2'], dial: { flat: 1, axes: [[1, 0, 0], up5] } },
+    ball: { name: 'Arm on ball 6', recs: ['e0LA', 'e1LA'], dial: { pin: 1, clr: s => s.p.clr / 2, axes: s => out(s.ballA) } },
+    mb: { name: '7 on rear 8', recs: ['mb0', 'mb1', 'mb2', 'mb3'], dial: toothDial(Object.assign(Object.create(mB), { of: s => s.mB }), mB.rA * M / Math.cos(D7), mB.rB * M / Math.sin(D7), 0.25, 1.7, s => mB.rA * s.shaft7.spin) },
+    rollB: { name: 'Rear 8 on 9', recs: ['rollB'], off: s => s.C.rollB.off && 'off the face', dial: { flat: 1, axes: flat8 } },
+    rollF: { name: 'Front 8 on 9', recs: ['rollF'], off: s => s.C.rollF.off && 'off the face', dial: { flat: 1, axes: flat8 } },
+    guide: { name: 'Shaft 10 in guide', recs: ['g0'], dial: { pin: 1, clr: s => s.p.clr, axes: [[1, 0, 0], [0, 0, -1]] } },
+    m12: { name: 'Worm 12 on 15', recs: ['m120', 'm121', 'm122', 'm123'], dial: worm(T12, W15, s => LP * s.shaft10.spin) },
+    m13: { name: 'Worm 13 on 14', recs: ['m130', 'm131', 'm132', 'm133'], dial: worm(T13, W14, s => LP * s.shaft1.spin) },
+  },
+  solids: { ...B3, frame, front, added, scale },
+  tags: [
+    ['1', () => [[-128, G.y1 + 5, G.z1], 0, -10]], ['2', () => [[-183, -132, G.z1 + 20], -26, 0]], ['3', s => [[(s.ballA.x + s.ballB.x) / 2 * M, 0, 10], 16, -14]], ['4', () => [[-112, 10, 6], 6, -16]], ['5', s => [[s.wheel5.x * M - 6, 19, 0], -14, -14]], ['6', s => [[s.ballA.x * M, s.ballA.y * M, s.ballA.z * M], 12, -12]],
+    ['7', () => [[-40, 13, 0], -12, -14]], ['8', () => [[34, 28, -12], 12, -14]], ['9', s => [[10, -s.measure().d, 0], 10, 0]], ['10', () => [[4, -96, 0], 10, 4]], ['11', (s, v) => flatOn(v) ? null : [[24, 24, 28], 18, -8]], ['12', s => [[8, -140 + G.roller.d - s.measure().d, 0], 12, 0]],
+    ['13', () => [[-29, G.y1 + 9, G.z1 + 4], -4, -12]], ['14', () => [[-78, -112, -14], -20, -8]], ['15', () => [[-48, -120, 4], -14, 12]], ['16', s => { const a = LEAN + s.hand.spin; return [[G.pivot[0] + 44 * Math.cos(a), G.pivot[1] + 44 * Math.sin(a), 6], 0, -18]; }],
+  ],
+  readouts: [
+    ['Speed of shaft 1', s => fix(s.mean.rpm1, 0) + ' rpm'], ['Hand 16 shows', s => lost(s) ? 'nothing' : fix(s.mean.read, 0) + ' rpm'], ['Speed of the governor', s => fix(s.mean.gov, 0) + ' rpm'], ['Slip of wheel 5 on disk 2', s => s.mean.rpm1 < 5 ? 'stopped' : fix(Math.max(0, slipOf(s)) * 100, 0) + ' %'], ['Roller 9 below the axis of 8', s => fix(s.mean.d, 1) + ' mm'], ['Torque that shaft 1 needs', s => fix(s.mean.torque * 1e3, 0) + ' N·mm'],
+  ],
+  make: q => { const s = new Sim({ dir: q.dir, added: q.added, clr: q.clr * mm, mu: q.mu, grip: q.grip, rpm: q.rpm, swing: q.swing ? 420 : 0 }); s.mean = { rpm1: 0, gov: 0, read: 0, d: G.roller.d, torque: 0 }; return s; },
+  live: (s, q) => { s.p.rpm = q.rpm; s.p.clr = q.clr * mm; s.p.mu = q.mu; s.p.grip = q.grip; s.p.swing = q.swing ? Math.min(420, q.rpm) : 0; },
+  clear: s => { s.log = []; },
+  sample: s => { const h = s.log, n = h.length; if (n && s.t - h[n - 1][0] < 0.005) return; const m = s.measure(); h.push([s.t, m.rpm1, readingAt(m.hand), m.gov, m.d]); if (n > 1600) h.shift(); },
+  means: { rpm1: s => s.p.dir * s.shaft1.spinRate() * 60 / TAU, gov: s => -s.p.dir * s.shaft7.spinRate() * 60 / TAU, read: s => readingAt(s.hand.spin), d: s => s.measure().d, torque: s => s.p.dir * s.shaft1.motor },
+  state: s => {
+    const m = s.mean; if (Math.abs(s.shaft1.x - s.shaft1.x0) * M > 3) return [lost(s) ? 'Shaft 1 has slid to the left. The governor stands still, and roller 9 fell on its guide' : 'Nothing stops shaft 1 along its axis. Disk 2 slides away from wheel 5', true];
+    if (lost(s)) return [s.p.dir < 0 ? 'Reversed, both motions push roller 9 the same way. It ran off gears 8' : 'Roller 9 left gears 8 and lies on its guide. Hand 16 shows nothing', true];
+    if (s.p.dir < 0) return ['Reversed: nothing brings roller 9 back to balance', true]; if (m.rpm1 < 5) return ['Shaft 1 stands still. Hand 16 has no zero: it stays where roller 9 stopped', false];
+    if (slipOf(s) < 0.015) return ['Disk 2 drives wheel 5 without slip. Governor and hand 16 do not see the speed', false]; const r = rate(s); return [Math.abs(r) < 0.12 ? 'Balance: roller 9 lifts shaft 10 as fast as wheel 15 lowers it' : r > 0 ? 'Shaft 1 is faster: wheel 15 lowers shaft 10, hand 16 rises' : 'Shaft 1 is slower: roller 9 lifts shaft 10, hand 16 falls', false];
+  },
+  draw(s, v) {
+    for (const k in B3) pose(B3[k], s[k]); const f = flatOn(v); B3.gearF.visible = front.visible = !f; [...collar1, ...collar7, collar8, added].forEach(m => m.visible = s.p.added);
+    const a = s.ballA, b = s.ballB; for (const [g, z, len] of coils) { const p = a.at([0, 0, z * mm]), q = b.at([0, 0, z * mm]); vy.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); const L = vy.length(); vy.normalize(); vz.set(a.az * vy.y - a.ay * vy.z, a.ax * vy.z - a.az * vy.x, a.ay * vy.x - a.ax * vy.y).normalize(); vx.crossVectors(vy, vz); g.matrix.makeBasis(vx, vy, vz).setPosition(q[0] * M, q[1] * M, q[2] * M); len(L * M); }
+  },
+  plots: [s => {
+    const h = s.log, t = s.t, t0 = Math.max(0, t - SPAN), T = []; for (let i = Math.ceil(t0); i <= t0 + SPAN; i++) T.push(i); const [g, X, Y] = axes($('p1'), t0, t0 + SPAN, T, 0, 2800, [0, 700, 1400, 2100, 2800], v => v + ' s', v => String(v), 'Time'); const q = h.filter(p => p[0] >= t0);
+    curve(g, X, Y, q.map(p => [p[0], p[1]]), mute); curve(g, X, Y, q.map(p => [p[0], p[3]]), BLUE); curve(g, X, Y, q.filter(p => p[4] < G.faceR).map(p => [p[0], p[2]]), GOLD); g.restore();
+  }, s => {
+    const [g, X, Y] = axes($('p2'), 0, 2800, [0, 700, 1400, 2100, 2800], 0, 2800, [0, 700, 1400, 2100, 2800], v => String(v), v => String(v), 'Speed of shaft 1, rpm'), top = topSpeed(s.p.f3) * 60 / TAU; curve(g, X, Y, [[0, 0], [2800, 2800]], mute); curve(g, X, Y, [[0, 0], [top / KNEE, top], [2800, top]], mute);
+    const q = s.log.filter((p, i) => i % 2 === 0); dots(g, X, Y, q.map(p => [p[1], p[3]]), BLUE); dots(g, X, Y, q.filter(p => p[4] < G.faceR).map(p => [p[1], p[2]]), GOLD); g.restore();
+  }],
+});
+function flatOn(v) { return v.dir.z > 0.998; }      // straight at the plate: the front gear 8 is taken away, as in the drawing
+}
+</script></body></html>

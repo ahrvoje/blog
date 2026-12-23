@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism 1228: Link-gear mechanism for tracing cranioids</title>
+<meta name="claude:search" content="Interactive 3D model of mechanism 1228 by Artobolevsky, a link-gear mechanism for tracing cranioids. A crank turns a slotted link through a slider, and a second slider in the same slot draws the curve. Contact dynamics drive every part except the turning of link 1.">
+<style>
+/* machine-enamel palette: petrol stage, ivory casting, one colour per link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2227);--ink:light-dark(#0f2b31,#e9f1ef);--mute:light-dark(#4d666b,#9fb8b9);--line:light-dark(#c9d5d4,#29474d);--field:light-dark(#e4eeec,#12333a);--stage:#17505a;--red:#e5482d;--hot:light-dark(#d01464,#ff5c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:600;text-wrap:balance}h2{font-size:24px}p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+</head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(760px,96vh)}
+#stage{position:relative;background:var(--stage);color:#fff;min-height:430px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#stage h1{position:relative;margin:18px 20px 9px;font-size:clamp(24px,3vw,34px);pointer-events:none;z-index:2;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-weight:600;font-size:17px;font-style:italic;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.views{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:#0e3a42;border-color:#4a8089;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#0f2b31}
+#state{position:relative;width:fit-content;margin-left:20px;z-index:2;padding:5px 11px;border-radius:5px;background:#0e3a42;font-weight:500;max-width:calc(100% - 40px)}
+#state.bad{background:#fff;color:#a3112f}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;padding:0 10px}
+.panel label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.panel output{font-variant-numeric:tabular-nums}
+.added{color:var(--mute);font-size:14px;margin-top:-6px}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--red)}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;border-top:1px solid var(--line);padding-top:12px}
+.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top{display:block}#stage{height:max(430px,58vh)}}
+@media(max-width:520px){#stage{height:max(500px,66vh)}#stage h1{font-size:22px}}
+@media(max-width:860px) and (max-height:500px){#stage{height:80vh;min-height:0}}
+</style>
+<div class="top">
+<section id="stage" aria-label="3D view of the mechanism"><h1>Mechanism 1228: Link-gear mechanism for tracing cranioids</h1><div id="state" role="status">Loading 3D view…</div>
+<div class="views" id="views"></div></section>
+<section class="panel" id="panel" aria-label="Controls">
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Reassemble</button><button id="dir">Reverse</button></div>
+<select id="preset" aria-label="Preset"></select>
+<p class="added" id="note">Violet parts are added or changed.</p>
+<dl id="read"></dl>
+</section></div>
+<style>
+.band{padding:30px max(20px,calc((100% - 1240px)/2)) 34px}.tint{background:var(--field)}
+.band>p{margin-top:8px}
+#dials{display:grid;grid-template-columns:repeat(var(--dials,8),minmax(0,1fr));gap:18px 12px;margin-top:20px}
+#dials figure{margin:0;text-align:center}#dials canvas{width:100%;aspect-ratio:1;display:block}
+#dials b{display:block;font-weight:600;line-height:1.2;text-wrap:balance}#dials span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.plot canvas{width:100%;height:270px;display:block;margin-top:10px}.two p{margin-top:8px}
+@media(max-width:1100px){#dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#dials{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}#dials b,#dials span{font-size:14px}}
+@media(max-width:640px){.views{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:4px 16px}.views button{flex:none}}
+</style>
+<section class="band tint"><h2>Contacts, gaps magnified</h2><p>Each dial shows one contact. An arrow shows the mean force.</p><div id="dials"></div></section>
+<section class="band two">
+<div class="plot"><h2>The cranioid</h2><p>Orange dots: point A or A' in the last turn. Plain line: the equation, with the correct sign for each branch.</p><canvas id="p1" role="img" aria-label="Path of the tracing point in the plane of the mechanism"></canvas></div>
+<div class="plot"><h2>How fast link 2 turns</h2><p>Gold dots: speed of link 2 divided by the speed of link 1. Plain line: the same without play.</p><canvas id="p2" role="img" aria-label="Speed ratio of link 2 and link 1 against the direction of F from C"></canvas></div></section>
+<section class="band tint two">
+<div><h2>What the caption leaves out</h2><p><b>As drawn, link 1 cannot make a full turn.</b> The support carries both axes, C and E, from behind. But link 1 lies in front of link 2, so axis C must pass through the plane of link 2. Link 2 meets it at φ = 15° and at 165°. Point A then draws only the left side of branch a. The other order fails too, because link 1 would meet axis E. I hold axis C from the front with a violet stand. Then link 1 turns fully in both directions. At 20 rpm, A stays within 1.1 mm of the equation.</p>
+<p><b>Link 4 does not fit into position 4'.</b> Sliders 3 and 5 share one slot, and each is 24 mm long. In position 4' their centres are only 17 to 23 mm apart. At φ = 0 and at 180° there is a second conflict. A' then lies between C and F, so a straight link 4 must cut through pin F. The straight link is free only from φ = 46° to 134°. The drawing hides both conflicts, because it shows link 4' about 70 mm long and link 4 only 59 mm. I made the sliders 12 mm long and gave link 4 a bow. Without either change, branch b fails. With both, A' stays within 0.4 mm of the equation, also in the small loop at E.</p>
+<p><b>The caption needs three corrections.</b> The equation gives branch a only. For branch b, the last term needs a minus. EA' cannot be equal to CF, because EA' changes from −7 to 86 mm. The condition must be DA' = AD = CF. And CF > CE, which means more than 46.3 mm, is not enough. Link 4 must also reach the slot at φ = 90°. With CD as drawn, that needs CF above 47.5 mm. With 47 mm the mechanism jams.</p>
+<p><b>Link 2 swings round quickly, so the tracing must be slow.</b> When F passes between C and E and comes close to E, link 2 turns 5.5 times as fast as link 1. On the far side it turns only 0.55 times as fast. At 20 rpm this swing loads pin F with 69 N, at 30 rpm with 131 N. After the swing, link 2 knocks to and fro in its play, and point A draws small waves. The largest error is there. With 0.30 mm clearance it grows from 1.0 mm to more than 5 mm. A longer CF helps: with 62 mm, the load at 20 rpm falls to 35 N.</p></div>
+<div><h2>What is simulated</h2><p>Five rigid bodies move in the plane of the drawing: links 1, 2 and 4, and sliders 3 and 5. Only the speed of link 1 is imposed, by a drive that stalls at 10 N·m. Nothing tells the other parts where to go.</p>
+<p>Contacts with friction, computed every 20 µs, hold the five joints and keep both sliders in the slot. More contacts watch the places where parts can meet: axis C and link 2, pin F and link 4, slider 3 and slider 5. There are no joint constraints. The work of the drive equals the losses and the stored energy within 1.5 %. Half the step halves this difference and gives the same motion.</p>
+<p>Sizes come from the scan, 1 px = 1 mm. The caption demands AD = CF. The drawing shows 59 and 55.5 mm, so I used 56.5 mm for both. The drawing shows only that link 1 lies in front of link 2. The other layers and all thicknesses are mine. Link 2 reaches 234 mm from E, far below the base, so all links move in front of the base. The equation gives the plain lines. It moves no part.</p>
+<p>These values are assumed: the mechanism stands upright, the parts are steel, and friction is 0.1. The clearance is 0.05 mm in each joint and on each side of a slider. The parts weigh 0.26 kg together. The links do not bend, and the contacts are softer than real steel, so the forces of blows are estimates. Above 35 rpm the drive reaches its limit in each swing. At 60 rpm link 1 loses about 8 % of its speed there.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ---------- solver ----------
+// Planar rigid bodies with unilateral compliant contact. There are NO joint constraints here.
+// Kit part for flat mechanisms. A page adds: const G (all geometry), shapes derived from G, MASS, REC, class Sim extends Planar.
+const mm = 1e-3, RHO = 7.85e-6, TAU = 2 * Math.PI, RAD = Math.PI / 180, hyp = Math.hypot;
+const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], polar = (r, d) => [r * Math.cos(d * RAD), r * Math.sin(d * RAD)];
+const seg = (a, b) => { const x = a[0] * mm, y = a[1] * mm, e = (b[0] - a[0]) * mm, g = (b[1] - a[1]) * mm, L = hyp(e, g); return { x, y, e, g, L, nx: g / L, ny: -e / L }; };      // (nx, ny) points out of a shape traced anticlockwise
+// natural cubic spline x(y) through traced points, with the nearest point to a given centre
+class Profile {
+  constructor(tab) { const n = tab.length, y = this.y = tab.map(p => p[0] * mm), x = this.x = tab.map(p => p[1] * mm), m = this.m = new Array(n).fill(0); this.lo = y[0]; this.hi = y[n - 1];
+    for (let k = 0; k < 200; k++) for (let i = 1; i < n - 1; i++) { const a = y[i] - y[i - 1], b = y[i + 1] - y[i]; m[i] = (6 * ((x[i + 1] - x[i]) / b - (x[i] - x[i - 1]) / a) - a * m[i - 1] - b * m[i + 1]) / (2 * (a + b)); } }
+  eval(s) { const { x, y, m } = this; let i = 0; while (i < y.length - 2 && s > y[i + 1]) i++; const h = y[i + 1] - y[i], b = (s - y[i]) / h, a = 1 - b;
+    this.v = a * x[i] + b * x[i + 1] + ((a * a * a - a) * m[i] + (b * b * b - b) * m[i + 1]) * h * h / 6; this.d = (x[i + 1] - x[i]) / h + ((1 - 3 * a * a) * m[i] + (3 * b * b - 1) * m[i + 1]) * h / 6; this.dd = a * m[i] + b * m[i + 1]; return this.v; }
+  foot(cx, cy, s) { for (let k = 0; k < 6; k++) { this.eval(s); const e = this.v - cx, H = 1 + this.d * this.d + e * this.dd, st = Math.max(-0.01, Math.min(0.01, -(e * this.d + s - cy) / (H > 0.05 ? H : 1))); s = Math.max(this.lo, Math.min(this.hi, s + st)); if (Math.abs(st) < 1e-10) break; } this.eval(s); return this.s = s; }
+  seek(cx, cy) { let b = 0, q = 1e9; for (let i = 0; i <= 24; i++) { const s = this.lo + (this.hi - this.lo) * i / 24, e = (this.eval(s) - cx) ** 2 + (s - cy) ** 2; if (e < q) { q = e; b = s; } } return this.foot(cx, cy, b); }
+}
+const arc = (x, y, r, a, b, n = 24) => [...Array(n + 1)].map((_, i) => { const t = (a + (b - a) * i / n) * RAD; return [x + r * Math.cos(t), y + r * Math.sin(t)]; });
+const between = (c, r, p, q, n = 10) => { const a = Math.atan2(p[1] - c[1], p[0] - c[0]) / RAD; let b = Math.atan2(q[1] - c[1], q[0] - c[0]) / RAD; while (b < a) b += 360; return arc(...c, r, a, b, n); };      // anticlockwise round a ball from p to q
+const smooth = P => P.flatMap((p, i) => { const a = P[i - 1] || p, c = P[i + 1], d = P[i + 2] || c; return !c ? [p] : [0, 1, 2, 3].map(j => { const t = j / 4, f = k => 0.5 * (2 * p[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * p[k] + 4 * c[k] - d[k]) * t * t + (3 * p[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [f(0), f(1)]; }); });
+// closed contour of a part, anticlockwise, against round pins. "near" finds each place where the distance to the pin centre has a minimum below r: a pin in a recess can touch two walls
+class Outline {
+  constructor(pts) { const n = this.n = pts.length, A = pts.reduce((q, p, i) => { const b = pts[(i + 1) % n]; return q + p[0] * b[1] - b[0] * p[1]; }, 0); if (A <= 0) throw new Error('Outline: points must run anticlockwise'); this.s = pts.map((p, i) => seg(p, pts[(i + 1) % n])); this.d = new Float64Array(n); this.t = new Float64Array(n); this.hits = [0, 1, 2].map(() => ({ x: 0, y: 0, nx: 0, ny: 0, d: 0 }));
+    const X = pts.map(p => p[0]), Y = pts.map(p => p[1]); this.cx = (Math.min(...X) + Math.max(...X)) / 2 * mm; this.cy = (Math.min(...Y) + Math.max(...Y)) / 2 * mm; this.R = Math.max(...pts.map(p => hyp(p[0] * mm - this.cx, p[1] * mm - this.cy))); }
+  near(x, y, r) {                                                    // pin centre in part coordinates, metres. Returns the number of entries in hits
+    const { s, d, t, n, hits } = this, u = x - this.cx, v = y - this.cy, w = this.R + r; if (u * u + v * v > w * w) return 0; let k = 0;
+    for (let i = 0; i < n; i++) { const q = s[i], X = x - q.x, Y = y - q.y; let f = (X * q.e + Y * q.g) / (q.L * q.L); f = f < 0 ? 0 : f > 1 ? 1 : f; const a = X - f * q.e, b = Y - f * q.g; t[i] = f; d[i] = a * a + b * b; }
+    for (let i = 0; i < n && k < 3; i++) { if (d[i] >= r * r || d[i] >= d[i ? i - 1 : n - 1] || d[i] > d[i + 1 < n ? i + 1 : 0]) continue; const q = s[i], h = hits[k], a = x - q.x - t[i] * q.e, b = y - q.y - t[i] * q.g, D = Math.sqrt(d[i]); if (a * q.nx + b * q.ny < 0 || D < r - 1.5e-3) continue; h.x = q.x + t[i] * q.e; h.y = q.y + t[i] * q.g; h.nx = a / D; h.ny = b / D; h.d = D; k++; }      // the pin centre must lie outside, and not deep
+    return k;
+  }
+  depth(x, y, r) {                                                   // how deep a round pin lies in the part, metres; negative = free by that much. For tests and plots, not for contact
+    let q = 1e9, ins = false; for (const s of this.s) { const X = x - s.x, Y = y - s.y, f = Math.max(0, Math.min(1, (X * s.e + Y * s.g) / (s.L * s.L))), a = X - f * s.e, b = Y - f * s.g; q = Math.min(q, a * a + b * b); if ((s.y > y) !== (s.y + s.g > y) && X < Y * s.e / s.g) ins = !ins; } return r + (ins ? 1 : -1) * Math.sqrt(q);
+  }
+}
+// mass, centroid and inertia of plates and discs, summed
+const plate = (p, t) => { let A = 0, x = 0, y = 0, J = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length], c = a[0] * b[1] - b[0] * a[1]; A += c / 2; x += (a[0] + b[0]) * c / 6; y += (a[1] + b[1]) * c / 6; J += c * (a[0] * a[0] + a[0] * b[0] + b[0] * b[0] + a[1] * a[1] + a[1] * b[1] + b[1] * b[1]) / 12; }); x /= A; y /= A; const s = Math.sign(A) * t * RHO; return { m: A * s, x, y, I: (J - A * (x * x + y * y)) * s }; };
+const tube = (r, q, t) => { const m = Math.PI * (r * r - q * q) * t * RHO; return { m, x: 0, y: 0, I: m * (r * r + q * q) / 2 }; };
+const add = (a, b) => ({ m: a.m + b.m, x: a.x * a.m / (a.m + b.m), y: a.y * a.m / (a.m + b.m), I: a.I + b.I });      // b is centred on the origin, and a nearly so
+// In a run, a new clearance comes at 1 mm/s. In one step it would put all walls inside the parts, and the state is lost. Both numbers are fields of the simulation: a stored state must hold them
+const eased = S => { S.clr = S.clrGoal = S.p.clr; Object.defineProperty(S.p, 'clr', { enumerable: false, get: () => S.clr, set: v => { S.clrGoal = v; if (!S.steps) S.clr = v; } }); }, ease = S => { const e = S.clrGoal - S.clr, u = S.p.dt * mm; if (e) S.clr += e > u ? u : e < -u ? -u : e; };
+class Planar {
+  constructor(p, defaults) { this.p = Object.assign({ g: 9.81, k: 2e6, zeta: 0.35, dt: 2e-5, mu: 0.1, clr: 0.05e-3 }, defaults, p); this.bodies = []; this.C = {}; this.list = []; this.t = 0; this.steps = 0; this.maxPen = 0; this.ground = this.body('ground', 0, 0, 0, { m: 1, x: 0, y: 0, I: 1 }); this.bodies.length = 0; this.ground.im = this.ground.iI = 0; eased(this); }
+  add(...a) { const b = this.body(...a); if (b.id in this) throw new Error('body name is taken: ' + b.id); this.bodies.push(b); return this[b.id] = b; }      // a body that moves. Set iI = 0 and w for an imposed spin
+  rec(...names) { for (const k of names) { if (k in this.C) throw new Error('record name is taken: ' + k); this.list.push(this.C[k] = { n: 0, fx: 0, fy: 0, fz: 0, x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, nx: 0, ny: 1, nz: 0, xi: 0, gap: 1, live: false, key: 0 }); } }
+  step() {
+    ease(this); const p = this.p; for (const b of this.bodies) { b.fx = b.t = 0; b.fy = -p.g * b.m; } for (const c of this.list) { c.live = c.n > 0; c.n = c.fx = c.fy = 0; }
+    this.contacts(); for (const b of this.bodies) { b.vx += p.dt * b.fx * b.im; b.vy += p.dt * b.fy * b.im; b.w += p.dt * b.t * b.iI; b.x += p.dt * b.vx; b.y += p.dt * b.vy; b.a += p.dt * b.w; b.c = Math.cos(b.a); b.s = Math.sin(b.a); } this.t += p.dt; this.steps++;
+  }
+  body(id, x, y, a, q) { const b = { id, m: q.m, im: 1 / q.m, iI: 1 / (q.I * mm * mm), cx: q.x * mm, cy: q.y * mm, a, c: Math.cos(a), s: Math.sin(a), vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 }; b.x = x * mm + b.cx * b.c - b.cy * b.s; b.y = y * mm + b.cx * b.s + b.cy * b.c; return b; }
+  // Body b is pushed along the unit normal n, body a the other way. Friction sticks on a tangential spring, then slides at mu N.
+  hit(a, b, x, y, nx, ny, pen, c, k = this.p.k) {
+    const p = this.p, ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y;
+    const rx = b.vx - b.w * by - a.vx + a.w * ay, ry = b.vy + b.w * bx - a.vy - a.w * ax, vn = rx * nx + ry * ny, tx = -ny, ty = nx, vt = rx * tx + ry * ty;
+    const ca = ax * ny - ay * nx, cb = bx * ny - by * nx, da = ax * ty - ay * tx, db = bx * ty - by * tx;
+    const mn = 1 / (a.im + b.im + ca * ca * a.iI + cb * cb * b.iI), mt = 1 / (a.im + b.im + da * da * a.iI + db * db * b.iI);
+    const N = k * pen - 2 * p.zeta * Math.sqrt(k * mn) * vn; if (N <= 0) return;                         // surfaces push, never pull
+    const kt = 0.5 * k, lim = p.mu * N; if (!c.live) c.xi = 0; c.xi += vt * p.dt;
+    let T = -kt * c.xi - 2 * p.zeta * Math.sqrt(kt * mt) * vt; if (T > lim) { T = lim; c.xi = -T / kt; } else if (T < -lim) { T = -lim; c.xi = -T / kt; }
+    const fx = N * nx + T * tx, fy = N * ny + T * ty;
+    a.fx -= fx; a.fy -= fy; a.t -= ax * fy - ay * fx; b.fx += fx; b.fy += fy; b.t += bx * fy - by * fx;
+    c.n += N; c.fx += fx; c.fy += fy; c.x = x; c.y = y; c.nx = nx; c.ny = ny; if (pen > this.maxPen) { this.maxPen = pen; this.maxAt = c; }
+  }
+  X(b, x, y) { return b.x + (x - b.cx) * b.c - (y - b.cy) * b.s; }    // part coordinates (metres) to world
+  Y(b, x, y) { return b.y + (x - b.cx) * b.s + (y - b.cy) * b.c; }
+  pin(P, px, py, H, hx, hy, R, c) {                                  // round pin of P in round hole of H
+    px *= mm; py *= mm; hx *= mm; hy *= mm; R *= mm;
+    const qx = this.X(H, hx, hy), qy = this.Y(H, hx, hy), x = this.X(P, px, py) - qx, y = this.Y(P, px, py) - qy, d = Math.sqrt(x * x + y * y); c.ex = x; c.ey = y; c.gap = this.p.clr - d;
+    if (d > this.p.clr) this.hit(H, P, qx + x / d * R, qy + y / d * R, -x / d, -y / d, d - this.p.clr, c);
+  }
+}
+// Millimetres, read off the drawing at 1 px = 1 mm, after a turn of 0.5 degrees that sets axis Ey upright. Origin at the fixed axis E, x right, y up.
+const G = {
+  d: 46.3, b: 96.2, c: 56.5,                                           // EC, CD, and CF = AD. The scan shows CF = 55.5 and AD = 58.9, and the caption demands that they are equal
+  phi: 36.1,                                                           // angle of link 2 from axis Ey in the drawing, degrees, to the left
+  pin: 3.5, shaft: 4.5, eye: 7, eyeC: 8.4, eyeE: 9.5,                  // radius of pins A D F, of axes C and E, and of the bosses
+  w: 9, slot: 9, w2: 15, ends: [-94, 234], open: [-89.5, 227.5],       // width of links 1 and 4, of the slot, of link 2. Ends of link 2 and of its slot, from E
+  shoe: 12,                                                            // half length of sliders 3 and 5
+  add: { shoe: 6, bow: 25.5 },                                         // added: half length of shorter sliders; height of the bow of link 4
+  arch: 21.5, legs: 51.7, base: [-74, 74, -114.5, -94.5],              // support: radius of the arch round C, half width of the legs at the base, base
+  // layers, back to front. The drawing shows only that link 1 lies in front of link 2. z = 0 is the front of the support
+  z: { support: [-12, 0], hub2: [1.4, 3], floor2: [3, 5.4], wall2: [5.4, 11], slider: [5.8, 11], link4: [11.6, 15.6], link1: [16.2, 20.2], front: [21, 29] },
+};
+const deep = k => G.z[k][1] - G.z[k][0], half = G.slot / 2;
+const sum = (...q) => { let m = 0, x = 0, y = 0, I = 0; for (const p of q) { m += p.m; x += p.m * p.x; y += p.m * p.y; } x /= m; y /= m; for (const p of q) I += p.I + p.m * ((p.x - x) ** 2 + (p.y - y) ** 2); return { m, x, y, I }; };
+const at = (q, x, y = 0) => ({ ...q, x: q.x + x, y: q.y + y }), disc = (r, t, x = 0, y = 0) => at(tube(r, 0, t), x, y);
+const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const capsule = (x0, x1, r) => [...arc(x1 - r, 0, r, -90, 90, 20), ...arc(x0 + r, 0, r, 90, 270, 20)];
+// outlines, anticlockwise, each about its own joint, x along the link. They give contact, mass and picture
+const bar = (w, eyes) => {                                             // straight bar with round eyes [[x, r], ...]. The first and the last eye end it
+  const h = w / 2, low = [], n = eyes.length; eyes.forEach(([x, r], i) => { const a = Math.asin(h / r) / RAD; low.push(...(i === 0 ? arc(x, 0, r, 180, 360 - a, 20) : i === n - 1 ? arc(x, 0, r, 180 + a, 360, 20) : arc(x, 0, r, 180 + a, 360 - a, 16))); }); return [...low, ...low.slice(1, -1).reverse().map(([x, y]) => [x, -y])];
+};
+const bow = (L, w, r, s) => {                                          // bowed bar from eye (0, 0) to eye (L, 0), height s of its middle line
+  const k = (s * s - L * L / 4) / (2 * s), R = s - k, K = [L / 2, k], cut = (e, q, up) => { const D = hyp(e[0] - K[0], e[1] - K[1]), a = (D * D + r * r - q * q) / (2 * D), h = Math.sqrt(r * r - a * a) * up, ux = (K[0] - e[0]) / D, uy = (K[1] - e[1]) / D; return [e[0] + a * ux - h * uy, e[1] + a * uy + h * ux]; };
+  const o = [0, 0], e = [L, 0], out = R + w / 2, inn = R - w / 2, o1 = cut(o, out, -1), o2 = cut(o, inn, -1), e1 = cut(e, out, 1), e2 = cut(e, inn, 1), back = between(K, inn, e2, o2, 40).reverse(); return [...between(o, r, o1, o2, 24), ...back.slice(1, -1), ...between(e, r, e2, e1, 24), ...between(K, out, e1, o1, 40).slice(1, -1)];
+};
+const SHAPE = p => ({ link1: bar(G.w, [[0, G.eyeC], [p.c, G.eye], [G.b, G.eye]]), link4: p.bow ? bow(p.c, G.w, G.eye, G.add.bow) : bar(G.w, [[0, G.eye], [p.c, G.eye]]), link2: capsule(...G.ends, G.w2 / 2), slot2: capsule(...G.open, half), shoe: rect(-p.shoe, p.shoe, -half, half) });
+const MASS = (p, s) => { const hole = (x, t, r = G.pin) => at(tube(r, 0, -t), x), z = G.z, t1 = deep('link1'), t4 = deep('link4');
+  return {
+    l1: sum(plate(s.link1, t1), hole(p.c, t1), disc(G.shaft, p.front ? z.front[1] - z.link1[1] : z.link1[0] - z.support[0]), disc(G.pin, z.link1[0] - z.link4[0], G.b)),
+    l2: sum(plate(s.link2, deep('floor2') + deep('wall2')), plate(s.slot2, -deep('wall2')), tube(G.eyeE, G.shaft, deep('hub2')), hole(0, deep('floor2'), G.shaft)),
+    s3: sum(plate(s.shoe, deep('slider')), disc(G.pin, z.link1[1] - z.slider[1])), s5: sum(plate(s.shoe, deep('slider')), disc(G.pin, z.link4[1] - z.slider[1])),
+    l4: sum(plate(s.link4, t4), hole(0, t4), hole(p.c, t4)),
+  }; };
+
+// reference geometry without play, for the angle th of link 1. The start pose, the reference curves and the tests use it. It moves no part. null: link 4 does not reach the slot
+const ideal = (th, p) => { const e = [Math.cos(th), Math.sin(th)], C = [0, G.d], F = [p.c * e[0], G.d + p.c * e[1]], D = [G.b * e[0], G.d + G.b * e[1]], a = Math.atan2(F[1], F[0]), u = [Math.cos(a), Math.sin(a)], s = D[0] * u[0] + D[1] * u[1], h = u[0] * D[1] - u[1] * D[0], q = p.c * p.c - h * h; if (q < 0) return null; const rho = s + p.pos * Math.sqrt(q), A = [rho * u[0], rho * u[1]]; return { C, F, D, A, a, rho, EF: hyp(...F), a4: Math.atan2(A[1] - D[1], A[0] - D[0]) }; };
+// the equation of the caption. The sign of its last term is plus for branch a and minus for branch b. The caption prints the plus only
+const cranioid = (f, c, sign) => { const m = G.d / c, k = m * (G.b - c) / c, q = Math.sin(f) ** 2, u = 1 - m * m * q, v = 1 - k * k * q; return u < 0 || v < 0 ? NaN : G.d * Math.cos(f) + G.b * Math.sqrt(u) + sign * c * Math.sqrt(v); };
+const point = (f, p) => { const r = cranioid(f, p.c, p.pos); return [-r * Math.sin(f), r * Math.cos(f)]; };
+const miss = (x, y, f, p) => { let d = 1e9, g = f, w = 0.25; for (let k = 0; k < 7; k++) { let b = g; for (let i = -8; i <= 8; i++) { const q = point(g + i * w / 8, p), e = hyp(q[0] - x, q[1] - y); if (e < d) { d = e; b = g + i * w / 8; } } g = b; w /= 5; } return d; };      // distance of a point from the curve, mm. f: where to begin the search
+// free space in the reference pose, mm: between sliders 3 and 5, between pin F and link 4, between axis C and link 2
+const room = (th, p, out4) => { const q = ideal(th, p); if (!q) return null; const x = q.F[0] - q.D[0], y = q.F[1] - q.D[1], c = Math.cos(q.a4), s = Math.sin(q.a4); return { shoes: Math.abs(q.rho - q.EF) - 2 * p.shoe, pinF: -out4.depth((x * c + y * s) * mm, (-x * s + y * c) * mm, G.pin * mm) / mm, axisC: p.front ? 99 : Math.abs(G.d * Math.cos(q.a)) - G.w2 / 2 - G.shaft }; };
+
+class Sim extends Planar {
+  constructor(p) {
+    super(p, { rpm: 20, dir: 1, pos: 1, c: G.c, bow: false, shoe: G.shoe, front: true, tmax: 10 }); const S = this, P = S.p, H = S.shape = SHAPE(P), M = MASS(P, H); S.out4 = new Outline(H.link4);
+    // start: the angle of link 1 nearest to the drawing in which no part lies inside another. none: there is no such angle
+    const f0 = G.phi * RAD, m = G.d * Math.sin(f0), h0 = G.d * Math.cos(f0) + Math.sqrt(P.c * P.c - m * m), t0 = Math.atan2(h0 * Math.cos(f0) - G.d, -h0 * Math.sin(f0)), ok = t => { const r = room(t, P, S.out4); return r && Math.min(r.shoes, r.pinF, r.axisC) > 0.1; }; S.none = true; S.t0 = t0; for (let i = 0; i <= 720 && S.none; i++) { const t = t0 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.5 * RAD; if (ok(t)) { S.none = false; S.t0 = t; } }
+    const q = ideal(S.t0, P); S.add('l1', ...q.C, S.t0, M.l1); S.add('l2', 0, 0, q.a, M.l2); S.add('s3', ...q.F, q.a, M.s3); S.add('l4', ...q.D, q.a4, M.l4); S.add('s5', ...q.A, q.a, M.s5);
+    S.rec('C', 'E', 'F', 'D', 'A', 'axisC'); const recs = (id, n) => { const a = [...Array(n)].map((_, i) => id + i); S.rec(...a); return a.map(k => S.C[k]); }; S.g3 = recs('g', 4); S.g5 = recs('h', 4); S.f4 = recs('f', 3); S.ss = recs('s', 2); S.want = 0; S.motor = 0;
+  }
+  groove(b, recs) {                                                    // slider b in the slot of link 2: its four corners against the two walls. The slot ends are out of reach
+    const L = this.l2, w = half * mm, W = w + this.p.clr, h = this.p.shoe * mm; for (let i = 0; i < 4; i++) { const o = i & 2 ? 1 : -1, x = this.X(b, i & 1 ? h : -h, o * w), y = this.Y(b, i & 1 ? h : -h, o * w), v = -(x - L.x) * L.s + (y - L.y) * L.c + L.cy, d = o * v - W, c = recs[i]; c.gap = -d; if (d > 0) this.hit(L, b, x, y, o * L.s, -o * L.c, d, c); }
+  }
+  contacts() {
+    const S = this, C = S.C, F = S.ground, p = S.p, dt = p.dt, { l1, l2, l4, s3, s5 } = S, R = G.pin, r = R * mm;
+    S.pin(l1, 0, 0, F, 0, G.d, G.shaft, C.C); S.pin(F, 0, 0, l2, 0, 0, G.shaft, C.E); S.pin(s3, 0, 0, l1, p.c, 0, R, C.F); S.pin(l1, G.b, 0, l4, 0, 0, R, C.D); S.pin(s5, 0, 0, l4, p.c, 0, R, C.A); S.groove(s3, S.g3); S.groove(s5, S.g5);
+    { const dx = s3.x - l4.x, dy = s3.y - l4.y, n = S.out4.near(dx * l4.c + dy * l4.s + l4.cx, -dx * l4.s + dy * l4.c + l4.cy, r); for (let i = 0; i < n; i++) { const h = S.out4.hits[i], nx = h.nx * l4.c - h.ny * l4.s, ny = h.nx * l4.s + h.ny * l4.c; S.hit(l4, s3, s3.x - nx * r, s3.y - ny * r, nx, ny, r - h.d, S.f4[i]); } }      // pin F, which joins slider 3 to link 1 through the layer of link 4, against link 4
+    { const u = (s3.x - s5.x) * l2.c + (s3.y - s5.y) * l2.s, o = u > 0 ? 1 : -1, d = 2 * p.shoe * mm - o * u; S.ss[0].gap = S.ss[1].gap = -d; if (d > 0 && d < 5e-3) for (const i of [0, 1]) { const v = (i ? 1 : -1) * half * mm, x = (S.X(s3, -o * p.shoe * mm, v) + S.X(s5, o * p.shoe * mm, v)) / 2, y = (S.Y(s3, -o * p.shoe * mm, v) + S.Y(s5, o * p.shoe * mm, v)) / 2; S.hit(s5, s3, x, y, o * l2.c, o * l2.s, d, S.ss[i]); } }      // sliders 3 and 5, end to end
+    if (!p.front) { const dx = S.X(l1, 0, 0), dy = S.Y(l1, 0, 0), v = -(dx - l2.x) * l2.s + (dy - l2.y) * l2.c + l2.cy, o = v > 0 ? 1 : -1, d = (G.w2 / 2 + G.shaft) * mm - o * v; C.axisC.gap = -d; if (d > 0 && d < 3e-3) S.hit(l1, l2, dx + o * l2.s * G.shaft * mm, dy - o * l2.c * G.shaft * mm, o * l2.s, -o * l2.c, d, C.axisC); }      // as drawn: axis C comes from behind, through the plane of link 2
+    const goal = -p.dir * p.rpm * TAU / 60, up = Math.abs(goal) * dt / 0.2; S.want += Math.max(-up, Math.min(up, goal - S.want)); const q = (S.want - l1.w) / (l1.iI * dt) - l1.t; S.motor = Math.max(-p.tmax, Math.min(p.tmax, q)); l1.t += S.motor;      // the one imposed motion: speed of link 1, reached after 0.2 s. dir 1 is clockwise, as drawn. The drive stalls at tmax
+  }
+  step() { if (this.none) { this.t += this.p.dt; this.steps++; return; } super.step(); }      // parts that cannot be put together do not run
+  energy() { let e = 0; for (const b of this.bodies) e += b.m * ((b.vx * b.vx + b.vy * b.vy) / 2 + this.p.g * b.y) + b.w * b.w / b.iI / 2; return e; }
+  // read from the simulated bodies: joints in mm, angles in radians. phi as in the caption, from axis Ey to the left
+  at(b, x = 0, y = 0) { return [this.X(b, x * mm, y * mm) / mm, this.Y(b, x * mm, y * mm) / mm]; }
+  measure() { const S = this; return { C: S.at(S.l1), F: S.at(S.s3), D: S.at(S.l4), A: S.at(S.s5), th: S.l1.a, phi: S.l2.a - Math.PI / 2, ratio: S.l2.w / (S.l1.w || 1e-9), turns: (S.t0 - S.l1.a) / TAU }; }
+}
+// ---------- kit ----------
+// Shared by the pages of the series. Change it in the skill, not in a page. A page builds its meshes, then calls boot({...}) once.
+const $ = id => document.getElementById(id), M = 1000, PI = Math.PI, DEG = 180 / PI, stage = $('stage');
+const COL = { red: 0xe5482d, gold: 0xf4c542, blue: 0x7fd0ea, green: 0x9ccf8a, orange: 0xf0935a, indigo: 0x7f9be8, steel: 0xb9c4c8, spring: 0x8fa3a8, frame: 0xece6d6, added: 0xa78bfa, ink: 0x0b2b31, hot: 0xff3d8b };   // red is the input link
+const PLAY = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+
+/* ---------- 3D scene. Millimetres, z towards the reader ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 6000), lin = c => new THREE.Color(c).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a6a72, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4; scene.add(sun, sun.target);
+const inkMat = new THREE.LineBasicMaterial({ color: lin(COL.ink) });
+function part(geo, color, parent, edge = 32) {                         // mesh with ink edges; edge = 0 leaves them out
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: lin(color), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide }));
+  m.castShadow = m.receiveShadow = true; if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), inkMat)); parent.add(m); return m;
+}
+const glass = (m, o) => { Object.assign(m.material, { transparent: true, opacity: o, depthWrite: false }); m.castShadow = false; return m; };
+const turn = (g, axis) => axis === 'x' ? g.rotateZ(-PI / 2) : axis === 'z' ? g.rotateX(PI / 2) : g;                       // a solid made along y, laid along another axis
+const cyl = (axis, r, a, b, x = 0, y = 0, z = 0, r2 = r, n = 40) => { const g = new THREE.CylinderGeometry(r2, r, b - a, n); g.translate(0, (a + b) / 2, 0); turn(g, axis); g.translate(x, y, z); return g; };   // from a to b along the axis; r at a, r2 at b
+const cylZ = (r, a, b, x = 0, y = 0) => cyl('z', r, a, b, x, y);
+const box = (x0, x1, y0, y1, z0, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return g; };
+const ext = (s, z0, z1) => { const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, z0); return g; };
+const poly = (pts, holes = []) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); for (const [x, y, r] of holes) { const h = new THREE.Path(); h.absarc(x, y, r, 0, 2 * PI, true); s.holes.push(h); } return s; };
+const ring = (x, y, ri, ro) => poly([...Array(61)].map((_, i) => [x + ro * Math.cos(i * PI / 30), y + ro * Math.sin(i * PI / 30)]), [[x, y, ri]]);
+const lathe = (axis, pts, n = 64) => turn(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n), axis);   // pts: radius, position along the axis
+// helical spring as a swept wire along local y; the returned function sets its length each frame
+function coil(parent, R, wire, turns, col, hook) {
+  const N = turns * 24, K = 8, pos = new Float32Array((N + 1) * K * 3), idx = []; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * K + j, b = i * K + (j + 1) % K; idx.push(a, a + K, b, b, a + K, b + K); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(col), roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide })); m.castShadow = true; m.frustumCulled = false; m.userData.open = true; parent.add(m);
+  const ends = [1, -1].map(s => { const c = new THREE.CylinderGeometry(wire, wire, Math.hypot(R, hook), 10); c.translate(0, Math.hypot(R, hook) / 2, 0); c.rotateZ(-Math.atan2(R, hook)); if (s < 0) c.scale(1, -1, 1); return part(c, col, parent, 0); });
+  return len => { ends[1].position.y = len; for (let i = 0; i <= N; i++) { const a = i / 24 * 2 * PI, y = hook + wire + i / N * (len - 2 * hook - 2 * wire); for (let j = 0; j < K; j++) { const b = j / K * 2 * PI, r = R + wire * Math.cos(b), o = (i * K + j) * 3; pos[o] = r * Math.cos(a); pos[o + 1] = y + wire * Math.sin(b); pos[o + 2] = r * Math.sin(a); } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
+}
+
+/* ---------- canvas drawing ---------- */
+let ink, mute, line, hot; const probe = document.createElement('i'); document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }, theme = () => { ink = css('--ink'); mute = css('--mute'); line = css('--line'); hot = css('--hot'); }; theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function ctxOf(cv) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+function arrow2(g, x, y, fx, fy, U) {                                  // force arrow, length on a log scale
+  const F = Math.hypot(fx, fy); if (F < 0.05) return; const dx = fx / F, dy = -fy / F, len = Math.min(U * 0.6, U * 0.12 * Math.log2(1 + F)), X = x + dx * len, Y = y + dy * len;
+  g.strokeStyle = g.fillStyle = hot; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.moveTo(X + dx * 7, Y + dy * 7); g.lineTo(X - dy * 5, Y + dx * 5); g.lineTo(X + dy * 5, Y - dx * 5); g.fill();
+}
+function axes(cv, x0, x1, xt, lo, hi, ticks, fx, fy, name) {
+  const [g, w, h] = ctxOf(cv), l = 62, r = w - 12, t = 12, b = h - 42, X = v => l + (v - x0) / (x1 - x0) * (r - l), Y = v => b - (v - lo) / (hi - lo) * (b - t);
+  g.font = '14px Barlow,sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (const v of ticks) { g.strokeStyle = line; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(r, Y(v)); g.stroke(); g.fillStyle = mute; g.fillText(fy(v), l - 8, Y(v)); }
+  g.textAlign = 'center'; for (const v of xt) g.fillText(fx(v), Math.min(X(v), r - 8), b + 14); g.fillText(name, (l + r) / 2, b + 33); g.save(); g.beginPath(); g.rect(l, t - 6, r - l, b - t + 10); g.clip(); return [g, X, Y];
+}
+const curve = (g, X, Y, pts, col) => { g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); };
+const dots = (g, X, Y, pts, col) => { g.fillStyle = col; for (const p of pts) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 2.2, 0, 7); g.fill(); } };
+const fix = (v, n) => { const s = v.toFixed(n); return +s === 0 ? s.replace('-', '') : s; };      // no "-0.0"
+
+/* ---------- boot: one table for each kind of element, so that two lists cannot disagree ----------
+sliders  { id: { label, min, max, step, show: v => text } }        toggles  { id: { on, off, added, restart, sets } }     added: a violet part, listed first. sets: { on: {slider: v}, off: {slider: v} } for a button that only moves sliders; it is on when a slider is not at its off value, and presets leave it out
+presets  { key: { label, play, ...every slider, ...every toggle, dir } }      the first one runs at the start
+views    { key: [label, azimuth, elevation, zoom, [x, y, z]] }     home, span: point and [width, height] in mm that the camera shows
+ended    sim => true when nothing more happens in this run, rest: seconds to wait then, whole: keep the run from its start on the time slider
+contacts { id: { name, recs, off, dial } }     dial: { pin: 1, clr, axes } | { flat: 1, axes } | { half, mid, shapes, pt }
+solids   { name: group }     one entry for each body and one for the frame. The overlap test takes the drawn triangles from here
+tags     [[text, sim => [[x, y, z], dx, dy] or null]]              readouts [[label, sim => text]]
+make(set), live(sim, set), clear(), sample(sim), means { id: sim => value }, state(sim, on) => [text, bad], draw(sim), plots [fn, fn] */
+function boot(P) {
+  const need = (o, ks, w) => { for (const k of ks) if (o[k] === undefined) throw new Error(`${w}: "${k}" is missing`); };
+  need(P, ['make', 'live', 'clear', 'sample', 'means', 'sliders', 'toggles', 'presets', 'views', 'home', 'span', 'contacts', 'solids', 'tags', 'readouts', 'state', 'draw', 'plots'], 'boot');
+  const SL = Object.keys(P.sliders), TG = Object.keys(P.toggles), BY = TG.filter(k => P.toggles[k].sets), OWN = TG.filter(k => !BY.includes(k)), set = {}, hasDir = P.dir !== false; let sim;
+  for (const [k, p] of Object.entries(P.presets)) { need(p, ['label', 'play', ...SL, ...OWN], 'preset ' + k); for (const q in p) if (!['label', 'play', 'dir', ...SL, ...OWN].includes(q)) throw new Error(`preset ${k}: unknown "${q}"`); }
+
+  /* controls, built from the tables */
+  const el = (tag, at, txt, into, before) => { const e = document.createElement(tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; into.insertBefore(e, before || null); return e; };
+  const panel = $('panel'), note = $('note'), read = $('read'), added = TG.filter(k => P.toggles[k].added), plain = TG.filter(k => !P.toggles[k].added);
+  for (const [k, p] of Object.entries(P.presets)) el('option', { value: k }, p.label, $('preset')); el('option', { value: 'custom', hidden: '' }, 'Custom settings', $('preset'));
+  for (let i = 0; i < added.length; i += 2) { const row = added.length > 1 ? el('div', { class: 'row' }, '', panel, note) : 0; for (const k of added.slice(i, i + 2)) row ? el('button', { id: k }, '', row) : el('button', { id: k }, '', panel, note); }      // in pairs. Long labels take a line each
+  if (!note.textContent) note.remove();
+  for (let i = 0; i < plain.length; i += 2) { const row = el('div', { class: 'row' }, '', panel, read); for (const k of plain.slice(i, i + 2)) el('button', { id: k }, '', row); }
+  const say = {}; for (const k of TG) say[k] = faces($(k), [P.toggles[k].on, P.toggles[k].off]);
+  const slider = (id, label, a) => { const l = el('label', { for: id }, label + ' ', panel, read); el('output', { id: 'o_' + id }, '', l); el('input', { id, type: 'range', ...a }, '', l); };
+  SL.forEach((k, i) => { const s = P.sliders[k]; slider(k, s.label, { min: s.min, max: s.max, step: s.step }); if (!i) slider('play', 'Playback', { min: 0, max: PLAY.length - 1, step: 1 }); });
+  const outs = P.readouts.map(([label, f]) => { el('dt', {}, label, read); return [el('dd', {}, '', read), f]; });
+  const vw = $('views'); for (const k in P.views) el('button', { 'data-v': k }, P.views[k][0], vw); el('button', { id: 'zin', 'aria-label': 'Zoom in' }, '+', vw); el('button', { id: 'zout', 'aria-label': 'Zoom out' }, '−', vw); el('button', { id: 'bF', 'aria-pressed': false }, 'Forces', vw); el('button', { id: 'bL', 'aria-pressed': true }, 'Labels', vw);
+
+  /* settings */
+  function readUI() {
+    for (const k of SL) { set[k] = +$(k).value; $('o_' + k).value = P.sliders[k].show(set[k]); } set.play = PLAY[+$('play').value]; $('o_play').value = set.play === 1 ? 'real time' : '1/' + Math.round(1 / set.play) + ' speed';
+    for (const k of BY) { const o = P.toggles[k].sets.off; set[k] = Object.keys(o).some(q => set[q] !== o[q]); }
+    for (const k of TG) { $(k).setAttribute('aria-pressed', set[k]); say[k](set[k] ? P.toggles[k].on : P.toggles[k].off); } if (sim) P.live(sim, set);
+  }
+  function start() { sim = P.make(set); P.live(sim, set); P.clear(sim); accReset(); }
+  function preset(k) { const p = P.presets[k]; for (const q of SL) $(q).value = p[q]; $('play').value = p.play; for (const q of OWN) set[q] = !!p[q]; set.dir = p.dir || 1; sim = null; readUI(); start(); }
+  const custom = () => { $('preset').value = 'custom'; };
+  const time = timeline({ sim: () => sim, run, start, speed: () => set.play, ended: P.ended, rest: P.rest || 0, whole: P.whole, ui: () => [$('preset').value, set.dir, ...SL.map(k => $(k).value), ...OWN.map(k => set[k])], put: ([p, d, ...v]) => { $('preset').value = p; set.dir = d; SL.forEach(k => $(k).value = v.shift()); OWN.forEach(k => set[k] = v.shift()); readUI(); } });
+  $('preset').onchange = e => { if (P.presets[e.target.value]) { preset(e.target.value); time.play(true); } };
+  for (const k of SL) $(k).oninput = () => { custom(); readUI(); if (P.sliders[k].restart) start(); }; $('play').oninput = readUI;
+  for (const k of TG) $(k).onclick = () => { set[k] = !set[k]; const v = P.toggles[k].sets; if (v) for (const [q, x] of Object.entries(v[set[k] ? 'on' : 'off'])) $(q).value = x; custom(); readUI(); if (P.toggles[k].restart) start(); };
+  $('again').onclick = () => { start(); time.play(true); }; if (hasDir) $('dir').onclick = () => { set.dir = -set.dir; custom(); start(); }; else $('dir').remove();
+
+  /* camera. view.q, its attitude, is the only record of the rotation. There are no angles, so no angle can have a limit. view.dir points from the model to the camera */
+  const view = { q: new THREE.Quaternion(), zoom: 1, at: P.home, get dir() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.q); } }; let labels = true, forces = false;
+  sun.position.set(P.home[0] - 110, P.home[1] + 240, P.home[2] + 360); sun.target.position.set(...P.home); const half = Math.max(...P.span) * 0.62; Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 50, far: 1100 }); sun.shadow.camera.updateProjectionMatrix();
+  const title = stage.querySelector('h1');
+  function aim() {
+    const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    cam.aspect = w / h; const t = Math.tan(cam.fov * PI / 360), d = Math.max(P.span[0] / 2 / t / cam.aspect, P.span[1] / 2 / t) / view.zoom;
+    cam.quaternion.copy(view.q); cam.position.set(0, w < 520 ? (title.offsetTop + title.offsetHeight) * t * d / h : 0, d).applyQuaternion(view.q).add(new THREE.Vector3(...view.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();      // phone: lower by half the height of the title, so the model stands between the state text and the buttons
+  }
+  const ball = ([px, py]) => {                                          // the point under the pointer on a ball around the model. Outside the ball a sheet goes on without an edge
+    const b = stage.getBoundingClientRect(), c = new THREE.Vector3(...view.at).project(cam), R = 0.45 * Math.min(b.width, b.height), x = (px - b.left - (1 + c.x) / 2 * b.width) / R, y = (b.top + (1 - c.y) / 2 * b.height - py) / R, q = x * x + y * y; return new THREE.Vector3(x, y, q < 0.5 ? Math.sqrt(1 - q) : 0.5 / Math.sqrt(q)).normalize();
+  };
+  const markView = k => vw.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)), look = k => { let az, el; [, az, el, view.zoom = 1, view.at = P.home] = P.views[k]; view.q.setFromEuler(new THREE.Euler(-el, az, 0, 'YXZ')); markView(k); aim(); };
+  vw.querySelectorAll('[data-v]').forEach(b => b.onclick = () => look(b.dataset.v)); const zoom = f => { view.zoom = Math.min(8, Math.max(0.5, view.zoom * f)); aim(); }; $('zin').onclick = () => zoom(1.3); $('zout').onclick = () => zoom(1 / 1.3);
+  $('bF').onclick = e => { forces = !forces; e.target.setAttribute('aria-pressed', forces); }; $('bL').onclick = e => { labels = !labels; e.target.setAttribute('aria-pressed', labels); };
+  {
+    const cv = renderer.domElement, pts = new Map(); cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+    cv.addEventListener('pointermove', e => {
+      const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
+      if (pts.size === 1) { view.q.multiply(new THREE.Quaternion().setFromUnitVectors(ball(n), ball(o))).normalize(); markView(''); aim(); }
+      else { const q = [...pts.entries()].find(k => k[0] !== e.pointerId)[1], f = p => Math.hypot(p[0] - q[0], p[1] - q[1]); zoom(f(n) / Math.max(1, f(o))); }
+      pts.set(e.pointerId, n);
+    });
+    for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => pts.delete(e.pointerId));
+    cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.004)); } }, { passive: false });
+  }
+  { const o = new ResizeObserver(aim); o.observe(stage); o.observe(title); }
+
+  /* solver, with contact forces averaged over the frame */
+  let acc; const accReset = () => { acc = { n: 0, m: {}, c: {} }; for (const k in P.means) acc.m[k] = 0; for (const k in sim.C) acc.c[k] = { n: 0, fx: 0, fy: 0, fz: 0, on: 0 }; };
+  for (const id in P.contacts) need(P.contacts[id], ['name', 'recs', 'dial'], 'contact ' + id);
+  function run(n, all) {
+    const t0 = performance.now(), names = Object.keys(sim.C); accReset(); const A = names.map(k => acc.c[k]), C = names.map(k => sim.C[k]);
+    for (let i = 0; i < n; i++) {
+      sim.step(); acc.n++; for (const k in P.means) acc.m[k] += P.means[k](sim); for (let j = 0; j < C.length; j++) { const r = C[j]; if (r.n) { const a = A[j]; a.n += r.n; a.fx += r.fx; a.fy += r.fy; a.fz += r.fz || 0; a.on++; } }
+      if ((sim.steps & 15) === 0) P.sample(sim); if (!all && (i & 127) === 127 && performance.now() - t0 > 14) break;        // slow device: play slower, never skip physics
+    }
+    if (n) { for (const k in acc.m) acc.m[k] /= acc.n; sim.mean = acc.m; }
+  }
+  const total = id => { const s = { fx: 0, fy: 0, fz: 0, n: 0, on: false }, q = 1 / (acc.n || 1); for (const k of P.contacts[id].recs) { const a = acc.c[k]; if (!a) throw new Error(`contact ${id}: the solver has no record "${k}"`); s.fx += a.fx * q; s.fy += a.fy * q; s.fz += a.fz * q; s.n += a.n * q; if (a.on) s.on = true; } return s; };
+
+  /* stage: arrows and labels */
+  const arrows = {}, hotMat = new THREE.MeshBasicMaterial({ color: lin(COL.hot), depthTest: false, transparent: true }), v3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  for (const id in P.contacts) { const g = new THREE.Group(), sh = new THREE.CylinderGeometry(1, 1, 1, 12), co = new THREE.ConeGeometry(3, 7.5, 16); sh.translate(0, 0.5, 0); co.translate(0, 3.75, 0); g.add(new THREE.Mesh(sh, hotMat), new THREE.Mesh(co, hotMat)); g.children.forEach(m => m.renderOrder = 9); g.visible = false; scene.add(g); arrows[id] = g; }
+  const tags = P.tags.map(([text, at]) => [el('div', { class: 'tag' }, text, stage), at]);
+  function draw3D() {
+    P.draw(sim, view);
+    for (const id in arrows) {
+      const a = total(id), g = arrows[id], f = Math.hypot(a.fx, a.fy, a.fz), r = P.contacts[id].recs.map(k => sim.C[k]).find(q => q.n > 0); g.visible = forces && f > (P.minArrow || 0.3) && !!r; if (!g.visible) continue;
+      const len = 6 * Math.log2(1 + f / 2); g.position.set(r.x * M, r.y * M, P.contacts[id].z !== undefined ? P.contacts[id].z : r.z * M); v3.set(a.fx, a.fy, a.fz).normalize(); g.quaternion.setFromUnitVectors(up, v3); g.children[0].scale.y = len; g.children[1].position.y = len;
+    }
+    const placed = []; for (const [d, at] of tags) { const q = labels ? at(sim, view) : null; let show = !!q; if (q) { const far = view.zoom > 1.5 && Math.hypot(...q[0].map((v, i) => v - view.at[i])) > 0.5 * P.span[0] / view.zoom; v3.set(...q[0]).project(cam); const w = stage.clientWidth, h = stage.clientHeight, x = (v3.x + 1) / 2 * w + (q[1] || 0) - 5, y = (1 - v3.y) / 2 * h + (q[2] || 0) - 13; d.style.transform = `translate(${x}px,${y}px)`; show = !far && !(view.zoom > 1.5 && (x < 4 || x > w - 24 || y < 4 || y > h - 30)) && !head.some(e => x + 20 > e[0] && x < e[2] && y + 20 > e[1] && y < e[3]); const n = d.textContent.length * 10 + 4; if (show && placed.some(e => Math.min(x + n, e[2]) - Math.max(x, e[0]) > 2 && Math.min(y + 25, e[3]) - Math.max(y, e[1]) > 6)) show = false; if (show) placed.push([x, y, x + n, y + 25]); } d.style.display = show ? '' : 'none'; }      // labels under the title or the state text are left out, in a close view those of far parts too, and where parts meet those that would cover a label before them in the table
+    renderer.render(scene, cam);
+  }
+
+  /* dials */
+  const ids = Object.keys(P.contacts); $('dials').style.setProperty('--dials', Math.min(10, ids.length));
+  $('dials').innerHTML = ids.map(id => `<figure><canvas></canvas><b>${P.contacts[id].name.replace(/ (?=\w{1,2}( |$))/g, '\u00a0')}</b><span></span></figure>`).join('');
+  const XY = [[1, 0, 0], [0, 1, 0]], dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * (z || 0);
+  function drawDials() {
+    ids.forEach((id, i) => {
+      const fig = $('dials').children[i], c = P.contacts[id], D = c.dial, a = total(id), away = c.off && c.off(sim), [g, w] = ctxOf(fig.children[0]), o = w / 2, U = w * 0.42, th = w * 0.045, recs = c.recs.map(k => sim.C[k]), [ax, ay] = (typeof D.axes === 'function' ? D.axes(sim) : D.axes) || XY;
+      const fx = dot(ax, a.fx, a.fy, a.fz), fy = dot(ay, a.fx, a.fy, a.fz), r = recs.reduce((p, q) => q.gap < p.gap ? q : p), clip = () => { g.save(); g.beginPath(); g.arc(o, o, U + th, 0, 7); g.clip(); };
+      fig.children[2].textContent = away || (!a.on ? (D.flat ? 'open ' + (Math.max(0, r.gap) * M).toFixed(2) + ' mm' : D.pin ? 'floating' : 'clear') : a.n < 0.05 ? '<0.1 N' : a.n.toFixed(a.n < 10 ? 1 : 0) + ' N'); if (away) return;
+      if (D.pin) {                                                     // ring and pin, the clearance magnified
+        const q = D.clr(sim), ex = dot(ax, r.ex, r.ey, r.ez) / q, ey = dot(ay, r.ex, r.ey, r.ez) / q, k = Math.min(1, 1.12 / (Math.hypot(ex, ey) || 1)) * U * 0.34, x = o + ex * k, y = o - ey * k; g.lineWidth = th; g.strokeStyle = ink; g.beginPath(); g.arc(o, o, U + th / 2, 0, 7); g.stroke();
+        g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, U * 0.66, 0, 7); g.fill(); g.stroke(); if (a.on) { const t = Math.atan2(-ey, ex); g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(o, o, U + th / 2, t - 0.42, t + 0.42); g.stroke(); } arrow2(g, x, y, fx, fy, U);
+      } else if (D.flat) {                                             // dark part below, grey part above, turned to the contact direction; a gap of 0.1 mm shows as a fifth of the dial
+        const nx = dot(ax, r.nx, r.ny, r.nz), ny = dot(ay, r.nx, r.ny, r.nz), gap = Math.min(1.6, Math.max(0, r.gap) / 1e-4) * U * 0.2, y0 = U * 0.15; clip(); g.translate(o, o); g.rotate(Math.atan2(nx, ny)); g.fillStyle = ink; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, 0, 7); g.fill();
+        g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.rect(-2 * U, y0 - gap - 3 * U, 4 * U, 3 * U); g.fill(); g.stroke(); if (a.on) { g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, -PI / 2 - 0.1, -PI / 2 + 0.1); g.stroke(); } g.restore(); arrow2(g, o - nx * y0, o + ny * y0, fx, fy, U);
+      } else {                                                         // true outlines, enlarged. shapes: [[points, 'ink' or 'grey'], ...] in mm; pt: where a record lies in the same plane
+        const n = D.mid(sim), k = U / D.half, X = p => o + (p[0] - n[0]) * k, Y = p => o - (p[1] - n[1]) * k; clip(); g.strokeStyle = mute; g.lineWidth = 1.5;
+        for (const [pts, col] of D.shapes(sim)) { g.fillStyle = col === 'ink' ? ink : line; g.beginPath(); pts.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](X(p), Y(p))); g.closePath(); g.fill(); if (col !== 'ink') g.stroke(); }
+        g.fillStyle = hot; let f = null; for (const q of recs) if (q.n > 0) { const p = D.pt ? D.pt(q, sim) : [q.x * M, q.y * M], far = t => Math.hypot(t[0] - n[0], t[1] - n[1]); if (!f || far(p) < far(f)) f = p; g.beginPath(); g.arc(X(p), Y(p), th, 0, 7); g.fill(); } g.restore(); if (f && Math.hypot(f[0] - n[0], f[1] - n[1]) < D.half) arrow2(g, X(f), Y(f), fx, fy, U);
+      }
+    });
+  }
+
+  /* loop */
+  let last = 0, tick = 0, said = 0; const on = id => total(id);
+  const heads = () => [stage.querySelector('h1'), $('state')].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]); let head = heads();
+  function readouts() { const st = $('state'), now = performance.now(), [txt, bad] = P.state(sim, on); if (st.textContent !== txt && now - said > 220) { st.textContent = txt; st.className = bad ? 'bad' : ''; said = now; } for (const [e, f] of outs) e.textContent = f(sim); head = heads(); }
+  function render() { if (tick % 5 === 0) readouts(); draw3D(); drawDials(); if (tick % 3 === 0) P.plots.forEach(f => f(sim)); tick++; }
+  function loop(t) { const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; time.tick(dt); render(); if (!window.__hold) requestAnimationFrame(loop); }
+  const first = Object.keys(P.presets)[0]; $('preset').value = first; preset(first); time.play(!matchMedia('(prefers-reduced-motion:reduce)').matches); look(P.start || 'persp'); time.advance(1e-9);
+  window.__m = { P, set, cam, view, time, advance: time.advance, solids: P.solids, render() { tick = 0; said = -1e9; render(); }, get sim() { return sim; } };      // used by the tests only
+  requestAnimationFrame(loop);
+}
+// ---------- timeline ----------
+// The Run button, the time slider, and buttons of constant width. One text for all pages of the series. Change it in the skill, then run tools/sync.js.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.faces{display:inline-grid;place-items:center}.faces>span{grid-area:1/1;visibility:hidden}.faces>.on{visibility:visible}' }));
+// A button that shows one text of a list. All texts lie in one cell of a grid, so the button always has the width of the longest. Returns the function that chooses the text
+const faces = (b, texts) => { b.classList.add('faces'); b.replaceChildren(...texts.map(t => Object.assign(document.createElement('span'), { textContent: t }))); return t => { if (!texts.includes(t)) throw new Error('button text is not in its list: ' + t); for (const s of b.children) s.classList.toggle('on', s.textContent === t); }; };
+/* The slider goes back to a stored state and computes from there. It draws nothing that was not computed.
+sim()        the simulation: { p: { dt }, t, steps, ... }. All that a next step depends on is reachable from it. The restore test (tools/watch.js) fails when it is not
+run(n, all)  make n steps and average the forces over them. all: do not stop early on a slow device. n = 0 clears the averages
+start()      a new simulation with the settings of the panel          speed()  playback, model seconds for each second
+ui(), put(list)      the settings of the panel as a flat list, and back. Not the playback: it does not change the motion
+page(), back(o)      what the page keeps outside the simulation: traces, counters. Left out when there is nothing
+ended(sim), rest     nothing more happens in this run, and has not for "rest" seconds: the run stops, and the button says Replay. Left out when a run has no end
+whole        keep the run from its start. Without it, the slider covers the last 20 seconds of watching */
+function timeline(A) {
+  const N = 600, LONG = 48, fields = o => o !== null && typeof o === 'object';
+  // the complete state: each object that can be reached, with a copy of its values. A list of more than LONG objects is a trace or a curve: its entries never change, so only the list is copied, and only when it is new
+  let kept = new WeakMap(); const store = root => {
+    const all = new Map(), todo = [root];
+    while (todo.length) {
+      const o = todo.pop(); if (all.has(o)) continue; if (o.isObject3D || o.nodeType) throw new Error('the state holds a part of the drawing'); let c;
+      if (ArrayBuffer.isView(o)) c = o.slice(); else if (!Array.isArray(o)) { c = { ...o }; for (const k in c) if (fields(c[k])) todo.push(c[k]); }
+      else if (o.length > LONG && fields(o[0])) { const q = kept.get(o); c = q && q.length === o.length && q.every((v, i) => v === o[i]) ? q : o.slice(); kept.set(o, c); } else { c = o.slice(); for (const v of c) if (fields(v)) todo.push(v); }
+      all.set(o, c);
+    } return { root, all };
+  };
+  const restore = ({ all }) => { for (const [o, c] of all) if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; } else { for (const k in o) if (!(k in c)) o[k] = undefined; Object.assign(o, c); } };
+
+  const button = document.getElementById('run'), say = faces(button, ['Run', 'Pause', 'Replay']), label = document.createElement('label'), out = document.createElement('output'), bar = Object.assign(document.createElement('input'), { type: 'range', id: 'time', step: 1 }); label.append('Time ', out, bar); button.parentNode.after(label);
+  let sim = null, shots = [], at = 0, edge = 0, ui = '', on = false, gap = 1, still = null, end = null;      // steps: at is now, edge is the newest that was computed, end is where the run ended
+  const settings = () => JSON.stringify(A.ui()), over = () => end !== null && sim.steps >= end, picture = () => Math.max(1, Math.round(A.speed() / 60 / sim.p.dt));
+  const add = () => {
+    shots.push({ steps: sim.steps, ui, state: store({ sim, page: A.page ? A.page() : null }) }); if (shots.length <= N) return;
+    if (A.whole) { shots = shots.filter((q, i) => i % 2 === 0 || q.ui !== shots[i - 1].ui); gap = 2 * space(); } else shots.shift();
+  };
+  const cut = keep => { shots = shots.filter(keep); edge = at; end = end !== null && at >= end ? at : null; }, space = () => Math.max(gap, 2 * picture());
+  const show = () => { const t = sim.t.toFixed(3) + ' s'; say(over() ? 'Replay' : on ? 'Pause' : 'Run'); bar.min = shots[0].steps; bar.max = edge; bar.value = at; if (out.value !== t) { out.value = t; bar.setAttribute('aria-valuetext', t); } };
+  function mark() {                                                    // sees by itself that the page made a new simulation, that a setting changed, or that time went on
+    const s = A.sim(), u = settings(); if (s !== sim) { sim = s; shots = []; kept = new WeakMap(); at = edge = s.steps; still = end = null; gap = 1; ui = u; add(); }
+    if (u !== ui) { cut(q => q.steps < at); ui = u; add(); }                            // from here the future is another one
+    if (s.steps !== at) { if (s.steps <= edge && shots.some(q => q.steps > at && q.ui !== ui)) cut(q => q.steps <= at); at = s.steps; if (at > edge) { edge = at; if (at - shots[shots.length - 1].steps >= space()) add(); } }
+    if (A.ended && end === null && at === edge) { still = A.ended(s) ? still === null ? at : still : null; if (still !== null && (at - still) * s.p.dt >= A.rest) end = at; }
+    if (over()) on = false; show();
+  }
+  function advance(time) { mark(); A.run(Math.max(1, Math.round(time / sim.p.dt)), false); mark(); }
+  function seek(n) {
+    n = Math.max(shots[0].steps, Math.min(edge, Math.round(n))); let i = shots.length - 1; while (shots[i].steps > n) i--; const w = picture(); if (i && shots[i].steps > n - w && shots[i - 1].ui === shots[i].ui) i--;
+    const q = shots[i], m = n - q.steps; if (settings() !== q.ui) A.put(JSON.parse(q.ui)); restore(q.state); if (A.back) A.back(q.state.root.page); ui = q.ui; still = null; if (m > w) A.run(m - w, true); A.run(Math.min(m, w), true); at = n; show();      // the forces shown are the means over the last picture, as in a run
+  }
+  bar.oninput = () => { on = false; seek(+bar.value); };
+  bar.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); on = false; seek(at + d * picture()); } };      // one picture for each stroke
+  const play = v => { on = v; mark(); }; button.onclick = () => { if (over()) { A.start(); play(true); } else play(!on); };
+  return { play, advance, seek, tick: dt => { if (on) { if (end !== null) dt = Math.min(dt, (end - at) * sim.p.dt / A.speed()); advance(dt * A.speed()); } else mark(); }, ends: !!A.ended, get on() { return on; }, get over() { return over(); }, get range() { return [shots[0].steps, at, edge]; } };
+}
+// ---------- end of timeline ----------
+// ---------- page ----------
+/* ---------- parts. One group for each body, drawn about its own joint. z = 0 is the front of the support ---------- */
+const g3 = () => { const g = new THREE.Group(); scene.add(g); return g; }, B3 = {}; for (const k of ['l1', 'l2', 's3', 'l4', 's5']) B3[k] = g3();
+const frame = g3(), W = 0.4, Z = G.z, V = COL.added, plateOf = (pts, z, col, g, ...holes) => part(ext(poly(pts, holes), ...z), col, g), stud = (r, z0, z1, x, col, g, y = 0) => part(cylZ(r, z0, z1, x, y), col, g);      // W: drawn holes and the slot are wider, so that worn joints do not overlap in the picture
+const cutOut = (pts, inner) => { const s = poly(pts); s.holes.push(new THREE.Path([...inner].reverse().map(p => new THREE.Vector2(...p)))); return s; };
+function parts(s) {                                                    // all solids follow the settings of the run. Violet: added or changed
+  const p = s.p, H = s.shape, R = G.pin + W, S = G.shaft + W; for (const g of [...Object.values(B3), frame]) { g.traverse(m => m.geometry && m.geometry.dispose()); g.clear(); }
+  plateOf(H.link1, Z.link1, COL.red, B3.l1, [p.c, 0, R]); stud(G.pin, Z.link4[0] - 0.2, Z.link1[0], G.b, COL.steel, B3.l1); stud(G.pin, Z.link1[1], Z.link1[1] + 0.6, G.b, COL.steel, B3.l1);
+  stud(G.shaft, p.front ? Z.link1[1] : Z.support[0] - 2, p.front ? Z.front[1] + 2 : Z.link1[0], 0, COL.steel, B3.l1); part(box(-3.6, 3.6, -0.9, 0.9, ...(p.front ? [Z.front[1] + 2, Z.front[1] + 2.8] : [Z.link1[1], Z.link1[1] + 0.8])), COL.ink, B3.l1);      // axis C is fixed to link 1. The key on its end shows the turning
+  plateOf(H.link2, Z.floor2, COL.gold, B3.l2, [0, 0, S]); part(ext(cutOut(H.link2, capsule(G.open[0] - W, G.open[1] + W, half + W)), Z.floor2[1], Z.wall2[1]), COL.gold, B3.l2); part(ext(ring(0, 0, S, G.eyeE), Z.hub2[0], Z.hub2[1]), COL.gold, B3.l2);
+  for (const [k, col, top] of [['s3', COL.blue, Z.link1[1] + 0.4], ['s5', COL.orange, Z.link4[1] + 0.3]]) { plateOf(H.shoe, Z.slider, p.shoe < G.shoe ? V : col, B3[k]); stud(G.pin, Z.slider[1], top, 0, col, B3[k]); }
+  plateOf(H.link4, Z.link4, p.bow ? V : COL.green, B3.l4, [0, 0, R], [p.c, 0, R]);
+  // support behind the links, with axis E. As drawn it also carries axis C
+  const [x0, x1, y0, y1] = G.base; plateOf([[-G.legs, y1], [G.legs, y1], ...arc(0, G.d, G.arch, 0, 180, 40)], Z.support, COL.frame, frame, ...(p.front ? [] : [[0, G.d, S]])); part(box(x0, x1, y0, y1, -40, 0), COL.frame, frame); stud(G.shaft, Z.support[1], Z.floor2[1] - 0.1, 0, COL.steel, frame);
+  if (p.front) { const f = Z.front, low = -250; glass(plateOf([[-6.5, low], [6.5, low], ...arc(0, G.d, 10, -40, 220, 30)], f, V, frame, [0, G.d, S]), 0.3); part(box(-30, 30, low - 12, low, -40, f[1]), V, frame); part(box(-14, 14, low, y0, -40, -14), V, frame); }      // the stand passes below the longest reach of link 2
+}
+
+/* ---------- curves in space: a band that follows point A, and thin ones for the two branches of the caption ---------- */
+function band(col, width, N, o = 1) {
+  const pos = new Float32Array(N * 6), idx = []; for (let i = 0; i < N - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: lin(col), side: THREE.DoubleSide, transparent: o < 1, opacity: o })); m.frustumCulled = false; scene.add(m);
+  return (pts, z) => { const n = Math.min(N, pts.length); for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], x = b[0] - a[0], y = b[1] - a[1], L = hyp(x, y) || 1, q = 6 * i, u = -y / L * width / 2, v = x / L * width / 2; pos[q] = pts[i][0] + u; pos[q + 1] = pts[i][1] + v; pos[q + 3] = pts[i][0] - u; pos[q + 4] = pts[i][1] - v; pos[q + 2] = pos[q + 5] = z; } g.setDrawRange(0, Math.max(0, n - 1) * 6); g.attributes.position.needsUpdate = true; };
+}
+const MAXP = 1600, trace = band(COL.orange, 1.8, MAXP), halves = (c, sign) => [-90, 90].map(a => [...Array(181)].map((_, i) => point((a + i) * RAD, { c, pos: sign })).filter(q => isFinite(q[0])));      // two halves: with a short CF the curve has a gap at 90 degrees
+const thin = [1, -1].map(() => [0, 1].map(() => band(0xffffff, 0.7, 181, 0.7))), axisY = band(0xffffff, 0.5, 2, 0.6);
+
+/* ---------- helpers ---------- */
+const ORANGE = '#e07b3c', GOLD = '#c99a1e', deg = a => ((a / RAD) % 360 + 360) % 360, fromTop = th => deg(PI / 2 - th), gear = (th, c) => (c * c + c * G.d * Math.sin(th)) / (c * c + G.d * G.d + 2 * c * G.d * Math.sin(th));      // speed of link 2 over speed of link 1, without play
+const stalled = s => Math.abs(s.mean.torque) > 0.95 * s.p.tmax && Math.abs(s.l1.w) < 0.05 * s.p.rpm * TAU / 60 && s.t > 0.2, sideOf = p => p.pos > 0 ? '' : '\'';
+
+boot({
+  sliders: {
+    rpm: { label: 'Speed of link 1', min: 5, max: 90, step: 5, show: v => v + ' rpm' },
+    c: { label: 'Lengths CF and AD', min: 47, max: 62, step: 0.5, restart: true, show: v => v.toFixed(1) + ' mm' + (v === G.c ? ', measured' : '') },
+    clr: { label: 'Clearance in the joints', min: 0.01, max: 0.3, step: 0.01, show: v => v.toFixed(2) + ' mm' },
+    mu: { label: 'Friction', min: 0, max: 0.3, step: 0.01, show: v => 'μ ' + v.toFixed(2) },
+  },
+  toggles: {
+    front: { on: 'Axis C held in front', off: 'Axis C as drawn', added: true, restart: true },
+    bow: { on: 'Link 4 bowed', off: 'Link 4 straight', added: true, restart: true },
+    short: { on: 'Sliders shorter', off: 'Sliders as drawn', added: true, restart: true },
+    pos: { on: 'Link 4 in position 4\'', off: 'Link 4 in position 4', restart: true },
+  },
+  ended: s => s.none || stalled(s), rest: 0.3,
+  presets: {
+    run: { label: 'Branch a, 20 rpm', play: 6, rpm: 20, c: G.c, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 0, pos: 0 },
+    small: { label: 'Branch b, link 4 in position 4\'', play: 6, rpm: 20, c: G.c, clr: 0.05, mu: 0.1, front: 1, bow: 1, short: 1, pos: 1 },
+    drawn: { label: 'As drawn: link 2 meets axis C', play: 4, rpm: 20, c: G.c, clr: 0.05, mu: 0.1, front: 0, bow: 0, short: 0, pos: 0, dir: -1 },
+    drawn4: { label: 'Position 4\' as drawn: does not fit', play: 4, rpm: 20, c: G.c, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 0, pos: 1 },
+    straight: { label: 'Straight link 4\' meets pin F', play: 4, rpm: 20, c: G.c, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 1, pos: 1, dir: -1 },
+    c47: { label: 'CF = 47 mm: the mechanism jams', play: 5, rpm: 20, c: 47, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 0, pos: 0 },
+    calm: { label: 'CF = 62 mm: link 2 turns calmly', play: 6, rpm: 20, c: 62, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 0, pos: 0 },
+    fast: { label: 'Fast, 60 rpm: link 2 knocks', play: 4, rpm: 60, c: G.c, clr: 0.05, mu: 0.1, front: 1, bow: 0, short: 0, pos: 0 },
+    worn: { label: 'Worn joints, 0.30 mm: A wanders', play: 5, rpm: 20, c: G.c, clr: 0.3, mu: 0.1, front: 1, bow: 0, short: 0, pos: 0 },
+  },
+  views: {
+    drawn: ['As drawn', 0, 0],
+    persp: ['Perspective', 0.4, 0.2],
+    layers: ['Layers', 1.05, 0.3, 1.8, [0, 55, 8]],
+    centre: ['Centre', 0.25, 0.15, 2.3, [0, 40, 10]],
+  },
+  home: [0, -3, 6], span: [500, 552],
+  contacts: {
+    C: { name: 'Axis C of link 1', recs: ['C'], z: 26, dial: { pin: 1, clr: s => s.p.clr } },
+    F: { name: 'F: slider 3 in link 1', recs: ['F'], z: 21, dial: { pin: 1, clr: s => s.p.clr } },
+    g: { name: 'Slider 3 in link 2', recs: [0, 1, 2, 3].map(i => 'g' + i), z: 11, dial: { flat: 1 } },
+    E: { name: 'Axis E of link 2', recs: ['E'], z: 6, dial: { pin: 1, clr: s => s.p.clr } },
+    D: { name: 'D: link 1 in link 4', recs: ['D'], z: 16, dial: { pin: 1, clr: s => s.p.clr } },
+    A: { name: 'A: slider 5 in link 4', recs: ['A'], z: 16, dial: { pin: 1, clr: s => s.p.clr } },
+    h: { name: 'Slider 5 in link 2', recs: [0, 1, 2, 3].map(i => 'h' + i), z: 11, dial: { flat: 1 } },
+    axisC: { name: 'Axis C beside link 2', recs: ['axisC'], z: 11, off: s => s.p.front ? 'held in front' : '', dial: { flat: 1 } },
+    pinF: { name: 'Pin F beside link 4', recs: ['f0', 'f1', 'f2'], z: 16, dial: { half: 20, mid: s => s.at(s.s3), shapes: s => [[s.shape.link4.map(q => s.at(s.l4, ...q)), 'ink'], [arc(...s.at(s.s3), G.pin, 0, 360, 24), 'grey']] } },
+  },
+  solids: { ...B3, frame },
+  tags: [                                                              // points beside the parts, in mm of the part
+    ['E', () => [[-17, -9, 6], 0, 0]], ['C', () => [[17, 53, 20], 0, 0]], ['A', s => s.p.pos > 0 ? [[...s.at(s.s5, 15, 15), 14], 0, 0] : null], ['A\'', s => s.p.pos < 0 ? [[...s.at(s.s5, -2, 15), 14], 0, 0] : null], ['D', s => [[...s.at(s.l1, G.b + 7, 15), 18], 0, 0]], ['F', s => [[...s.at(s.s3, 9, -15), 18], 0, 0]],
+    ['1', s => [[...s.at(s.l1, 26, -12), 20], 0, 0]], ['2', s => [[...s.at(s.l2, 135, -15), 8], 0, 0]], ['3', s => [[...s.at(s.s3, -12, 15), 12], 0, 0]], ['4', s => s.p.pos > 0 ? [[...s.at(s.l4, s.p.c / 2, s.p.bow ? 38 : 14), 15], 0, 0] : null], ['4\'', s => s.p.pos < 0 ? [[...s.at(s.l4, s.p.c / 2, s.p.bow ? 38 : -12), 15], 0, 0] : null], ['5', s => [[...s.at(s.s5, 14, -15), 12], 0, 0]],
+    ['a', s => [[...point(-0.95, { c: s.p.c, pos: 1 }), 0.6], 14, -6]], ['b', s => [[...point(-0.7, { c: s.p.c, pos: -1 }), 0.6], 12, -4]], ['y', () => [[0, 182, 0.6], 12, 0]],
+  ],
+  readouts: [
+    ['Turns of link 1', s => fix(Math.abs(s.measure().turns), 1)], ['Angle φ of link 2', s => fix((deg(s.measure().phi) + 180) % 360 - 180, 0) + '°'], ['Distance ρ from E to A', s => { const l = s.l2, m = s.measure(); return fix(m.A[0] * l.c + m.A[1] * l.s, 1) + ' mm'; }], ['A is off the curve by', s => { const h = s.log, e = h.length ? h[h.length - 1].e : 0; return e < 99 ? fix(e, 2) + ' mm' : 'no curve here'; }],
+    ['Link 2 turns', s => s.none || stalled(s) || Math.abs(s.l1.w) < 0.02 * s.p.rpm ? 'not' : fix(s.measure().ratio, 1) + ' × link 1'], ['Torque on link 1', s => fix(Math.abs(s.mean.torque), 1) + ' N·m'],
+  ],
+  make: q => { const s = new Sim({ rpm: q.rpm, dir: q.dir, c: q.c, clr: q.clr * mm, mu: q.mu, pos: q.pos ? -1 : 1, bow: q.bow, shoe: q.short ? G.add.shoe : G.shoe, front: q.front }); s.mean = { torque: 0 }; parts(s); thin.forEach((two, i) => halves(q.c, i ? -1 : 1).forEach((pts, j) => two[j](pts, 0.5))); axisY([[0, G.base[3]], [0, 222]], 0.3); return s; },
+  live: (s, q) => { s.p.rpm = q.rpm; s.p.clr = q.clr * mm; s.p.mu = q.mu; },
+  clear: s => { s.log = []; },
+  sample: s => { const h = s.log, m = s.measure(), l = h[h.length - 1]; if (s.none || Math.abs(s.l1.w) < 0.02 * s.p.rpm || l && hyp(m.A[0] - l.A[0], m.A[1] - l.A[1]) < 0.5 && Math.abs(m.th - l.th) < 0.5 * RAD) return; h.push({ t: s.t, A: m.A, th: m.th, ratio: m.ratio, e: miss(...m.A, m.phi, s.p) }); while (h.length > MAXP || h[0].t < s.t - 61 / s.p.rpm) h.shift(); },
+  means: { torque: s => s.motor },
+  state: (s, on) => {
+    const y = sideOf(s.p); if (s.none) { const q = ideal(s.t0, s.p); return [`Cannot be assembled: sliders 3 and 5 are ${2 * s.p.shoe} mm long, but their centres are only ${fix(Math.abs(q.rho - q.EF), 1)} mm apart here`, true]; }
+    if (stalled(s)) { if (on('axisC').on) return ['Link 2 stands against axis C: the drive stalls', true]; if (on('pinF').on) return ['Link 4\' stands against pin F: the drive stalls', true]; return [`Jammed: CF = ${fix(s.p.c, 1)} mm is too short. Link 4 does not follow the slot, and F passes too close to E`, true]; }
+    const r = gear(s.l1.a, s.p.c); return [r > 1.5 ? `F passes close to E: link 2 turns ${fix(r, 1)} times as fast as link 1` : r < 0.75 ? `F is far from E: link 2 turns slower than link 1, A${y} moves steadily` : 'F comes nearer to E or leaves it: the speed of link 2 changes', false];
+  },
+  draw(s) {
+    for (const k in B3) { const b = s[k], g = B3[k]; g.rotation.z = b.a; g.position.set((b.x - b.cx * b.c + b.cy * b.s) * M, (b.y - b.cx * b.s - b.cy * b.c) * M, 0); }
+    trace(s.log.map(p => p.A), 0.9);
+  },
+  plots: [s => {                                                       // both axes have the same scale
+    const h2 = halves(s.p.c, s.p.pos), all = h2.flat(), X = all.map(p => p[0]), Y = all.map(p => p[1]), w = $('p1').clientWidth - 74, h = $('p1').clientHeight - 54, x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), k = Math.min(w / (2 * x1 * 1.08), h / ((y1 - y0) * 1.08)), ym = (y0 + y1) / 2, st = s.p.pos > 0 ? 50 : 20, ticks = (a, b) => { const o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push(v); return o; }, hx = w / k / 2, hy = h / k / 2;
+    const [g, PX, PY] = axes($('p1'), -hx, hx, ticks(-x1, x1), ym - hy, ym + hy, ticks(ym - hy, ym + hy), String, String, 'x from E, mm'); for (const c of h2) curve(g, PX, PY, c, mute); dots(g, PX, PY, s.log.filter((_, i) => i % 3 === 0).map(p => p.A), ORANGE); g.restore();
+  }, s => {
+    const c = s.p.c, R = [8, 12, 20, 40, 80].find(v => v > c / (c - G.d) * 1.15), [g, X, Y] = axes($('p2'), 0, 360, [0, 90, 180, 270, 360], -R / 8, R, [0, 0.25, 0.5, 0.75, 1].map(v => v * R), v => ({ 0: 'top', 90: 'right', 180: 'bottom', 270: 'left', 360: 'top' })[v], String, 'Direction of F from C');
+    curve(g, X, Y, [...Array(361)].map((_, i) => [i, gear(PI / 2 - i * RAD, c)]), mute); dots(g, X, Y, s.log.map(p => [fromTop(p.th), p.ratio]), GOLD); g.restore();
+  }],
+});
+}
+</script></body></html>

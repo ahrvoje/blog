@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism 3355: Cam-ratchet mechanism of a recording system</title>
+<meta name="claude:search" content="Interactive 3D model of mechanism 3355, a cam-ratchet that steps the type wheel of a recording system. A plate cam rocks a follower with two pawls, and a flat spring holds a 10-tooth ratchet wheel. A rigid-body contact solver moves every part. See it jam as drawn, relieve the follower, remove the flat spring, change speed, clearance and friction, and watch magnified contacts and plots.">
+<style>
+/* machine-enamel palette: petrol stage, ivory casting, one colour per link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2227);--ink:light-dark(#0f2b31,#e9f1ef);--mute:light-dark(#4d666b,#9fb8b9);--line:light-dark(#c9d5d4,#29474d);--field:light-dark(#e4eeec,#12333a);--stage:#17505a;--red:#e5482d;--hot:light-dark(#d01464,#ff5c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:600;text-wrap:balance}h2{font-size:24px}p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+</head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(760px,96vh)}
+#stage{position:relative;background:var(--stage);color:#fff;min-height:430px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#stage h1{position:relative;margin:18px 20px 9px;font-size:clamp(24px,3vw,34px);pointer-events:none;z-index:2;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-weight:600;font-size:17px;font-style:italic;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.views{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:#0e3a42;border-color:#4a8089;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#0f2b31}
+#state{position:relative;width:fit-content;margin-left:20px;z-index:2;padding:5px 11px;border-radius:5px;background:#0e3a42;font-weight:500;max-width:calc(100% - 40px)}
+#state.bad{background:#fff;color:#a3112f}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;padding:0 10px}
+.panel label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.panel output{font-variant-numeric:tabular-nums}
+.added{color:var(--mute);font-size:14px;margin-top:-6px}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--red)}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;border-top:1px solid var(--line);padding-top:12px}
+.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top{display:block}#stage{height:max(430px,58vh)}}
+@media(max-width:520px){#stage h1{font-size:22px}}
+@media(max-width:860px) and (max-height:500px){#stage{height:80vh;min-height:0}}
+</style>
+<div class="top">
+<section id="stage" aria-label="3D view of the mechanism"><h1>Mechanism 3355: Cam-ratchet mechanism of a recording system</h1><div id="state" role="status">Loading 3D view…</div>
+<div class="views" id="views"><button data-v="drawn">As drawn</button><button data-v="persp" aria-pressed="true">Perspective</button><button data-v="type">Type wheel</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="bF" aria-pressed="false">Forces</button><button id="bL" aria-pressed="true">Labels</button></div></section>
+<section class="panel" aria-label="Controls">
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Reassemble</button><button id="dir">Reverse</button></div>
+<select id="preset" aria-label="Preset"><option value="n">Running, 60 rpm</option><option value="d">As drawn: follower 3 jams</option><option value="s">No flat spring: wheel 4 loses teeth</option><option value="r">Reverse: wheel 4 turns as before</option><option value="q">300 rpm: follower 3 leaves the cam</option><option value="w">Worn joints, 0.30 mm clearance</option><option value="c" hidden>Custom settings</option></select>
+<button id="cut" aria-pressed="true">Follower 3 relieved by 3 mm</button><button id="typ" aria-pressed="true">Type wheel fitted</button><p class="added">Violet marks what I changed: the metal cut from follower 3, and the type wheel. The drawing shows neither.</p>
+<div class="row"><button id="leaf" aria-pressed="true">Flat spring on</button><button id="grav" aria-pressed="true">Gravity on</button></div>
+<label for="rpm">Cam 1 speed <output id="oRpm"></output><input id="rpm" type="range" min="10" max="300" step="5"></label>
+<label for="play">Playback <output id="oPlay"></output><input id="play" type="range" min="0" max="6" step="1"></label>
+<label for="clr">Radial clearance <output id="oClr"></output><input id="clr" type="range" min="0.01" max="0.3" step="0.01"></label>
+<label for="mu">Friction coefficient <output id="oMu"></output><input id="mu" type="range" min="0" max="0.3" step="0.01"></label>
+<dl><dt>Cam 1 turns</dt><dd id="rT"></dd><dt>Follower 3 swing</dt><dd id="rS"></dd><dt>Wheel 4 advance</dt><dd id="rW"></dd><dt>In the last full turn</dt><dd id="rN"></dd><dt>Digit at the top</dt><dd id="rD"></dd><dt>Flat spring lift</dt><dd id="rL"></dd><dt>Drive torque</dt><dd id="rQ"></dd></dl>
+</section></div>
+<style>
+.band{padding:30px max(20px,calc((100% - 1240px)/2)) 34px}.tint{background:var(--field)}
+.band>p{margin-top:8px}
+#dials{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 12px;margin-top:20px}
+#dials figure{margin:0;text-align:center}#dials canvas{width:100%;aspect-ratio:1;display:block}
+#dials b{display:block;font-weight:600;line-height:1.2;text-wrap:balance}#dials span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.plot canvas{width:100%;height:270px;display:block;margin-top:10px}.two p{margin-top:8px}
+@media(max-width:1100px){#dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#dials{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}#dials b,#dials span{font-size:14px}}
+@media(max-width:640px){.views{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:4px 16px}.views button{flex:none}}
+</style>
+<section class="band tint"><h2>Contacts, gaps magnified</h2><p>Parts float until surfaces meet. Pink marks touching surfaces, the arrow is the force on the grey part, and the figure is the average force over the last frame.</p><div id="dials"></div></section>
+<section class="band two">
+<div class="plot"><h2>One turn of cam 1</h2><p>Follower 3 swings (gold) and wheel 4 steps (blue). Dots are simulated. The line is the swing that the cam asks for, with rigid parts and no clearance.</p><canvas id="p1" role="img" aria-label="Follower 3 swing and wheel 4 advance against cam 1 angle"></canvas></div>
+<div class="plot"><h2>Wheel 4, the output</h2><p>Simulated advance (blue) over one tooth for each turn of cam 1 (line). Ten turns of the cam turn the type wheel once.</p><canvas id="p2" role="img" aria-label="Wheel 4 advance in teeth against turns of cam 1"></canvas></div></section>
+<section class="band tint two">
+<div><h2>What the caption leaves out</h2><p><b>As drawn, it jams.</b> Pawl a moves wheel 4 by 0.4 tooth. Then the straight inner side of follower 3 meets another tooth from below, and the two parts lock. This occurred at 20 to 300 rpm, and in reverse. The cam force rose to about 800 N, from about 230 N in normal running at 60 rpm. So I cut that side 3 mm deeper. At 60 rpm a cut of 1 mm was too small, and 1.5 mm was sufficient.</p><p><b>The flat spring has no number.</b> It is screwed to the frame, and its bent end rests between two teeth. While follower 3 swings from one pawl to the other, only this spring and a little friction hold the wheel. With the spring, and cam 1 turning as drawn, all 64 test runs at 20 to 300 rpm and friction from 0 to 0.3 gave one tooth per turn. Without it, and with the type wheel fitted, teeth were lost in 2 of 24 runs, and in 15 of 24 with the cam in reverse.</p><p><b>The flat spring also takes work from pawl b.</b> The caption says that pawl b turns the wheel further. Without the spring this is true: at 20 rpm pawl a leaves the wheel at 0.76 tooth, and pawl b completes the step. With the spring, at 10 and 60 rpm, the wheel snaps home before pawl b arrives. Pawl b then only stops the wheel and locks it.</p><p><b>Reverse the cam, and wheel 4 still turns clockwise.</b> But the cam then throws follower 3 out in about 30° of turn, not 85°. At 60 rpm pawl a strikes with 200 N, not 50 N. At 150 and 170 rpm some teeth were lost, even with the flat spring.</p></div>
+<div><h2>What is simulated</h2><p>Three rigid parts and one bending spring move in the plane of the drawing. Only the spin of cam 1 is imposed. Shafts in their holes, the cam on surface d-d, the corners and sides of both pawls, the inner side of follower 3 and the flat spring on the tooth tips are contact pairs with stiffness, damping and Coulomb friction, stepped every 20 µs. The flat spring is a clamped beam of seven links.</p><p>There are no joint constraints, and no rule says when the wheel must step. The closed-form solution draws the ideal swing, and never moves a part.</p><p>Sizes are read from the drawing at 1 mm per pixel. Cam 1 is four tangent arcs that follow the traced line to about 0.2 mm, but its lobe is 0.7 mm lower: as traced, it forces pawl a into the bottom of the tooth gap. Surface d-d and the bent end of the flat spring are moved by 1 to 1.5 mm, so that they touch where the drawing shows contact.</p><p>Masses follow from the shapes in steel. The force of spring 2 (15 N), the thickness (0.6 mm) and preload (1.5 N) of the flat spring, contact stiffness (2 kN/mm), damping and the size of the type wheel are assumed. Ten teeth suit the digits 0 to 9, so I put these on the type wheel. Real type is mirrored.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Planar rigid bodies and one bending beam, with unilateral compliant contact. There are NO joint constraints here.
+// G is the only source of geometry: contact, mass, reference curve and 3D meshes all derive from it.
+// Millimetres and degrees, read off the drawing at 1 px = 1 mm. Origin at shaft C, y up. The solver works in SI.
+const G = {
+  A: [84.4, -96.0], B: [22.0, -54.3], rA: 9.5, rB: 6.6, rC: 4.9,     // fixed shafts A and B (C is the origin), shaft radii
+  cam: { base: 41.85, tip: 55.0, nose: 13.16, flank: 111.7, axis: 83.8 },                   // cam 1: four tangent arcs; lobe direction as drawn
+  dd: [[-84.6, 22.37], [-67.1, 21.88], [-53.1, 20.57], [-39.1, 18.92], [-25.1, 17.57], [-11.1, 17.19], [2.9, 18.58], [16.9, 21.07], [30.9, 22.06], [44.9, 20.81], [57.9, 17.19]],   // surface d-d of follower 3 from B: height, distance
+  teeth: 10, tip: 34.0, root: 23.4, lean: 9.2, phase: 3.2,           // wheel 4: radii, angle from a tip back to its root, direction of tip 0 as drawn
+  a: { at: [-69.7, 35.7], r: 4.7, top: [-84.1, 42.9, 6], pocket: [-71.1, 21.9] },              // pawl a from B: working corner, outer corner, inner side
+  b: { r: 0.8, play: 0.1, gap: -1, apex: [16.7, 58.1], foot: [8.5, 35.6] },                   // pawl b: fills this tooth gap as drawn, less the play
+  back: [[8, -80], [4, -80], [0.9, -78.6], [-0.2, -73], [0, -65], [-2.1, -57], [-5.6, -47], [-10.6, -38], [-17.1, -30], [-25.1, -23.6], [-34.1, -19.1], [-42.1, -16.6], [-52.1, -15.1], [-62.1, -13.9], [-70.1, -11.6], [-77.1, -8.1], [-84.1, -2.1], [-89.1, 4.9], [-91.6, 13.9], [-92.4, 22.9], [-92.1, 31.9]],
+  inner: [[-73.4, 14.4], [-72.6, 9.9], [-69.6, 5.4], [-65.1, 2.6], [-60.6, 2.1], [-56.1, 3.1], [-50.1, 5.2], [-30.1, 12.4], [-10.1, 19.6], [-3, 22.2], [2.9, 24.4], [6.9, 27.4], [8.6, 31.9]],
+  cut: 3,                                                            // relief of the straight inner side, added: as drawn it hits the teeth
+  hook2: [-51.6, -5.6], post2: [-27.1, -148],                        // spring 2: hook on follower 3 (from B), hook on the post
+  leaf: { x0: 56.9, y: 36.6, R: 16, w: 6, h: 0.6, n: 7, arc: [-145, -29] },                   // flat spring: clamp edge, height, radius of its bent end, width, thickness, beam links
+  t: { cam: 8, lever: 6, wheel: 6 }, type: { r: 23, w: 10 },                                    // thicknesses; type wheel, added: radius, width
+};
+const mm = 1e-3, RHO = 7.85e-6, TAU = 2 * Math.PI, RAD = Math.PI / 180, PITCH = TAU / G.teeth, hyp = Math.hypot;
+const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], polar = (r, d) => [r * Math.cos(d * RAD), r * Math.sin(d * RAD)];
+
+/* ---------- shapes derived from G ---------- */
+// cam 1: base circle, flank, nose, flank. Each arc: centre, radius, and the middle and half width of the range of its normals
+const CAM = (() => {
+  const { base: b, tip, nose: r, flank: F, axis } = G.cam, n = tip - r, d1 = F - b, d2 = F - r, x = (d1 * d1 - d2 * d2 + n * n) / (2 * n), y = Math.sqrt(d1 * d1 - x * x), a = axis * RAD;
+  const un = Math.atan2(y, n - x), ub = Math.atan2(y, -x), at = (x, y, r, m, w, id) => { const p = rot(x, y, a); return { id, x: p[0] * mm, y: p[1] * mm, r: r * mm, m: m + a, w }; };
+  return [at(0, 0, b, Math.PI, Math.PI - ub, 'base'), at(x, -y, F, (un + ub) / 2, (ub - un) / 2, 'rise'), at(n, 0, r, 0, un, 'nose'), at(x, y, F, -(un + ub) / 2, (ub - un) / 2, 'fall')];
+})();
+const camR = t => { const c = Math.cos(t), s = Math.sin(t); return Math.max(...CAM.map(k => { const q = k.x * c + k.y * s, D = q * q - k.x * k.x - k.y * k.y + k.r * k.r, R = q + Math.sqrt(D), u = Math.atan2(R * s - k.y, R * c - k.x) - k.m; return Math.abs(u - TAU * Math.round(u / TAU)) <= k.w + 1e-9 ? R : 0; })); };
+// surface d-d: natural cubic spline x(y) in the frame of follower 3
+class Profile {
+  constructor(tab) { const n = tab.length, y = this.y = tab.map(p => p[0] * mm), x = this.x = tab.map(p => p[1] * mm), m = this.m = new Array(n).fill(0); this.lo = y[0]; this.hi = y[n - 1];
+    for (let k = 0; k < 200; k++) for (let i = 1; i < n - 1; i++) { const a = y[i] - y[i - 1], b = y[i + 1] - y[i]; m[i] = (6 * ((x[i + 1] - x[i]) / b - (x[i] - x[i - 1]) / a) - a * m[i - 1] - b * m[i + 1]) / (2 * (a + b)); } }
+  eval(s) { const { x, y, m } = this; let i = 0; while (i < y.length - 2 && s > y[i + 1]) i++; const h = y[i + 1] - y[i], b = (s - y[i]) / h, a = 1 - b;
+    this.v = a * x[i] + b * x[i + 1] + ((a * a * a - a) * m[i] + (b * b * b - b) * m[i + 1]) * h * h / 6; this.d = (x[i + 1] - x[i]) / h + ((1 - 3 * a * a) * m[i] + (3 * b * b - 1) * m[i + 1]) * h / 6; this.dd = a * m[i] + b * m[i + 1]; return this.v; }
+  foot(cx, cy, s) { for (let k = 0; k < 6; k++) { this.eval(s); const e = this.v - cx, H = 1 + this.d * this.d + e * this.dd, st = Math.max(-0.01, Math.min(0.01, -(e * this.d + s - cy) / (H > 0.05 ? H : 1))); s = Math.max(this.lo, Math.min(this.hi, s + st)); if (Math.abs(st) < 1e-10) break; } this.eval(s); return this.s = s; }
+  seek(cx, cy) { let b = 0, q = 1e9; for (let i = 0; i <= 24; i++) { const s = this.lo + (this.hi - this.lo) * i / 24, e = (this.eval(s) - cx) ** 2 + (s - cy) ** 2; if (e < q) { q = e; b = s; } } return this.foot(cx, cy, b); }
+}
+// the drawing shows cam and follower in contact on the base circle: shift the traced line until they touch
+const DD = (() => { let e = 0; for (let k = 0; k < 20; k++) { const P = new Profile(G.dd.map(([y, x]) => [y, x + e])), cx = (G.A[0] - G.B[0]) * mm, cy = (G.A[1] - G.B[1]) * mm; P.seek(cx, cy); e += (hyp(P.v - cx, P.s - cy) / mm - G.cam.base); } return Object.assign(new Profile(G.dd.map(([y, x]) => [y, x + e])), { shift: e }); })();
+// wheel 4: gap k lies between tips k and k + 1. The steep face runs from tip k to root k, the long flank from root k to tip k + 1
+const TIP = k => polar(G.tip, G.phase + k * 360 / G.teeth), ROOT = k => polar(G.root, G.phase + G.lean + k * 360 / G.teeth);
+const TEETH = [...Array(G.teeth)].flatMap((_, k) => [TIP(k), ROOT(k)]), TIPS = [...Array(G.teeth)].map((_, k) => TIP(k).map(v => v * mm));
+const seg = (a, b) => { const x = a[0] * mm, y = a[1] * mm, e = (b[0] - a[0]) * mm, g = (b[1] - a[1]) * mm, L = hyp(e, g); return { x, y, e, g, L, nx: g / L, ny: -e / L }; };      // (nx, ny) points out of a shape traced anticlockwise
+const GAPS = [...Array(G.teeth)].map((_, k) => [seg(TIP(k), ROOT(k)), seg(ROOT(k), TIP(k + 1))]);
+// pawls a and b in the frame of follower 3: a rounded corner (ball) and the straight sides next to it
+const tangent = (p, r, q, s) => { const d = Math.atan2(q[1] - p[1], q[0] - p[0]), a = d - Math.PI / 2 + Math.asin((r - s) / hyp(q[0] - p[0], q[1] - p[1])); return [[p[0] + r * Math.cos(a), p[1] + r * Math.sin(a)], [q[0] + s * Math.cos(a), q[1] + s * Math.sin(a)]]; };   // outer tangent on the right of p -> q
+const PAWL = (() => {
+  const { a, b } = G, own = p => rot(p[0] - G.B[0], p[1] - G.B[1], -b.play / (ROOT(b.gap)[1] - G.B[1]));
+  const up = own(TIP(b.gap + 1)), r = own(ROOT(b.gap)), dn = own(TIP(b.gap)), u = [up[0] - r[0], up[1] - r[1]], v = [dn[0] - r[0], dn[1] - r[1]], lu = hyp(...u), lv = hyp(...v), h = Math.acos((u[0] * v[0] + u[1] * v[1]) / lu / lv) / 2, w = [u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv], lw = hyp(...w), q = b.r / Math.sin(h);
+  const at = [r[0] + w[0] / lw * q, r[1] + w[1] / lw * q], foot = p => { const l = hyp(p[0] - r[0], p[1] - r[1]), c = b.r / Math.tan(h) / l; return [r[0] + (p[0] - r[0]) * c, r[1] + (p[1] - r[1]) * c]; };
+  const t1 = tangent(a.pocket, 0, a.at, a.r), t2 = tangent(a.at, a.r, a.top.slice(0, 2), a.top[2]);
+  return { a: { at: a.at, r: a.r, side: [t1, t2] }, b: { at, r: b.r, side: [[b.apex, up], [up, foot(up)], [foot(dn), dn], [dn, b.foot]] } };
+})();
+// straight inner side between the pawls, as drawn or relieved
+const INNER = cut => { const [p, q] = [G.inner[5], G.inner[9]], l = hyp(q[0] - p[0], q[1] - p[1]), n = [(q[1] - p[1]) / l * cut, -(q[0] - p[0]) / l * cut]; return G.inner.map((v, i) => i && i < 10 ? [v[0] + n[0], v[1] + n[1]] : v); };
+// what follower 3 can touch the teeth with. Corners: centre, radius, middle and half width of the exposed arc. Sides: straight segments
+const TOUCH = cut => {
+  const side = [...PAWL.a.side.map(q => ['aSide', q]), ...PAWL.b.side.map(q => ['bSide', q]), ['in', [INNER(cut)[9], INNER(cut)[5]]]].map(([id, q]) => ({ id, ...seg(...q) })), dir = e => Math.atan2(e.ny, e.nx);
+  const ball = (id, at, r, e, f) => { let a = dir(e), b = dir(f); while (b < a) b += TAU; return { id, x: at[0] * mm, y: at[1] * mm, r: r * mm, mx: Math.cos((a + b) / 2), my: Math.sin((a + b) / 2), cw: Math.cos((b - a) / 2 + 1e-6) }; }, [t1, t2, b1, b2, b3, b4] = side, { a, b } = PAWL;
+  return { side, ball: [ball('a', a.at, a.r, t1, t2), ball('b', b.at, b.r, b2, b3), ball('b', b.side[0][1], 0, b1, b2), ball('b', b.side[2][1], 0, b3, b4)] };
+};
+const SPRING2 = hyp(G.B[0] + G.hook2[0] - G.post2[0], G.B[1] + G.hook2[1] - G.post2[1]) * mm;     // length of spring 2 as drawn
+const arc = (x, y, r, a, b, n = 24) => [...Array(n + 1)].map((_, i) => { const t = (a + (b - a) * i / n) * RAD; return [x + r * Math.cos(t), y + r * Math.sin(t)]; });
+const between = (c, r, p, q, n = 10) => { const a = Math.atan2(p[1] - c[1], p[0] - c[0]) / RAD; let b = Math.atan2(q[1] - c[1], q[0] - c[0]) / RAD; while (b < a) b += 360; return arc(...c, r, a, b, n); };      // anticlockwise round a ball from p to q
+const smooth = P => P.flatMap((p, i) => { const a = P[i - 1] || p, c = P[i + 1], d = P[i + 2] || c; return !c ? [p] : [0, 1, 2, 3].map(j => { const t = j / 4, f = k => 0.5 * (2 * p[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * p[k] + 4 * c[k] - d[k]) * t * t + (3 * p[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [f(0), f(1)]; }); });
+const OUT = (() => {
+  const { a, b } = PAWL, [t1, t2] = a.side, dd = [...Array(61)].map((_, i) => { const s = DD.lo + (DD.hi - DD.lo) * i / 60; return [DD.eval(s) / mm, s / mm]; }), top = G.a.top;
+  const lever = cut => [...dd, G.b.apex, b.side[0][1], ...between(b.at, b.r, b.side[1][1], b.side[2][0]), b.side[3][0], G.b.foot, ...smooth(INNER(cut).reverse()), t1[0], ...between(a.at, a.r, t1[1], t2[0]), ...between(top.slice(0, 2), top[2], t2[1], [top[0] - 6, top[1]]), ...smooth([...G.back].reverse())];
+  return { cam: [...Array(240)].map((_, i) => { const t = i * TAU / 240, r = camR(t) / mm; return [r * Math.cos(t), r * Math.sin(t)]; }), wheel: TEETH,
+    // follower 3, anticlockwise: up d-d, round pawl b, along the inner side, round pawl a, down the back
+    lever: lever(0), relieved: lever(G.cut) };
+})();
+// flat spring: its bent end is an arc that rests on tips 2 and 3 as drawn
+const LEAF = (() => { const { R, x0, y, n } = G.leaf, m = G.phase + 2.5 * 36, h = G.tip * Math.cos(PITCH / 2) + Math.sqrt(R * R - (G.tip * Math.sin(PITCH / 2)) ** 2), c = polar(h, m), L = x0 - c[0]; return { c, L, d: L / n, dy: c[1] - y }; })();
+
+// mass, centroid and inertia of plates and discs, summed
+const plate = (p, t) => { let A = 0, x = 0, y = 0, J = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length], c = a[0] * b[1] - b[0] * a[1]; A += c / 2; x += (a[0] + b[0]) * c / 6; y += (a[1] + b[1]) * c / 6; J += c * (a[0] * a[0] + a[0] * b[0] + b[0] * b[0] + a[1] * a[1] + a[1] * b[1] + b[1] * b[1]) / 12; }); x /= A; y /= A; const s = Math.sign(A) * t * RHO; return { m: A * s, x, y, I: (J - A * (x * x + y * y)) * s }; };
+const tube = (r, q, t) => { const m = Math.PI * (r * r - q * q) * t * RHO; return { m, x: 0, y: 0, I: m * (r * r + q * q) / 2 }; };
+const add = (a, b) => ({ m: a.m + b.m, x: a.x * a.m / (a.m + b.m), y: a.y * a.m / (a.m + b.m), I: a.I + b.I });      // b is centred on the origin, and a nearly so
+const MASS = { cam1: plate(OUT.cam, G.t.cam), lever3: plate(OUT.lever, G.t.lever), relieved: plate(OUT.relieved, G.t.lever), wheel4: plate(OUT.wheel, G.t.wheel) }; MASS.typed = add(MASS.wheel4, tube(G.type.r, G.rC, G.type.w));
+
+/* ---------- closed form: rigid parts, no clearance. Draws the reference curve, never moves a part ---------- */
+const root1 = (f, lo, hi) => { const s = Math.sign(f(hi)); for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (f(m) * s > 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const PTS = [...Array(201)].map((_, i) => { const s = DD.lo + (DD.hi - DD.lo) * i / 200; return [DD.eval(s), s]; });
+const idealLever = th => {                                           // cam angle -> angle of follower 3: the first swing that clears the cam, tested on raw profile points
+  const free = a => { for (const p of PTS) { const w = rot(...p, a), x = w[0] + (G.B[0] - G.A[0]) * mm, y = w[1] + (G.B[1] - G.A[1]) * mm; if (hyp(x, y) < camR(Math.atan2(y, x) - th)) return -1; } return 1; };
+  let a = 0.02; while (free(a) < 0) a -= 0.01; return root1(free, a + 0.01, a);
+};
+
+const DEEP = 1.5 * mm;                                                 // a deeper overlap is taken as the far side of a part
+const ARCS = CAM.map(k => k.id), REC = ['A', 'B', 'C', ...ARCS, 'aFace', 'aFlank', 'aTip', 'aSide', 'bFace', 'bFlank', 'bTip', 'bSide', 'in0', 'in1', 'leaf0', 'leaf1'];
+class Sim {
+  constructor(p = {}) {
+    this.p = Object.assign({ rpm: 60, dir: 1, clr: 0.05e-3, mu: 0.1, g: 9.81, k: 2e6, kLeaf: 2e5, zeta: 0.35, dt: 2e-5, leaf: true, type: false, cut: true, f2: 15, k2: 250, f5: 1.5 }, p); this.reset();
+  }
+  reset() {
+    const S = this, mk = (id, x, y, a, q = MASS[id]) => { const b = S[id] = { id, m: q.m, im: 1 / q.m, iI: 1 / (q.I * mm * mm), cx: q.x * mm, cy: q.y * mm, a, c: Math.cos(a), s: Math.sin(a), vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 }; b.x = x * mm + b.cx * b.c - b.cy * b.s; b.y = y * mm + b.cx * b.s + b.cy * b.c; S.bodies.push(b); return b; };
+    this.bodies = []; mk('cam1', ...G.A, 0).iI = 0; mk('lever3', ...G.B, 0, this.p.cut ? MASS.relieved : MASS.lever3); this.touch = TOUCH(this.p.cut ? G.cut : 0); mk('wheel4', 0, 0, 0); this.typed = false;
+    this.ground = { im: 0, iI: 0, x: 0, y: 0, cx: 0, cy: 0, a: 0, c: 1, s: 0, vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 };
+    // flat spring: n links of length d, clamped at node 0. Node i moves vertically by u[i]. The last link and the bent end move as one rigid body, "tip"
+    const { n, w, h } = G.leaf, d = LEAF.d * mm, rA = w * h * RHO / mm, EI = 2.06e11 * w * mm * (h * mm) ** 3 / 12, m = new Float64Array(n + 1).fill(rA * d); m[n] = rA * (d / 2 + 1.15 * G.leaf.R * mm * 0.9);
+    this.L = { n, d, EI, m, u: new Float64Array(n + 1), v: new Float64Array(n + 1), q: new Float64Array(n + 1) };
+    this.tip = { im: 1 / m[n], iI: 1 / (m[n - 1] * d * d), x: LEAF.c[0] * mm, y: LEAF.c[1] * mm, cx: 0, cy: 0, a: 0, c: 1, s: 0, vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 };
+    this.C = {}; for (const k of REC) this.C[k] = { n: 0, fx: 0, fy: 0, x: 0, y: 0, ex: 0, ey: 0, nx: 0, ny: 1, xi: 0, live: false, key: 0, gap: 1, s: 0 };
+    this.t = 0; this.w = 0; this.steps = 0; this.maxPen = 0; this.torque = 0;
+  }
+  // Body b is pushed along the unit normal n, body a the other way. Friction sticks on a tangential spring, then slides at mu N.
+  hit(a, b, x, y, nx, ny, pen, c, k = this.p.k) {
+    const p = this.p, ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y;
+    const rx = b.vx - b.w * by - a.vx + a.w * ay, ry = b.vy + b.w * bx - a.vy - a.w * ax, vn = rx * nx + ry * ny, tx = -ny, ty = nx, vt = rx * tx + ry * ty;
+    const ca = ax * ny - ay * nx, cb = bx * ny - by * nx, da = ax * ty - ay * tx, db = bx * ty - by * tx;
+    const mn = 1 / (a.im + b.im + ca * ca * a.iI + cb * cb * b.iI), mt = 1 / (a.im + b.im + da * da * a.iI + db * db * b.iI);
+    const N = k * pen - 2 * p.zeta * Math.sqrt(k * mn) * vn; if (N <= 0) return;                         // surfaces push, never pull
+    const kt = 0.5 * k, lim = p.mu * N; if (!c.live) c.xi = 0; c.xi += vt * p.dt;
+    let T = -kt * c.xi - 2 * p.zeta * Math.sqrt(kt * mt) * vt; if (T > lim) { T = lim; c.xi = -T / kt; } else if (T < -lim) { T = -lim; c.xi = -T / kt; }
+    const fx = N * nx + T * tx, fy = N * ny + T * ty;
+    a.fx -= fx; a.fy -= fy; a.t -= ax * fy - ay * fx; b.fx += fx; b.fy += fy; b.t += bx * fy - by * fx;
+    c.n += N; c.fx += fx; c.fy += fy; c.x = x; c.y = y; c.nx = nx; c.ny = ny; if (pen > this.maxPen) { this.maxPen = pen; this.maxAt = c; }
+  }
+  X(b, x, y) { return b.x + (x - b.cx) * b.c - (y - b.cy) * b.s; }    // part coordinates (metres) to world
+  Y(b, x, y) { return b.y + (x - b.cx) * b.s + (y - b.cy) * b.c; }
+  pin(P, px, py, H, hx, hy, R, c) {                                  // round pin of P in round hole of H
+    px *= mm; py *= mm; hx *= mm; hy *= mm; R *= mm;
+    const qx = this.X(H, hx, hy), qy = this.Y(H, hx, hy), x = this.X(P, px, py) - qx, y = this.Y(P, px, py) - qy, d = Math.sqrt(x * x + y * y); c.ex = x; c.ey = y; c.gap = this.p.clr - d;
+    if (d > this.p.clr) this.hit(H, P, qx + x / d * R, qy + y / d * R, -x / d, -y / d, d - this.p.clr, c);
+  }
+  camPush() {                                                        // each arc of cam 1 against surface d-d
+    const K = this.cam1, F = this.lever3, c = K.c * F.c + K.s * F.s, s = K.s * F.c - K.c * F.s;
+    for (const k of CAM) {
+      const r = this.C[k.id], wx = this.X(K, k.x, k.y), wy = this.Y(K, k.x, k.y), dx = wx - F.x, dy = wy - F.y, x = dx * F.c + dy * F.s + F.cx, y = -dx * F.s + dy * F.c + F.cy;
+      if (!this.steps || (r.n === 0 && !r.live && this.steps % 16 === 0)) DD.seek(x, y); else DD.foot(x, y, r.s); r.s = DD.s;
+      const ex = DD.v - x, ey = r.s - y, l = Math.sqrt(ex * ex + ey * ey), u = Math.atan2(ey * c - ex * s, ex * c + ey * s) - k.m;               // direction of the normal in the cam's frame
+      r.gap = ex < 0 && Math.abs(u - TAU * Math.round(u / TAU)) <= k.w ? l - k.r : 1;
+      const nx = r.nx = (ex * F.c - ey * F.s) / l, ny = r.ny = (ex * F.s + ey * F.c) / l; if (r.gap < 0) this.hit(K, F, wx + nx * l, wy + ny * l, nx, ny, -r.gap, r);
+    }
+  }
+  teeth() {                                                          // follower 3 against wheel 4
+    const W = this.wheel4, F = this.lever3, C = this.C, n = G.teeth, { ball, side } = this.touch, c = W.c * F.c + W.s * F.s, s = W.s * F.c - W.c * F.s;        // (c, s) turns wheel directions into the frame of follower 3
+    const on = (id, key, x, y, nx, ny, pen) => { const r = C[id]; if (r.key !== key) { r.key = key; r.xi = 0; } this.hit(W, F, x, y, nx, ny, pen, r); };
+    for (const b of ball) {                                          // corners against faces and flanks
+      const bx = this.X(F, b.x, b.y), by = this.Y(F, b.x, b.y), dx = bx - W.x, dy = by - W.y, x = dx * W.c + dy * W.s + W.cx, y = -dx * W.s + dy * W.c + W.cy; if (x * x + y * y > ((G.tip * mm + b.r) ** 2)) continue;
+      const k0 = Math.floor((Math.atan2(y, x) - G.phase * RAD) / PITCH);
+      for (let j = k0 - 1; j <= k0 + 1; j++) for (let i = 0; i < 2; i++) {
+        const k = ((j % n) + n) % n, e = GAPS[k][i], h = (x - e.x) * e.nx + (y - e.y) * e.ny; if (h >= b.r || h < b.r - DEEP) continue; const z = ((x - e.x) * e.e + (y - e.y) * e.g) / e.L; if (z <= 0 || z >= e.L) continue;
+        if (-(e.nx * c - e.ny * s) * b.mx - (e.nx * s + e.ny * c) * b.my < b.cw) continue; const nx = e.nx * W.c - e.ny * W.s, ny = e.nx * W.s + e.ny * W.c; on(b.id + (i ? 'Flank' : 'Face'), k, bx - nx * h, by - ny * h, nx, ny, b.r - h);
+      }
+    }
+    for (let k = 0; k < n; k++) {                                    // tooth tips against corners and sides
+      const t = TIPS[k], tx = this.X(W, t[0], t[1]), ty = this.Y(W, t[0], t[1]), qx = tx - F.x, qy = ty - F.y, x = qx * F.c + qy * F.s + F.cx, y = -qx * F.s + qy * F.c + F.cy;
+      for (const b of ball) { const ex = x - b.x, ey = y - b.y, d = Math.sqrt(ex * ex + ey * ey); if (d >= b.r || ex * b.mx + ey * b.my < b.cw * d) continue; on(b.id + 'Tip', k, tx, ty, -(ex * F.c - ey * F.s) / d, -(ex * F.s + ey * F.c) / d, b.r - d); }
+      for (const e of side) { const h = (x - e.x) * e.nx + (y - e.y) * e.ny; if (h >= 0 || h < -DEEP) continue; const z = ((x - e.x) * e.e + (y - e.y) * e.g) / e.L; if (z < 0 || z > e.L) continue; on(e.id === 'in' ? 'in' + (k & 1) : e.id, k, tx, ty, -(e.nx * F.c - e.ny * F.s), -(e.nx * F.s + e.ny * F.c), -h); }
+    }
+  }
+  flat() {                                                           // flat spring: bending of the beam, then its bent end on the tooth tips
+    const { n, d, EI, u, v, q } = this.L, T = this.tip, W = this.wheel4, R = G.leaf.R * mm; q.fill(0);
+    let a0 = 0, r0 = 0; for (let i = 0; i < n; i++) { const a = (u[i + 1] - u[i]) / d, r = (v[i + 1] - v[i]) / d, M = EI / d * (i ? 1 : 2) * (a - a0 + 2e-5 * (r - r0)) / d; q[i + 1] -= M; q[i] += M; if (i) { q[i] += M; q[i - 1] -= M; } a0 = a; r0 = r; }
+    T.a = (u[n - 1] - u[n]) / d; T.w = (v[n - 1] - v[n]) / d; T.c = Math.cos(T.a); T.s = Math.sin(T.a); T.y = LEAF.c[1] * mm + u[n]; T.vy = v[n]; T.fx = 0; T.fy = -this.p.f5; T.t = 0;       // f5: the set of the spring presses its end down in the drawn pose
+    const k0 = Math.round((Math.atan2(T.y - W.y, T.x - W.x) - W.a) / PITCH - G.phase / 36), N = G.teeth;
+    for (let j = k0 - 1; j <= k0 + 1; j++) {
+      const k = ((j % N) + N) % N, t = TIPS[k], x = this.X(W, t[0], t[1]), y = this.Y(W, t[0], t[1]), ex = T.x - x, ey = T.y - y, l = Math.sqrt(ex * ex + ey * ey), g = (Math.atan2(-ey, -ex) - T.a) / RAD; if (l >= R || g < G.leaf.arc[0] || g > G.leaf.arc[1]) continue;
+      const c = this.C['leaf' + (k & 1)]; if (c.key !== k) { c.key = k; c.xi = 0; } this.hit(W, T, x, y, ex / l, ey / l, R - l, c, this.p.kLeaf);
+    }
+    q[n] += T.fy - T.t / d; q[n - 1] += T.t / d;                       // force and moment on the rigid end, as forces on the last two nodes
+  }
+  step() {
+    const p = this.p, dt = p.dt, C = this.C, F = this.ground, S = this;
+    if (this.typed !== p.type) { this.typed = p.type; const q = p.type ? MASS.typed : MASS.wheel4, W = S.wheel4; W.m = q.m; W.im = 1 / q.m; W.iI = 1 / (q.I * mm * mm); }
+    for (const b of this.bodies) { b.fx = 0; b.fy = -p.g * b.m; b.t = 0; b.c = Math.cos(b.a); b.s = Math.sin(b.a); }
+    for (const k of REC) { const c = C[k]; c.live = c.n > 0; c.n = c.fx = c.fy = 0; }
+    this.pin(S.cam1, 0, 0, F, ...G.A, G.rA, C.A); this.pin(F, ...G.B, S.lever3, 0, 0, G.rB, C.B); this.pin(F, 0, 0, S.wheel4, 0, 0, G.rC, C.C);
+    this.camPush(); this.teeth(); if (p.leaf) this.flat();
+    { const b = S.lever3, x = this.X(b, G.hook2[0] * mm, G.hook2[1] * mm), y = this.Y(b, G.hook2[0] * mm, G.hook2[1] * mm), dx = G.post2[0] * mm - x, dy = G.post2[1] * mm - y, l = Math.sqrt(dx * dx + dy * dy), f = Math.max(0, p.f2 + p.k2 * (l - SPRING2)) / l; b.fx += f * dx; b.fy += f * dy; b.t += (x - b.x) * f * dy - (y - b.y) * f * dx; }       // spring 2
+    for (const b of this.bodies) { b.vx += dt * b.fx * b.im; b.vy += dt * b.fy * b.im; b.w += dt * b.t * b.iI; b.x += dt * b.vx; b.y += dt * b.vy; b.a += dt * b.w; }
+    if (p.leaf) { const { n, m, u, v, q } = this.L; for (let i = 1; i <= n; i++) { v[i] += dt * q[i] / m[i]; u[i] += dt * v[i]; } }
+    const want = -p.dir * p.rpm * TAU / 60, up = 60 * dt; this.w += Math.max(-up, Math.min(up, want - this.w));     // the one imposed motion: spin of cam 1, run up at 60 rad/s2
+    S.cam1.w = this.w; this.torque = -S.cam1.t; this.t += dt; this.steps++;
+  }
+  // measured from simulated bodies only; advance and swing are clockwise
+  measure() { return { swing: -this.lever3.a, wheel: -this.wheel4.a, turn: -this.p.dir * this.cam1.a / TAU, lift: this.L.u[this.L.n] / mm, gap: Math.min(...ARCS.map(k => this.C[k].gap)) / mm }; }
+}
+
+const $ = id => document.getElementById(id), M = 1000, PI = Math.PI, DEG = 180 / PI, stage = $('stage');
+const COL = { cam1: 0xe5482d, lever3: 0xf4c542, wheel4: 0x7fd0ea, leaf: 0x9ccf8a, steel: 0xb9c4c8, spring: 0x8fa3a8, frame: 0xece6d6, added: 0xa78bfa, ink: 0x0b2b31, hot: 0xff3d8b };
+const PLAY = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+const PRE = { n: [60, 5, 0.05, 0.1, 1, 1, 1, 1], d: [60, 5, 0.05, 0.1, 0, 0, 1, 1], s: [100, 5, 0.05, 0.05, 1, 1, 0, 1], r: [60, 5, 0.05, 0.1, 1, 1, 1, -1], q: [300, 3, 0.05, 0.1, 1, 1, 1, 1], w: [60, 5, 0.3, 0.1, 1, 1, 1, 1] };   // speed, playback, clearance, friction, relief, type wheel, flat spring, direction
+let sim, dir = 1, grav = true, cut = true, typed = true, leaf = true;
+let loopT = [], path = [], turnN = 0, base = 0, net = null, seen = 0;
+
+/* ---------- 3D scene. z is the layer, front is positive ---------- */
+// ---------- timeline ----------
+// The Run button, the time slider, and buttons of constant width. One text for all pages of the series. Change it in the skill, then run tools/sync.js.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.faces{display:inline-grid;place-items:center}.faces>span{grid-area:1/1;visibility:hidden}.faces>.on{visibility:visible}' }));
+// A button that shows one text of a list. All texts lie in one cell of a grid, so the button always has the width of the longest. Returns the function that chooses the text
+const faces = (b, texts) => { b.classList.add('faces'); b.replaceChildren(...texts.map(t => Object.assign(document.createElement('span'), { textContent: t }))); return t => { if (!texts.includes(t)) throw new Error('button text is not in its list: ' + t); for (const s of b.children) s.classList.toggle('on', s.textContent === t); }; };
+/* The slider goes back to a stored state and computes from there. It draws nothing that was not computed.
+sim()        the simulation: { p: { dt }, t, steps, ... }. All that a next step depends on is reachable from it. The restore test (tools/watch.js) fails when it is not
+run(n, all)  make n steps and average the forces over them. all: do not stop early on a slow device. n = 0 clears the averages
+start()      a new simulation with the settings of the panel          speed()  playback, model seconds for each second
+ui(), put(list)      the settings of the panel as a flat list, and back. Not the playback: it does not change the motion
+page(), back(o)      what the page keeps outside the simulation: traces, counters. Left out when there is nothing
+ended(sim), rest     nothing more happens in this run, and has not for "rest" seconds: the run stops, and the button says Replay. Left out when a run has no end
+whole        keep the run from its start. Without it, the slider covers the last 20 seconds of watching */
+function timeline(A) {
+  const N = 600, LONG = 48, fields = o => o !== null && typeof o === 'object';
+  // the complete state: each object that can be reached, with a copy of its values. A list of more than LONG objects is a trace or a curve: its entries never change, so only the list is copied, and only when it is new
+  let kept = new WeakMap(); const store = root => {
+    const all = new Map(), todo = [root];
+    while (todo.length) {
+      const o = todo.pop(); if (all.has(o)) continue; if (o.isObject3D || o.nodeType) throw new Error('the state holds a part of the drawing'); let c;
+      if (ArrayBuffer.isView(o)) c = o.slice(); else if (!Array.isArray(o)) { c = { ...o }; for (const k in c) if (fields(c[k])) todo.push(c[k]); }
+      else if (o.length > LONG && fields(o[0])) { const q = kept.get(o); c = q && q.length === o.length && q.every((v, i) => v === o[i]) ? q : o.slice(); kept.set(o, c); } else { c = o.slice(); for (const v of c) if (fields(v)) todo.push(v); }
+      all.set(o, c);
+    } return { root, all };
+  };
+  const restore = ({ all }) => { for (const [o, c] of all) if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; } else { for (const k in o) if (!(k in c)) o[k] = undefined; Object.assign(o, c); } };
+
+  const button = document.getElementById('run'), say = faces(button, ['Run', 'Pause', 'Replay']), label = document.createElement('label'), out = document.createElement('output'), bar = Object.assign(document.createElement('input'), { type: 'range', id: 'time', step: 1 }); label.append('Time ', out, bar); button.parentNode.after(label);
+  let sim = null, shots = [], at = 0, edge = 0, ui = '', on = false, gap = 1, still = null, end = null;      // steps: at is now, edge is the newest that was computed, end is where the run ended
+  const settings = () => JSON.stringify(A.ui()), over = () => end !== null && sim.steps >= end, picture = () => Math.max(1, Math.round(A.speed() / 60 / sim.p.dt));
+  const add = () => {
+    shots.push({ steps: sim.steps, ui, state: store({ sim, page: A.page ? A.page() : null }) }); if (shots.length <= N) return;
+    if (A.whole) { shots = shots.filter((q, i) => i % 2 === 0 || q.ui !== shots[i - 1].ui); gap = 2 * space(); } else shots.shift();
+  };
+  const cut = keep => { shots = shots.filter(keep); edge = at; end = end !== null && at >= end ? at : null; }, space = () => Math.max(gap, 2 * picture());
+  const show = () => { const t = sim.t.toFixed(3) + ' s'; say(over() ? 'Replay' : on ? 'Pause' : 'Run'); bar.min = shots[0].steps; bar.max = edge; bar.value = at; if (out.value !== t) { out.value = t; bar.setAttribute('aria-valuetext', t); } };
+  function mark() {                                                    // sees by itself that the page made a new simulation, that a setting changed, or that time went on
+    const s = A.sim(), u = settings(); if (s !== sim) { sim = s; shots = []; kept = new WeakMap(); at = edge = s.steps; still = end = null; gap = 1; ui = u; add(); }
+    if (u !== ui) { cut(q => q.steps < at); ui = u; add(); }                            // from here the future is another one
+    if (s.steps !== at) { if (s.steps <= edge && shots.some(q => q.steps > at && q.ui !== ui)) cut(q => q.steps <= at); at = s.steps; if (at > edge) { edge = at; if (at - shots[shots.length - 1].steps >= space()) add(); } }
+    if (A.ended && end === null && at === edge) { still = A.ended(s) ? still === null ? at : still : null; if (still !== null && (at - still) * s.p.dt >= A.rest) end = at; }
+    if (over()) on = false; show();
+  }
+  function advance(time) { mark(); A.run(Math.max(1, Math.round(time / sim.p.dt)), false); mark(); }
+  function seek(n) {
+    n = Math.max(shots[0].steps, Math.min(edge, Math.round(n))); let i = shots.length - 1; while (shots[i].steps > n) i--; const w = picture(); if (i && shots[i].steps > n - w && shots[i - 1].ui === shots[i].ui) i--;
+    const q = shots[i], m = n - q.steps; if (settings() !== q.ui) A.put(JSON.parse(q.ui)); restore(q.state); if (A.back) A.back(q.state.root.page); ui = q.ui; still = null; if (m > w) A.run(m - w, true); A.run(Math.min(m, w), true); at = n; show();      // the forces shown are the means over the last picture, as in a run
+  }
+  bar.oninput = () => { on = false; seek(+bar.value); };
+  bar.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); on = false; seek(at + d * picture()); } };      // one picture for each stroke
+  const play = v => { on = v; mark(); }; button.onclick = () => { if (over()) { A.start(); play(true); } else play(!on); };
+  return { play, advance, seek, tick: dt => { if (on) { if (end !== null) dt = Math.min(dt, (end - at) * sim.p.dt / A.speed()); advance(dt * A.speed()); } else mark(); }, ends: !!A.ended, get on() { return on; }, get over() { return over(); }, get range() { return [shots[0].steps, at, edge]; } };
+}
+// ---------- end of timeline ----------
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 6000), lin = c => new THREE.Color(c).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a6a72, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-70, 170, 370); sun.target.position.set(43, -70, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 180, bottom: -180, near: 50, far: 1000 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4; scene.add(sun, sun.target);
+const inkMat = new THREE.LineBasicMaterial({ color: lin(COL.ink) });
+function part(geo, color, parent, edge = 32) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: lin(color), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide }));
+  m.castShadow = m.receiveShadow = true; if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), inkMat)); parent.add(m); return m;
+}
+const cylZ = (r, a, b, x = 0, y = 0) => { const g = new THREE.CylinderGeometry(r, r, b - a, 40); g.rotateX(PI / 2); g.translate(x, y, (a + b) / 2); return g; };
+const box = (x0, x1, y0, y1, z0, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return g; };
+const ext = (s, z0, z1) => { const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, z0); return g; };
+const poly = (pts, holes = []) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); for (const [x, y, r] of holes) { const h = new THREE.Path(); h.absarc(x, y, r, 0, 2 * PI, true); s.holes.push(h); } return s; };
+const ring = (x, y, ri, ro) => poly(arc(x, y, ro, 0, 360, 60), [[x, y, ri]]);
+const V = {}; for (const k of ['cam1', 'lever3', 'wheel4']) { V[k] = new THREE.Group(); scene.add(V[k]); }
+const small = [], peg = (g, r, z0, z1, x = 0, y = 0) => { const m = part(cylZ(r, z0, z1), COL.steel, g); m.position.set(x, y, 0); small.push([m, r]); return m; };       // shafts, drawn at hole radius minus clearance
+const Z0 = 18, Z1 = Z0 + G.t.lever, ZC = (Z0 + Z1) / 2, F = G.leaf;     // plane of follower, wheel, cam and flat spring
+const frame = new THREE.Group(); scene.add(frame);
+{ // casting: upright with a rounded corner at C, base, post of spring 2, bracket of the flat spring
+  part(ext(poly([...arc(0, 0, 10.8, 180, 90, 16), [50, 11.3], ...arc(50, 18.8, 7.5, -90, 0, 10), [57.5, 20.6], [95.3, 20.6], [103, -34], [109, -60], [116, -104], [121, -130], [124.5, -152], [128, -160], [135, -166.5], [-14.5, -166.5]], [[...G.A, G.rA]]), -10, 0), COL.frame, frame);
+  part(ext(poly([[-98, -187], [184, -187], ...arc(170, -180.5, 14, 0, 90, 12), ...arc(-84, -180.5, 14, 90, 180, 12)]), -34, 46), COL.frame, frame);
+  part(box(-55, -3, -166.5, -134, 6, Z1), COL.frame, frame); part(cylZ(2, Z1, Z1 + 7, ...G.post2), COL.steel, frame);
+  part(box(F.x0, 95.3, 20.6, F.y - F.h / 2, -10, Z1 + 2), COL.frame, frame); part(box(F.x0, 95.3, F.y - F.h / 2, F.y + F.h / 2, Z0, Z1), COL.leaf, frame);
+  for (const x of [64.9, 87.9]) { const g = new THREE.SphereGeometry(4.2, 24, 10, 0, 2 * PI, 0, PI / 2); g.scale(1, 0.8, 1); g.translate(x, F.y + F.h / 2, ZC); part(g, COL.steel, frame); }
+  part(ext(ring(...G.A, G.rA, 15), 0, 14), COL.frame, frame); part(ext(ring(...G.B, G.rB, 11), 0, 16), COL.frame, frame);
+  peg(frame, G.rB, -10, Z1 + 1.8, ...G.B); peg(frame, G.rC, -10, Z1 + 1.8);
+  for (const [p, r] of [[G.B, G.rB], [[0, 0], G.rC]]) part(cylZ(r + 1.4, Z1 + 0.6, Z1 + 1.9, ...p), COL.steel, frame);
+}
+part(ext(poly(OUT.cam), ZC - G.t.cam / 2, ZC + G.t.cam / 2), COL.cam1, V.cam1); peg(V.cam1, G.rA, -16, 29); part(box(7.2, 11.6, -1.6, 1.6, 25, 28.4), COL.steel, V.cam1);
+// follower 3 as drawn and relieved; the ghost is the metal between the two
+const lever = [OUT.lever, OUT.relieved].map(o => part(ext(poly(o, [[0, 0, G.rB]]), Z0, Z1), COL.lever3, V.lever3)); part(cylZ(2, Z1, Z1 + 7, ...G.hook2), COL.steel, V.lever3);
+const ghost = part(ext(poly([...smooth(INNER(0)), ...smooth(INNER(G.cut - 0.2)).reverse()]), Z0 + 0.1, Z1 - 0.1), COL.added, V.lever3); Object.assign(ghost.material, { transparent: true, opacity: 0.5, depthWrite: false }); ghost.castShadow = false; ghost.userData.open = true;
+part(ext(poly(OUT.wheel, [[0, 0, G.rC]]), Z0, Z1), COL.wheel4, V.wheel4, 20);
+// type wheel, added. Digit d stands at the top after d steps
+const typeG = new THREE.Group(); V.wheel4.add(typeG);
+{
+  const T = G.type, z0 = 4, z1 = z0 + T.w, cv = document.createElement('canvas'); cv.width = 1440; cv.height = 100; const g = cv.getContext('2d'); g.fillStyle = '#a78bfa'; g.fillRect(0, 0, 1440, 100); g.fillStyle = '#0b2b31'; g.font = '600 92px Barlow,"Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let d = 0; d < 10; d++) for (const o of [-1440, 0]) { g.save(); g.translate((180 + 36 * d) * 4 + o, 50); g.rotate(PI); g.fillText(d, 0, 4); g.restore(); }
+  part(ext(ring(0, 0, G.rC, T.r - 0.05), z0, z1), COL.added, typeG); const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const rim = new THREE.CylinderGeometry(T.r, T.r, T.w, 80, 1, true); rim.rotateX(PI / 2); rim.translate(0, 0, z0 + T.w / 2); const m = new THREE.Mesh(rim, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 })); m.receiveShadow = true; typeG.add(m); part(ext(ring(0, 0, G.rC, 9), z1, Z0), COL.added, typeG);
+}
+// flat spring: a strip along the simulated nodes, then the rigid bent end. Rebuilt each frame
+const leafLine = () => {
+  const { n, u } = sim.L, T = sim.tip, X0 = LEAF.c[0], P = []; for (let i = 0; i < n - 1; i++) P.push([F.x0 - i * LEAF.d, F.y + u[i] * M]);
+  return [...smooth(P), ...arc(0, 0, F.R - F.h / 2, F.arc[1], F.arc[0], 28).map(p => { const q = rot(...p, T.a); return [X0 + q[0], LEAF.c[1] + u[n] * M + q[1]]; })];
+};
+function strip(parent, h, z0, z1, col) {
+  const g = new THREE.BufferGeometry(), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(col), roughness: 0.45, metalness: 0.15, side: THREE.DoubleSide, flatShading: true })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; parent.add(m); let pos;
+  return [m, P => {
+    const N = P.length; if (!pos) { pos = new Float32Array(N * 12); const idx = []; for (let i = 0; i < N - 1; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + (j + 1) % 4; idx.push(a, a + 4, b, b, a + 4, b + 4); } g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); }
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], l = hyp(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * h / 2, y = (b[0] - a[0]) / l * h / 2; pos.set([p[0] + x, p[1] + y, z0, p[0] + x, p[1] + y, z1, p[0] - x, p[1] - y, z1, p[0] - x, p[1] - y, z0], i * 12); }); g.attributes.position.needsUpdate = true;
+  }];
+}
+const [leafMesh, setLeaf] = strip(scene, F.h, Z0, Z1, COL.leaf);
+// spring 2 is a swept wire; the vertices are rebuilt each frame from the current length along local y
+function coil(parent, R, wire, turns, col, hook) {
+  const N = turns * 24, K = 8, pos = new Float32Array((N + 1) * K * 3), idx = []; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * K + j, b = i * K + (j + 1) % K; idx.push(a, a + K, b, b, a + K, b + K); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(col), roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide })); m.castShadow = true; m.frustumCulled = false; parent.add(m);
+  const ends = [1, -1].map(s => { const c = new THREE.CylinderGeometry(wire, wire, hyp(R, hook), 10); c.translate(0, hyp(R, hook) / 2, 0); c.rotateZ(-Math.atan2(R, hook)); if (s < 0) c.scale(1, -1, 1); return part(c, col, parent, 0); });
+  return len => { ends[1].position.y = len; for (let i = 0; i <= N; i++) { const a = i / 24 * 2 * PI, y = hook + wire + i / N * (len - 2 * hook - 2 * wire); for (let j = 0; j < K; j++) { const b = j / K * 2 * PI, r = R + wire * Math.cos(b), o = (i * K + j) * 3; pos[o] = r * Math.cos(a); pos[o + 1] = y + wire * Math.sin(b); pos[o + 2] = r * Math.sin(a); } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
+}
+const s2 = new THREE.Group(); scene.add(s2); s2.position.set(...G.post2, Z1 + 4.5); const set2 = coil(s2, 5.5, 0.8, 11, COL.spring, 14);
+
+const SHOW = { cam: ARCS, A: ['A'], B: ['B'], C: ['C'], a: ['aFace', 'aFlank', 'aTip', 'aSide'], b: ['bFace', 'bFlank', 'bTip', 'bSide'], inner: ['in0', 'in1'], leaf: ['leaf0', 'leaf1'] };       // displayed contact -> solver records
+const LAYER = { cam: 26, A: 30, B: 27, C: 27, a: 25, b: 25, inner: 25, leaf: 25 };
+const arrows = {}, arrowMat = new THREE.MeshBasicMaterial({ color: lin(COL.hot), depthTest: false, transparent: true });
+for (const id in SHOW) { const g = new THREE.Group(), sh = new THREE.CylinderGeometry(1, 1, 1, 12); sh.translate(0, 0.5, 0); const co = new THREE.ConeGeometry(3, 7.5, 16); co.translate(0, 3.75, 0); g.add(new THREE.Mesh(sh, arrowMat), new THREE.Mesh(co, arrowMat)); g.children.forEach(m => m.renderOrder = 9); g.visible = false; scene.add(g); arrows[id] = g; }
+const TAGS = {}; for (const t of ['1', '2', '3', '4', 'a', 'b', 'd', 'd2', 'A', 'B', 'C', 'flat spring', 'type wheel']) { const d = document.createElement('div'); d.className = 'tag'; d.textContent = t === 'd2' ? 'd' : t; stage.append(d); TAGS[t] = d; }
+
+/* ---------- camera ---------- */
+// view.q, the attitude of the camera, is the only record of the rotation. There are no angles, so no angle can have a limit. view.dir points from the model to the camera
+const HOME = [43, -66, 12], view = { q: new THREE.Quaternion(), zoom: 1, at: HOME, get dir() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.q); } }, VIEWS = { drawn: [0, 0], persp: [0.4, 0.2], type: [-0.35, 0.98, 2.6, [4, 4, 12]] }; let labels = true, forces = false;
+const title = stage.querySelector('h1');
+function aim() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  cam.aspect = w / h; const t = Math.tan(cam.fov * PI / 360), d = Math.max(330 / 2 / t / cam.aspect, 330 / 2 / t) / view.zoom;
+  cam.quaternion.copy(view.q); cam.position.set(0, w < 520 ? (title.offsetTop + title.offsetHeight) * t * d / h : 0, d).applyQuaternion(view.q).add(new THREE.Vector3(...view.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();      // phone: lower by half the height of the title, so the model stands between the state text and the buttons
+}
+const ball = ([px, py]) => {                                          // the point under the pointer on a ball around the model. Outside the ball a sheet goes on without an edge
+  const b = stage.getBoundingClientRect(), c = new THREE.Vector3(...view.at).project(cam), R = 0.45 * Math.min(b.width, b.height), x = (px - b.left - (1 + c.x) / 2 * b.width) / R, y = (b.top + (1 - c.y) / 2 * b.height - py) / R, q = x * x + y * y; return new THREE.Vector3(x, y, q < 0.5 ? Math.sqrt(1 - q) : 0.5 / Math.sqrt(q)).normalize();
+};
+const markView = k => document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+const look = k => { let az, el; [az, el, view.zoom = 1, view.at = HOME] = VIEWS[k]; view.q.setFromEuler(new THREE.Euler(-el, az, 0, 'YXZ')); markView(k); aim(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => look(b.dataset.v));
+const zoom = f => { view.zoom = Math.min(8, Math.max(0.5, view.zoom * f)); aim(); };
+$('zin').onclick = () => zoom(1.3); $('zout').onclick = () => zoom(1 / 1.3);
+{
+  const cv = renderer.domElement, pts = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  cv.addEventListener('pointermove', e => {
+    const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
+    if (pts.size === 1) { view.q.multiply(new THREE.Quaternion().setFromUnitVectors(ball(n), ball(o))).normalize(); markView(''); aim(); }
+    else { const q = [...pts.entries()].find(k => k[0] !== e.pointerId)[1], f = p => Math.hypot(p[0] - q[0], p[1] - q[1]); zoom(f(n) / Math.max(1, f(o))); }
+    pts.set(e.pointerId, n);
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => pts.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.004)); } }, { passive: false });
+}
+{ const o = new ResizeObserver(aim); o.observe(stage); o.observe(title); }
+
+/* ---------- controls ---------- */
+const target = {}, params = () => ({ rpm: +$('rpm').value, mu: +$('mu').value, g: grav ? 9.81 : 0, type: typed });
+function start() { sim = new Sim({ ...params(), dir, cut, leaf, clr: target.clr }); loopT = []; path = []; turnN = 0; base = 0; net = null; seen = -1; accReset(); }      // relief and flat spring are fitted only at assembly
+const FACES = [['grav', () => grav, 'Gravity on', 'Gravity off'], ['leaf', () => leaf, 'Flat spring on', 'Flat spring off'], ['cut', () => cut, `Follower 3 relieved by ${G.cut} mm`, 'Follower 3 as drawn'], ['typ', () => typed, 'Type wheel fitted', 'Type wheel removed, as drawn']], say = Object.fromEntries(FACES.map(([id, , ...t]) => [id, faces($(id), t)]));
+function readUI() {
+  target.clr = +$('clr').value / M; if (sim) Object.assign(sim.p, params());
+  $('oRpm').value = $('rpm').value + ' rpm'; $('oClr').value = (+$('clr').value).toFixed(2) + ' mm'; $('oMu').value = (+$('mu').value).toFixed(2); const s = PLAY[+$('play').value]; $('oPlay').value = s === 1 ? 'real time' : '1/' + Math.round(1 / s) + ' speed';
+  for (const [id, v, a, b] of FACES) { $(id).setAttribute('aria-pressed', v()); say[id](v() ? a : b); }
+}
+function preset(k) { const p = PRE[k]; ['rpm', 'play', 'clr', 'mu'].forEach((id, i) => $(id).value = p[i]); [cut, typed, leaf] = p.slice(4, 7).map(Boolean); dir = p[7]; grav = true; readUI(); start(); }
+const custom = () => { $('preset').value = 'c'; };
+$('preset').onchange = e => { if (PRE[e.target.value]) { preset(e.target.value); time.play(true); } };
+for (const id of ['rpm', 'clr', 'mu']) $(id).oninput = () => { custom(); readUI(); }; $('play').oninput = readUI;
+$('grav').onclick = () => { grav = !grav; custom(); readUI(); }; $('typ').onclick = () => { typed = !typed; custom(); readUI(); };
+$('cut').onclick = () => { cut = !cut; custom(); readUI(); start(); }; $('leaf').onclick = () => { leaf = !leaf; custom(); readUI(); start(); };
+$('again').onclick = () => { start(); time.play(true); }; $('dir').onclick = () => { dir = -dir; custom(); start(); };
+$('bF').onclick = e => { forces = !forces; e.target.setAttribute('aria-pressed', forces); }; $('bL').onclick = e => { labels = !labels; e.target.setAttribute('aria-pressed', labels); };
+
+/* ---------- reference curve, zero clearance and rigid. Compared with the simulation, never used by it ---------- */
+const SWING = [...Array(180)].map((_, i) => -idealLever(i * 2 * RAD) * DEG), PEAK = SWING.indexOf(Math.max(...SWING)) / 180;
+const idealSwing = u => { const q = ((-dir * u * 180) % 180 + 180) % 180, i = Math.floor(q); return SWING[i] + (q - i) * (SWING[(i + 1) % 180] - SWING[i]); };        // u = turns of cam 1
+const idealSteps = u => Math.floor(u + (dir > 0 ? PEAK : 1 - PEAK));    // one tooth each time the swing peaks
+
+/* ---------- advance the solver, averaging contact forces over the frame ---------- */
+let acc; const accReset = () => { acc = { n: 0, q: 0, c: {} }; for (const k of REC) acc.c[k] = { n: 0, fx: 0, fy: 0, on: 0 }; };
+const near = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
+function run(n, all) {
+  const t0 = performance.now(); accReset();
+  for (let i = 0; i < n; i++) {
+    sim.p.clr = near(sim.p.clr, target.clr, 2e-8); sim.step(); acc.n++; acc.q += sim.torque * Math.sign(sim.w);
+    for (const k of REC) { const r = sim.C[k]; if (r.n) { const a = acc.c[k]; a.n += r.n; a.fx += r.fx; a.fy += r.fy; a.on++; } }
+    const u = -dir * sim.cam1.a / TAU, w = -sim.wheel4.a / PITCH;
+    if (u >= turnN + 1) { turnN++; net = w - base; base = w; }
+    if (!path.length || u - path[path.length - 1][0] > 0.005) { path.push([u, w]); if (path.length > 2450) path.shift(); }
+    if (u - seen > 1 / 120) { seen = u; const m = sim.measure(); loopT.push([(m.turn - Math.floor(m.turn)) * 360, m.swing * DEG, (m.wheel - base * PITCH) * DEG]); if (loopT.length > 700) loopT.shift(); }      // each 3 degrees of cam 1, not each picture: a run that is seen again draws the same points
+    if (!all && (i & 127) === 127 && performance.now() - t0 > 14) break;        // slow device: play slower, never skip physics
+  }
+}
+
+const RANGES = ['rpm', 'clr', 'mu', 'preset'], time = timeline({ sim: () => sim, run, start, speed: () => PLAY[+$('play').value], ui: () => [...RANGES.map(k => $(k).value), dir, grav, cut, typed, leaf], put: u => { RANGES.forEach((k, i) => $(k).value = u[i]); [dir, grav, cut, typed, leaf] = u.slice(RANGES.length); readUI(); }, page: () => ({ loopT, path, turnN, base, net, seen }), back: o => { ({ loopT, path, turnN, base, net, seen } = o); } });
+
+/* ---------- drawing ---------- */
+const v3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), at = (b, x, y) => [sim.X(b, x / M, y / M) * M, sim.Y(b, x / M, y / M) * M];
+function put(t, p, z, ox = 0, oy = 0) {
+  const d = TAGS[t]; d.style.display = labels && (t !== 'flat spring' || leaf) && (t !== 'type wheel' || typed && view.dir.y > 0.12) ? '' : 'none'; if (!labels) return; v3.set(p[0], p[1], z).project(cam);
+  d.style.transform = `translate(${(v3.x + 1) / 2 * stage.clientWidth + ox - 5}px,${(1 - v3.y) / 2 * stage.clientHeight + oy - 13}px)`;
+}
+const total = id => { let x = 0, y = 0, n = 0, on = 0; for (const k of SHOW[id]) { const a = acc.c[k]; x += a.fx; y += a.fy; n += a.n; on += a.on; } const q = 1 / (acc.n || 1); return { fx: x * q, fy: y * q, n: n * q, on: on > 0 }; };
+const tidy = () => {                                                   // a label that would cover the title, the state text or an earlier label is left out. The labels are in order of importance
+  const placed = [stage.querySelector('h1'), $('state')].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]);
+  for (const d of Object.values(TAGS)) { if (d.style.display === 'none') continue; const [x, y] = d.style.transform.match(/-?\d[\d.e-]*/g).map(Number), n = d.textContent.length * 10 + 4; if (placed.some(e => Math.min(x + n, e[2]) - Math.max(x, e[0]) > 2 && Math.min(y + 25, e[3]) - Math.max(y, e[1]) > 6)) d.style.display = 'none'; else placed.push([x, y, x + n, y + 25]); }
+};
+function draw3D() {
+  const c = sim.p.clr * M; for (const k in V) { const p = at(sim[k], 0, 0); V[k].position.set(p[0], p[1], 0); V[k].rotation.z = sim[k].a; }
+  lever[0].visible = !cut; lever[1].visible = ghost.visible = cut; typeG.visible = typed; leafMesh.visible = leaf; if (leaf) setLeaf(leafLine());
+  for (const [m, r] of small) { const s = (r - c) / r; m.scale.set(s, s, 1); }
+  const e = at(sim.lever3, ...G.hook2), dx = e[0] - G.post2[0], dy = e[1] - G.post2[1]; s2.rotation.z = Math.atan2(-dx, dy); set2(hyp(dx, dy));
+  for (const id in arrows) {
+    const a = total(id), g = arrows[id], f = hyp(a.fx, a.fy), r = SHOW[id].map(k => sim.C[k]).find(q => q.n > 0); g.visible = forces && f > 0.3 && !!r; if (!g.visible) continue;
+    const len = 6 * Math.log2(1 + f / 2); g.position.set(r.x * M, r.y * M, LAYER[id]); v3.set(a.fx, a.fy, 0).normalize(); g.quaternion.setFromUnitVectors(up, v3); g.children[0].scale.y = len; g.children[1].position.y = len;
+  }
+  put('1', at(sim.cam1, 24, 12), 26); put('2', [(e[0] + G.post2[0]) / 2, (e[1] + G.post2[1]) / 2], 28, -26, 0); put('3', at(sim.lever3, 11, 22), 24); put('4', at(sim.wheel4, -15, 9), 24); put('a', at(sim.lever3, -81, 34), 24); put('b', at(sim.lever3, 14, 44), 24);
+  put('d', at(sim.lever3, 21, 0), 24, 8, 0); put('d2', at(sim.lever3, 23, -76), 24, 10, 0); put('A', G.A, 30, 16, 16); put('B', G.B, 28, -22, 14); put('C', [0, 0], 28, 13, 12); put('flat spring', [30, F.y], 24, -10, stage.clientWidth < 520 ? -9 : -16); if (view.dir.x > 0) put('type wheel', [22, 7], 9, 16, 0); else put('type wheel', [-20, 12], 9, -96, -8);
+  tidy(); renderer.render(scene, cam);
+}
+const DN = { cam: 'Follower 3 on cam 1', A: 'Cam 1 in bearing A', B: 'Follower 3 on shaft B', C: 'Wheel 4 on shaft C', a: 'Pawl a on the teeth', b: 'Pawl b on the teeth', inner: 'Inner side of 3 on the teeth', leaf: 'Flat spring on the teeth' };
+$('dials').innerHTML = Object.values(DN).map(n => `<figure><canvas></canvas><b>${n.replace(/ (?=\w{1,2}( |$))/g, '\u00a0')}</b><span></span></figure>`).join('');
+const dials = Object.keys(DN).map((id, i) => [id, $('dials').children[i].children[0], $('dials').children[i].children[2]]);
+function ctxOf(cv) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+let ink, mute, line, hot; const probe = document.createElement('i'); document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }, theme = () => { ink = css('--ink'); mute = css('--mute'); line = css('--line'); hot = css('--hot'); }; theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function arrow2(g, x, y, fx, fy, U) {
+  const F = Math.hypot(fx, fy); if (F < 0.05) return; const dx = fx / F, dy = -fy / F, len = Math.min(U * 0.6, U * 0.12 * Math.log2(1 + F)), X = x + dx * len, Y = y + dy * len;
+  g.strokeStyle = g.fillStyle = hot; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.moveTo(X + dx * 7, Y + dy * 7); g.lineTo(X - dy * 5, Y + dx * 5); g.lineTo(X + dy * 5, Y - dx * 5); g.fill();
+}
+// true shapes at the teeth, enlarged: centre of the picture and mm shown each side of it
+const LOOK = { a: () => [at(sim.lever3, ...PAWL.a.at), 9], b: () => [at(sim.lever3, ...PAWL.b.at), 8], inner: () => { const p = [G.inner[5], G.inner[9]], q = at(sim.lever3, p[0][0] * 0.42 + p[1][0] * 0.58, p[0][1] * 0.42 + p[1][1] * 0.58); return [q, 13]; }, leaf: () => [[LEAF.c[0], LEAF.c[1] - F.R + sim.L.u[sim.L.n] * M], 14] };
+function drawDials() {
+  const c = sim.p.clr;
+  for (const [id, cv, out] of dials) {
+    const [g, w] = ctxOf(cv), o = w / 2, U = w * 0.42, th = w * 0.045, a = total(id), r = id === 'cam' ? ARCS.map(k => sim.C[k]).reduce((p, q) => q.gap < p.gap ? q : p) : sim.C[SHOW[id][0]], disc2 = (x, y, q) => { g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); g.stroke(); };
+    out.textContent = !a.on ? (id === 'cam' ? 'open ' + (Math.max(0, r.gap) * M).toFixed(2) + ' mm' : id === 'leaf' && !leaf ? 'removed' : LOOK[id] ? 'clear' : 'floating') : a.n < 0.05 ? '<0.1 N' : a.n.toFixed(a.n < 10 ? 1 : 0) + ' N';
+    if (id === 'cam') {                                                // cam below, surface d-d above, turned to the true contact direction; a gap of 0.1 mm shows as a fifth of the dial
+      const gap = Math.min(1.6, Math.max(0, r.gap) / 1e-4) * U * 0.2, y0 = U * 0.15; g.save(); g.beginPath(); g.arc(o, o, U + th, 0, 7); g.clip(); g.translate(o, o); g.rotate(Math.atan2(r.nx, r.ny)); g.fillStyle = ink; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, 0, 7); g.fill();
+      g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.rect(-2 * U, y0 - gap - 3 * U, 4 * U, 3 * U); g.fill(); g.stroke(); if (a.on) { g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(0, y0 + 3 * U, 3 * U, -PI / 2 - 0.1, -PI / 2 + 0.1); g.stroke(); } g.restore(); arrow2(g, o - r.nx * y0, o + r.ny * y0, a.fx, a.fy, U);
+    } else if (LOOK[id]) {
+      const [n, half] = LOOK[id](), k = U / half, X = p => o + (p[0] - n[0]) * k, Y = p => o - (p[1] - n[1]) * k, trace = (b, pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => { const q = at(b, ...p); g[i ? 'lineTo' : 'moveTo'](X(q), Y(q)); }); g.closePath(); g.fill(); };
+      g.save(); g.beginPath(); g.arc(o, o, U + th, 0, 7); g.clip(); trace(sim.wheel4, OUT.wheel, ink); g.strokeStyle = mute; g.lineWidth = 1.5;
+      if (id !== 'leaf') { trace(sim.lever3, cut ? OUT.relieved : OUT.lever, line); g.stroke(); } else if (leaf) { g.beginPath(); leafLine().forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p), Y(p))); g.lineWidth = F.h * k + 2; g.stroke(); g.strokeStyle = line; g.lineWidth = F.h * k; g.stroke(); }
+      g.fillStyle = hot; let f = null; for (const q of SHOW[id]) { const s = sim.C[q]; if (s.n > 0) { f = f || [X([s.x * M]), Y([0, s.y * M])]; g.beginPath(); g.arc(X([s.x * M]), Y([0, s.y * M]), th, 0, 7); g.fill(); } } g.restore(); if (f) arrow2(g, ...f, a.fx, a.fy, U);
+    } else {
+      const ex = r.ex / c, ey = r.ey / c, k = Math.min(1, 1.12 / (Math.hypot(ex, ey) || 1)) * U * 0.34, x = o + ex * k, y = o - ey * k; g.lineWidth = th; g.strokeStyle = ink; g.beginPath(); g.arc(o, o, U + th / 2, 0, 7); g.stroke(); disc2(x, y, U * 0.66);
+      if (a.on) { const t = Math.atan2(-ey, ex); g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(o, o, U + th / 2, t - 0.42, t + 0.42); g.stroke(); } arrow2(g, x, y, a.fx, a.fy, U);
+    }
+  }
+}
+function axes(cv, x0, x1, xt, lo, hi, ticks, fx, fy, name) {
+  const [g, w, h] = ctxOf(cv), l = 62, r = w - 12, t = 12, b = h - 42, X = v => l + (v - x0) / (x1 - x0) * (r - l), Y = v => b - (v - lo) / (hi - lo) * (b - t);
+  g.font = '14px Barlow,sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (const v of ticks) { g.strokeStyle = line; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(r, Y(v)); g.stroke(); g.fillStyle = mute; g.fillText(fy(v), l - 8, Y(v)); }
+  g.textAlign = 'center'; for (const v of xt) g.fillText(fx(v), Math.min(X(v), r - 8), b + 14); g.fillText(name, (l + r) / 2, b + 33); g.save(); g.beginPath(); g.rect(l, t - 6, r - l, b - t + 10); g.clip(); return [g, X, Y];
+}
+const curve = (g, X, Y, pts, col) => { g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); };
+function drawPlots() {
+  let [g, X, Y] = axes($('p1'), 0, 360, [0, 90, 180, 270, 360], -3, 41, [0, 10, 20, 30, 40], v => v + '°', v => v + '°', `Cam 1 angle from the drawn position, ${dir > 0 ? 'clockwise' : 'anticlockwise'}`);
+  curve(g, X, Y, [...Array(361)].map((_, d) => [d, idealSwing(d / 360)]), ink); for (const [j, col] of [[1, '#d99a00'], [2, '#2f97c1']]) { g.fillStyle = col; for (const p of loopT) { g.beginPath(); g.arc(X(p[0]), Y(p[j]), 2.2, 0, 7); g.fill(); } } g.restore();
+  const end = Math.max(12, path.length ? path[path.length - 1][0] : 0), beg = end - 12, seen = path.filter(p => p[0] >= beg), lo = Math.min(idealSteps(beg), ...seen.map(p => p[1])) - 0.5, hi = Math.max(idealSteps(end), ...seen.map(p => p[1])) + 0.5, s = Math.ceil((hi - lo) / 7), xt = [], yt = []; for (let v = Math.ceil(beg / 2) * 2; v <= end; v += 2) xt.push(v); for (let v = Math.ceil(lo / s) * s; v <= hi; v += s) yt.push(v);
+  [g, X, Y] = axes($('p2'), beg, end, xt, lo, hi, yt, v => v, v => v + (Math.abs(v) === 1 ? ' tooth' : ' teeth'), 'Turns of cam 1'); curve(g, X, Y, [...Array(1201)].map((_, i) => beg + i / 100).map(u => [u, idealSteps(u)]), mute); curve(g, X, Y, seen, '#2f97c1'); g.restore();
+}
+let said = 0;
+function readouts() {
+  const m = sim.measure(), fwd = -sim.wheel4.w, out = -sim.lever3.w, st = $('state'), now = performance.now(), on = id => total(id).on, teeth = m.wheel / PITCH; let bad = true, txt;
+  if (total('inner').n > 20) txt = 'Jammed: the inner side of follower 3 holds a tooth of wheel 4';
+  else if (net !== null && net < 0.5) txt = cut ? 'Wheel 4 fell back: no tooth gained in the last turn' : 'Follower 3 jams in each turn: wheel 4 does not advance';
+  else { bad = false; txt = on('a') && fwd > 0.1 ? 'Pawl a turns wheel 4' : on('b') && Math.abs(fwd) > 0.2 ? 'Pawl b stops and seats wheel 4' : leaf && on('leaf') && fwd > 0.3 ? 'The flat spring snaps wheel 4 on' : out > 0.05 ? 'Cam 1 pushes follower 3, pawl a comes in' : out < -0.05 ? 'Spring 2 pulls follower 3 back, pawl b comes in' : 'Follower 3 dwells, pawl b locks wheel 4'; }
+  if (st.textContent !== txt && now - said > 220) { st.textContent = txt; st.className = bad ? 'bad' : ''; said = now; }
+  $('rT').textContent = Math.max(0, m.turn).toFixed(1); $('rS').textContent = (m.swing * DEG + 0).toFixed(1).replace('-0.0', '0.0') + '°'; $('rW').textContent = teeth.toFixed(2).replace('-0.00', '0.00') + ' teeth'; $('rN').textContent = net === null ? 'not yet' : net.toFixed(2).replace('-0.00', '0.00') + ' teeth';
+  $('rD').textContent = !typed ? 'no type wheel' : Math.abs(teeth - Math.round(teeth)) < 0.1 ? ((Math.round(teeth) % 10) + 10) % 10 : 'moving'; $('rL').textContent = leaf ? Math.max(0, m.lift).toFixed(1) + ' mm' : 'removed'; $('rQ').textContent = (acc.n ? acc.q / acc.n : 0).toFixed(2).replace('-0.00', '0.00') + ' N·m';
+}
+let last = 0, tick = 0;
+function render() { draw3D(); drawDials(); if (tick % 3 === 0) drawPlots(); if (tick % 5 === 0) readouts(); tick++; }
+function loop(t) { const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; time.tick(dt); render(); if (!window.__hold) requestAnimationFrame(loop); }
+preset('n'); time.play(!matchMedia('(prefers-reduced-motion:reduce)').matches); look('persp'); window.__m = { cam, view, time, advance: time.advance, solids: { frame, ...V }, render() { tick = 0; said = -1e9; render(); }, get sim() { return sim; } };
+requestAnimationFrame(loop);
+}
+</script></body></html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism 3963: Lever mechanism for a remote-controlled engine throttle</title>
+<meta name="claude:search" content="Interactive 3D model of mechanism 3963, a hydraulic remote control for an engine throttle with a master and a slave unit in cutaway. A hand lever drives a piston, oil moves a second piston and lever, and springs return it. A contact solver with compressible oil runs live. Change speed, leakage, friction and clearance, remove the spring or valve, and watch joints, pressure and lag.">
+<style>
+/* machine-enamel palette: petrol stage, ivory casting, one colour per link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2227);--ink:light-dark(#0f2b31,#e9f1ef);--mute:light-dark(#4d666b,#9fb8b9);--line:light-dark(#c9d5d4,#29474d);--field:light-dark(#e4eeec,#12333a);--stage:#17505a;--red:#e5482d;--hot:light-dark(#d01464,#ff5c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:600;text-wrap:balance}h2{font-size:24px}p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+</head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(760px,96vh)}
+#stage{position:relative;background:var(--stage);color:#fff;min-height:430px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#stage h1{position:relative;margin:18px 20px 9px;font-size:clamp(24px,3vw,34px);pointer-events:none;z-index:2;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-weight:600;font-size:17px;font-style:italic;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.views{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:#0e3a42;border-color:#4a8089;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#0f2b31}
+#state{position:relative;width:fit-content;margin-left:20px;z-index:2;padding:5px 11px;border-radius:5px;background:#0e3a42;font-weight:500;max-width:calc(100% - 40px)}
+#state.bad{background:#fff;color:#a3112f}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;padding:0 10px}
+.panel label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.panel output{font-variant-numeric:tabular-nums}
+.added{border-left:0;color:var(--mute);font-size:14px;margin-top:-6px}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--red)}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;border-top:1px solid var(--line);padding-top:12px}
+.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top{display:block}#stage{height:max(430px,58vh)}}
+@media(max-width:860px) and (max-height:500px){#stage{height:80vh;min-height:0}}
+</style>
+<div class="top">
+<section id="stage" aria-label="3D view of the mechanism"><h1>Mechanism 3963: Lever mechanism for a remote-controlled engine throttle</h1><div id="state" role="status">Loading 3D view…</div>
+<div class="views" id="views"><button data-v="drawn">As drawn</button><button data-v="persp" aria-pressed="true">Perspective</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="bC" aria-pressed="true">Cutaway</button><button id="bF" aria-pressed="false">Forces</button><button id="bL" aria-pressed="true">Labels</button></div></section>
+<section class="panel" aria-label="Controls">
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Restart</button><button id="auto" aria-pressed="true">Auto cycle</button></div>
+<select id="preset" aria-label="Preset"><option value="n">Normal, 60° per second</option><option value="q">Too fast: return loses sync, 600°/s</option><option value="u">Spring 7 removed</option><option value="l">Leaking seals, valve working</option><option value="d">Leaking seals, valve blocked</option><option value="c" hidden>Custom settings</option></select>
+<label for="pos">Lever 1 by hand <output id="oPos"></output><input id="pos" type="range" min="0" max="57" step="0.5" value="0"></label>
+<label for="spd">Lever 1 speed <output id="oSpd"></output><input id="spd" type="range" min="20" max="600" step="10"></label>
+<label for="play">Playback <output id="oPlay"></output><input id="play" type="range" min="0" max="5" step="1"></label>
+<label for="leak">Seal leakage <output id="oLeak"></output><input id="leak" type="range" min="0" max="10" step="0.5"></label>
+<label for="clr">Radial clearance <output id="oClr"></output><input id="clr" type="range" min="0.01" max="0.3" step="0.01"></label>
+<label for="mu">Friction coefficient <output id="oMu"></output><input id="mu" type="range" min="0" max="0.3" step="0.01"></label>
+<div class="row"><button id="s7" aria-pressed="true">Spring 7 on</button><button id="val" aria-pressed="true">Valve on</button></div>
+<dl><dt>Lever 1 angle</dt><dd id="r1"></dd><dt>Lever 3 angle</dt><dd id="r3"></dd><dt>Lever 3 off ideal by</dt><dd id="rE"></dd><dt>Oil pressure at piston 2</dt><dd id="rP"></dd><dt>Torque on lever 1</dt><dd id="rQ"></dd></dl>
+</section></div>
+<style>
+.band{padding:30px max(20px,calc((100% - 1240px)/2)) 34px}.tint{background:var(--field)}
+.band>p{margin-top:8px}
+#dials{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:18px 12px;margin-top:20px}
+#dials figure{margin:0;text-align:center}#dials canvas{width:100%;aspect-ratio:1;display:block}
+#dials b{display:block;font-weight:600;line-height:1.2}#dials span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.plot canvas{width:100%;height:250px;display:block;margin-top:10px}.two p{margin-top:8px}
+@media(max-width:1100px){#dials{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#dials{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}#dials b,#dials span{font-size:14px}}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}.head p{margin-top:8px}
+@media(max-width:640px){.views{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:4px 16px}.views button{flex:none}}
+</style>
+<section class="band tint"><h2>Contacts, gaps magnified</h2><p>Parts float until surfaces meet. Pink marks touching surfaces, the arrow is the force on the inner part, and the figure is the average force over the last frame.</p><div id="dials"></div></section>
+<section class="band two">
+<div class="plot"><h2>Lever 3 follows lever 1</h2><p>Simulated (dots) against ideal, with no clearance and incompressible oil (line).</p><canvas id="p1" role="img" aria-label="Lever 3 angle against lever 1 angle"></canvas></div>
+<div class="plot"><h2>Oil pressure</h2><p>Gauge pressure at piston 2. The oil can push, but it cannot pull harder than vacuum.</p><canvas id="p2" role="img" aria-label="Oil pressure against time"></canvas></div></section>
+<section class="band tint two">
+<div><h2>What the caption leaves out</h2><p><b>The return depends on spring 8 alone.</b> At 60° per second lever 3 stays within about 1° of ideal. At 600° per second the line falls to vacuum on the return and lever 3 trails by up to 17°.</p><p><b>The small stem under A is not mentioned.</b> I read it as a compensating valve: a nose on lever 1 opens it at rest and joins the line to the reservoir. That costs the first 7° of lever travel. In exchange, with leaking seals lever 3 still reached the same angle on six cycles running. With the valve blocked it lost 2 to 3° per cycle.</p><p><b>Spring 7 does cut the effort.</b> Average torque on lever 1 fell from 3.1 to 1.0 N·m, with a spring I sized for the job.</p></div>
+<div><h2>What is simulated</h2><p>Eleven rigid parts move in the plane of the drawing. Only the angle of lever 1 is imposed, at constant speed between two stops. Pins, balls, pistons in bores, spring guides and the valve on its seat and cam are contact pairs with stiffness, damping and Coulomb friction, stepped every 20 µs.</p><p>There are no joint constraints, and nothing links the two units except oil. The oil is two compressible volumes joined by a pipe with inertia and viscous drag. The ideal curve is only for comparison.</p><p>Proportions are scaled from the drawing at 23 mm bore, with cylinder 5 set 4 mm further right so rod 6 clears its piston. Masses, spring rates, oil stiffness and a 1 m, 5 mm pipe are assumed. Both balls are taken as captive in their pistons, and lever 3 carries no throttle load.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Planar rigid bodies with unilateral compliant contact, coupled to a compressible oil line.
+// There are NO joint constraints and NO kinematic link between the two units. SI units; origin at pivot A, y up.
+const G = {
+  pin: 0.0055, pinS: 0.0035,                        // pivot pins A and B, small link pins
+  a2: [-0.0399, 0.0161], a7: [0.018, -0.018], sweep: 57 * Math.PI / 180,       // lever 1: rod 2 pin, spring 7 pin
+  B: [-0.184, 0.004], a6: [0.027, -0.034], a8: [-0.030, 0.009],                // lever 3: rod 6 pin, spring 8 pin
+  x4: -0.034, y2: -0.089, x5: -0.153, y6: -0.128,   // cylinder axes, ball heights at rest
+  r: 0.0115, crown: 0.010, sk2: 0.062, sk6: 0.040, ri: 0.0095, rr: 0.003, ball: 0.0055, // pistons, rods
+  floor4: -0.146, seat7: [0.025, -0.146], seat8: [-0.200, -0.161],
+  t7: 0.075, e7: 0.100, t8: 0.090, e8: 0.120, rt: 0.0036, ct: 0.014, cb: 0.004, // spring guides: tube, rod, collars
+  vx: -0.006, noseR: 0.002, noseA: 0.015, nose0: 0.0019, capW: 0.002, capY: -0.01587, vseat: -0.140, vd: 0.006, vg: [-0.120, -0.060],
+};
+const A2 = Math.PI * G.r * G.r, hyp = Math.hypot;
+const L2 = hyp(G.x4 - G.a2[0], G.y2 - G.a2[1]), L6 = hyp(G.x5 - G.B[0] - G.a6[0], G.y6 - G.B[1] - G.a6[1]);
+const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+// Closed form, zero clearance, incompressible oil. Used only for the reference curve.
+const ballY2 = th => { const p = rot(G.a2, th); return p[1] - Math.sqrt(L2 * L2 - (G.x4 - p[0]) ** 2); };
+const ballY6 = ph => { const p = rot(G.a6, ph); return G.B[1] + p[1] - Math.sqrt(L6 * L6 - (G.x5 - G.B[0] - p[0]) ** 2); };
+const solve = (f, v, lo, hi) => { for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if ((f(m) - v) * (f(hi) - v) <= 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const noseAt = th => { const q = -Math.PI / 2 + Math.asin((G.vx + G.nose0) / G.noseA) + th, x = G.noseA * Math.cos(q) - G.vx - G.capW, y = G.noseA * Math.sin(q); return x < 0 ? y - G.noseR : y - Math.sqrt(Math.max(0, G.noseR ** 2 - x * x)); };
+const thClose = solve(noseAt, G.capY, 0, 0.25);          // lever angle at which the valve reaches its seat
+const idealOut = th => th <= thClose ? 0 : solve(ballY6, G.y6 + ballY2(thClose) - ballY2(th), 0, 1.3);
+
+const REC = ['A', 'B', 'pin2', 'ball2', 'pis2', 'pin6', 'ball6', 'pis6', 'pin7', 'pin8', 'foot7', 'foot8', 'tel7', 'tel8', 'seat', 'cam', 'vgd', 'stop6', 'rub'];
+class Sim {
+  constructor(p = {}) {
+    this.p = Object.assign({ w: 60 * Math.PI / 180, dwell: 0.35, clr: 0.05e-3, mu: 0.1, g: 9.81, k: 6e6, zeta: 0.35, vs: 0.003, dt: 1e-5, auto: true, goal: 0,
+      spring7: true, valve: true, leak: 0, k8: 2000, f8: 80, k7: 1500, f7: 165, beta: 2.5e8, rho: 850, visc: 0.02, len: 1, dp: 0.005 }, p);
+    this.reset();
+  }
+  reset() {
+    const mk = (m, I, x, y, a = 0) => ({ m, im: 1 / m, iI: 1 / I, x, y, a, vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 }), B = G.B;
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(p[0] - q[0], q[1] - p[1])];   // body whose local +y runs p -> q
+    this.lever1 = mk(0.6, 1, 0, 0); this.lever1.iI = 0;
+    this.lever3 = mk(0.2, 1.5e-4, B[0], B[1]);
+    let m = mid([G.x4, G.y2], G.a2); this.rod2 = mk(0.05, 0.05 * L2 ** 2 / 10, ...m);
+    m = mid([G.x5, G.y6], [B[0] + G.a6[0], B[1] + G.a6[1]]); this.rod6 = mk(0.05, 0.05 * L6 ** 2 / 10, ...m);
+    this.pis2 = mk(0.08, 2.5e-5, G.x4, G.y2); this.pis6 = mk(0.07, 1.5e-5, G.x5, G.y6);
+    const sp = (seat, pin, L) => { const a = Math.atan2(seat[0] - pin[0], pin[1] - seat[1]); return [mk(0.05, 0.05 * L * L / 8, ...seat, a), mk(0.05, 0.05 * L * L / 8, ...pin, a)]; };
+    [this.foot7, this.eye7] = sp(G.seat7, G.a7, 0.08); [this.foot8, this.eye8] = sp(G.seat8, [B[0] + G.a8[0], B[1] + G.a8[1]], 0.1);
+    this.stem = mk(0.03, 3e-5, G.vx, noseAt(0) - G.capY);        // y = 0 when closed, negative when pushed open
+    this.bodies = [this.lever1, this.lever3, this.rod2, this.rod6, this.pis2, this.pis6, this.foot7, this.eye7, this.foot8, this.eye8, this.stem];
+    this.ground = { im: 0, iI: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 };
+    this.l7 = hyp(G.seat7[0] - G.a7[0], G.seat7[1] - G.a7[1]); this.l8 = hyp(G.seat8[0] - B[0] - G.a8[0], G.seat8[1] - B[1] - G.a8[1]);
+    this.C = {}; for (const k of REC) this.C[k] = { n: 0, fx: 0, fy: 0, x: 0, y: 0, ex: 0, ey: 0 };
+    this.t = 0; this.steps = 0; this.w = 0; this.phase = 0; this.wait = 0.25; this.cycles = 0; this.maxPen = 0; this.q = 0; this.p4 = this.p5 = 0; this.void4 = this.void5 = 0; this.lost = 0;
+    this.V4 = this.vol4(); this.V5 = this.vol5(); this.torque = 0;
+  }
+  vol4() { return 6e-6 + A2 * Math.max(0, this.pis2.y - G.crown - G.floor4); }
+  vol5() { return 16e-6 + A2 * Math.max(0, this.pis6.y - G.y6); }
+  hit(a, b, x, y, nx, ny, pen, c) {                  // body b is pushed along unit normal n, body a the other way
+    const p = this.p, ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y;
+    const rx = b.vx - b.w * by - a.vx + a.w * ay, ry = b.vy + b.w * bx - a.vy - a.w * ax, vn = rx * nx + ry * ny, tx = -ny, ty = nx, vt = rx * tx + ry * ty;
+    const ca = ax * ny - ay * nx, cb = bx * ny - by * nx, da = ax * ty - ay * tx, db = bx * ty - by * tx;
+    const mn = 1 / (a.im + b.im + ca * ca * a.iI + cb * cb * b.iI), mt = 1 / (a.im + b.im + da * da * a.iI + db * db * b.iI);
+    const N = p.k * pen - 2 * p.zeta * Math.sqrt(p.k * mn) * vn; if (N <= 0) return 0;     // surfaces push, never pull
+    let T = -p.mu * N * vt / Math.sqrt(vt * vt + p.vs * p.vs); const lim = 0.4 * mt * Math.abs(vt) / p.dt; T = Math.max(-lim, Math.min(lim, T));
+    const fx = N * nx + T * tx, fy = N * ny + T * ty;
+    a.fx -= fx; a.fy -= fy; a.t -= ax * fy - ay * fx; b.fx += fx; b.fy += fy; b.t += bx * fy - by * fx;
+    c.n += N; c.fx += fx; c.fy += fy; c.x = x; c.y = y; if (pen > this.maxPen) { this.maxPen = pen; this.maxAt = c; } return N;
+  }
+  at(b, x, y) { const c = Math.cos(b.a), s = Math.sin(b.a); return [b.x + x * c - y * s, b.y + x * s + y * c]; }
+  pin(P, px, py, H, hx, hy, R, c) {                  // round pin of P in round hole of H
+    const a = this.at(P, px, py), b = this.at(H, hx, hy), x = a[0] - b[0], y = a[1] - b[1], d = Math.sqrt(x * x + y * y); c.ex = x; c.ey = y;
+    if (d > this.p.clr) this.hit(H, P, b[0] + x / d * R, b[1] + y / d * R, -x / d, -y / d, d - this.p.clr, c);
+  }
+  cup(P, px, py, H, hx, hy, up, R, side, c) {        // ball of P resting in an open hemispherical cup of H: held by force only, it can lift out
+    const a = this.at(P, px, py), b = this.at(H, hx, hy), s = Math.sin(H.a), k = Math.cos(H.a), x = a[0] - b[0], y = a[1] - b[1], along = -x * s + y * k, lat = x * k + y * s; c.ex = lat; c.ey = along;
+    if (along <= 0) { const d = Math.sqrt(x * x + y * y); if (d > this.p.clr) this.hit(H, P, b[0] + x / d * R, b[1] + y / d * R, -x / d, -y / d, d - this.p.clr, c); }
+    else if (Math.abs(lat) > side) { const g = Math.sign(lat); this.hit(H, P, a[0] + g * R * k, a[1] + g * R * s, -g * k, -g * s, Math.abs(lat) - side, c); }
+  }
+  slide(P, px, py, H, x0, R, c, gap = this.p.clr) {  // point on P's axis between two walls parallel to H's local y
+    const a = this.at(P, px, py), k = Math.cos(H.a), s = Math.sin(H.a), d = (a[0] - H.x) * k + (a[1] - H.y) * s - x0;
+    if (Math.abs(d) > gap) { const g = Math.sign(d); this.hit(H, P, a[0] + g * R * k, a[1] + g * R * s, -g * k, -g * s, Math.abs(d) - gap, c); } return d;
+  }
+  spring(eye, foot, F) {
+    const x = eye.x - foot.x, y = eye.y - foot.y, l = Math.sqrt(x * x + y * y), f = Math.max(0, F(l)) / l; eye.fx += f * x; eye.fy += f * y; foot.fx -= f * x; foot.fy -= f * y; return f * l;
+  }
+  step() {
+    const p = this.p, dt = p.dt, C = this.C, F = this.ground, L1 = this.lever1, L3 = this.lever3, S = this.stem;
+    for (const b of this.bodies) { b.fx = 0; b.fy = -p.g * b.m; b.t = 0; } for (const k of REC) { const c = C[k]; c.n = c.fx = c.fy = 0; }
+    this.pin(F, 0, 0, L1, 0, 0, G.pin, C.A); this.pin(F, G.B[0], G.B[1], L3, 0, 0, G.pin, C.B);
+    // master side: lever 1, rod, piston 2, cylinder 4
+    this.pin(L1, G.a2[0], G.a2[1], this.rod2, 0, L2 / 2, G.pinS, C.pin2);
+    this.pin(this.rod2, 0, -L2 / 2, this.pis2, 0, 0, G.ball, C.ball2);
+    C.pis2.e0 = this.slide(this.pis2, 0, -G.crown, F, G.x4, G.r, C.pis2); C.pis2.e1 = this.slide(this.pis2, 0, G.sk2, F, G.x4, G.r, C.pis2);
+    this.slide(this.rod2, 0, G.sk2 - L2 / 2, this.pis2, 0, G.rr, C.rub, G.ri - G.rr);
+    // slave side: lever 3, rod, piston 6, cylinder 5
+    this.pin(L3, G.a6[0], G.a6[1], this.rod6, 0, L6 / 2, G.pinS, C.pin6);
+    this.pin(this.rod6, 0, -L6 / 2, this.pis6, 0, 0, G.ball, C.ball6);
+    C.pis6.e0 = this.slide(this.pis6, 0, -G.crown, F, G.x5, G.r, C.pis6); C.pis6.e1 = this.slide(this.pis6, 0, G.sk6, F, G.x5, G.r, C.pis6);
+    this.slide(this.rod6, 0, G.sk6 - L6 / 2, this.pis6, 0, G.rr, C.rub, G.ri - G.rr);
+    for (const k of [-1, 1]) for (const [b, y, c] of [[this.pis6, G.y6 - G.crown, C.stop6], [this.pis2, G.floor4, C.stop6]]) { const q = this.at(b, k * G.r, -G.crown); if (q[1] < y) this.hit(F, b, q[0], q[1], 0, 1, y - q[1], c); }
+    // springs on telescopic guides
+    for (const [L, a, eye, foot, seat, tl, el, n] of [[L1, G.a7, this.eye7, this.foot7, G.seat7, G.t7, G.e7, '7'], [L3, G.a8, this.eye8, this.foot8, G.seat8, G.t8, G.e8, '8']]) {
+      this.pin(L, a[0], a[1], eye, 0, 0, G.pinS, C['pin' + n]); this.cup(foot, 0, 0, F, seat[0], seat[1], 1, 0.005, 1e-4, C['foot' + n]);
+      this.slide(eye, 0, -el, foot, 0, G.rt, C['tel' + n]); this.slide(foot, 0, tl, eye, 0, G.rt, C['tel' + n]);
+    }
+    this.F7 = p.spring7 ? this.spring(this.eye7, this.foot7, l => p.f7 - p.k7 * (l - this.l7)) : this.spring(this.eye7, this.foot7, () => 0.5);
+    this.F8 = this.spring(this.eye8, this.foot8, l => p.f8 - p.k8 * (l - this.l8));
+    // compensating valve: stem in its guide, head on seat, conical cap under the nose on lever 1's hub
+    for (const y of G.vg) this.slide(S, 0, y - S.y, F, G.vx, 0.0025, C.vgd);
+    const lift = Math.max(0, -S.y); S.fy += 6 + 1500 * lift + this.p4 * Math.PI * G.vd ** 2 / 4; if (!p.valve) S.fy += 30;
+    if (S.y > 0) this.hit(F, S, S.x, G.vseat + S.y, 0, -1, S.y, C.seat);
+    if (p.valve) {
+      const q = -Math.PI / 2 + Math.asin((G.vx + G.nose0) / G.noseA) + L1.a, nx = L1.x + G.noseA * Math.cos(q), ny = L1.y + G.noseA * Math.sin(q), top = this.at(S, 0, G.capY), dx = nx - top[0], e = Math.max(-G.capW, Math.min(G.capW, dx)), ux = dx - e, uy = ny - top[1], d = Math.sqrt(ux * ux + uy * uy);
+      if (d < G.noseR && uy > 0) this.hit(L1, S, top[0] + e, top[1], -ux / d, -uy / d, G.noseR - d, C.cam);
+    }
+    // oil: two compressible volumes, joined by a pipe with inertia and laminar resistance. Pressure is gauge and cannot fall below vacuum.
+    const g4 = this.vol4(), g5 = this.vol5(), vac = -0.98e5; this.p4 = Math.max(vac, p.beta * (this.V4 - g4) / g4); this.p5 = Math.max(vac, p.beta * (this.V5 - g5) / g5);
+    this.void4 = Math.max(0, g4 * (1 + vac / p.beta) - this.V4); this.void5 = Math.max(0, g5 * (1 + vac / p.beta) - this.V5);
+    this.pis2.fy += this.p4 * A2; this.pis6.fy += this.p5 * A2;
+    const ap = Math.PI * p.dp ** 2 / 4, Rh = 128 * p.visc * p.len / (Math.PI * p.dp ** 4), Lh = p.rho * p.len / ap; this.q = (this.q + dt * (this.p4 - this.p5) / Lh) / (1 + dt * Rh / Lh);
+    let qv = 0; if (lift > 2e-5) { const a = 0.6 * Math.PI * G.vd * lift; qv = a * this.p4 * Math.sqrt(2 / p.rho) / Math.sqrt(Math.abs(this.p4) + 1.5e4); }
+    const l4 = p.leak * this.p4, l5 = p.leak * this.p5; this.qv = qv; this.V4 -= dt * (this.q + qv + l4); this.V5 += dt * (this.q - l5); this.lost += dt * (l4 + l5);
+    for (const b of this.bodies) { b.vx += dt * b.fx * b.im; b.vy += dt * b.fy * b.im; b.w += dt * b.t * b.iI; b.x += dt * b.vx; b.y += dt * b.vy; if (b !== L1) b.a += dt * b.w; }
+    // the one imposed motion: lever 1 at constant angular speed between its two stops (5 ms run-up at each end)
+    const goal = p.auto ? (this.phase === 1 ? G.sweep : this.phase === 3 ? 0 : L1.a) : p.goal, d = goal - L1.a, acc = p.w / 0.005, sp = Math.min(p.w, Math.sqrt(2 * acc * Math.abs(d))), want = Math.sign(d) * sp;
+    this.w += Math.max(-acc * dt, Math.min(acc * dt, want - this.w)); if (Math.abs(d) < 1e-6) this.w = 0; L1.w = this.w; L1.a += dt * this.w; this.torque = -L1.t;
+    if (p.auto) { if (this.phase % 2 === 0) { this.wait -= dt; if (this.wait <= 0) this.phase = (this.phase + 1) % 4; } else if (Math.abs(d) < 1e-5) { this.phase = (this.phase + 1) % 4; this.wait = p.dwell; if (this.phase === 0) this.cycles++; } }
+    this.t += dt; this.steps++;
+  }
+  measure() { return { in: this.lever1.a, out: this.lever3.a, ideal: idealOut(this.lever1.a), lift: Math.max(0, -this.stem.y), gap2: this.C.ball2.ey, gap6: this.C.ball6.ey }; }
+}
+
+const $ = id => document.getElementById(id), M = 1000, stage = $('stage'), PI = Math.PI, DEG = 180 / PI;
+const COL = { l1: 0xe5482d, l3: 0x6cc6e6, rod: 0xf4c542, piston: 0xf0935a, frame: 0xece6d6, steel: 0xb9c4c8, spring: 0x8fa3a8, valve: 0xa78bfa, oil: 0x3f8fd0, ink: 0x0b2b31, hot: 0xff3d8b };
+const PLAY = [0.01, 0.02, 0.05, 0.1, 0.5, 1];
+const PRE = { n: [60, 4, 0, 1, 1], q: [600, 3, 0, 1, 1], u: [60, 4, 0, 0, 1], l: [120, 5, 2, 1, 1], d: [120, 5, 2, 1, 0] };   // speed, playback, leak, spring 7, valve
+let sim, auto = true, s7 = true, valve = true, loopT = [], press = [], oil = 0;
+const target = {};
+/* ---------- 3D scene ---------- */
+// ---------- timeline ----------
+// The Run button, the time slider, and buttons of constant width. One text for all pages of the series. Change it in the skill, then run tools/sync.js.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.faces{display:inline-grid;place-items:center}.faces>span{grid-area:1/1;visibility:hidden}.faces>.on{visibility:visible}' }));
+// A button that shows one text of a list. All texts lie in one cell of a grid, so the button always has the width of the longest. Returns the function that chooses the text
+const faces = (b, texts) => { b.classList.add('faces'); b.replaceChildren(...texts.map(t => Object.assign(document.createElement('span'), { textContent: t }))); return t => { if (!texts.includes(t)) throw new Error('button text is not in its list: ' + t); for (const s of b.children) s.classList.toggle('on', s.textContent === t); }; };
+/* The slider goes back to a stored state and computes from there. It draws nothing that was not computed.
+sim()        the simulation: { p: { dt }, t, steps, ... }. All that a next step depends on is reachable from it. The restore test (tools/watch.js) fails when it is not
+run(n, all)  make n steps and average the forces over them. all: do not stop early on a slow device. n = 0 clears the averages
+start()      a new simulation with the settings of the panel          speed()  playback, model seconds for each second
+ui(), put(list)      the settings of the panel as a flat list, and back. Not the playback: it does not change the motion
+page(), back(o)      what the page keeps outside the simulation: traces, counters. Left out when there is nothing
+ended(sim), rest     nothing more happens in this run, and has not for "rest" seconds: the run stops, and the button says Replay. Left out when a run has no end
+whole        keep the run from its start. Without it, the slider covers the last 20 seconds of watching */
+function timeline(A) {
+  const N = 600, LONG = 48, fields = o => o !== null && typeof o === 'object';
+  // the complete state: each object that can be reached, with a copy of its values. A list of more than LONG objects is a trace or a curve: its entries never change, so only the list is copied, and only when it is new
+  let kept = new WeakMap(); const store = root => {
+    const all = new Map(), todo = [root];
+    while (todo.length) {
+      const o = todo.pop(); if (all.has(o)) continue; if (o.isObject3D || o.nodeType) throw new Error('the state holds a part of the drawing'); let c;
+      if (ArrayBuffer.isView(o)) c = o.slice(); else if (!Array.isArray(o)) { c = { ...o }; for (const k in c) if (fields(c[k])) todo.push(c[k]); }
+      else if (o.length > LONG && fields(o[0])) { const q = kept.get(o); c = q && q.length === o.length && q.every((v, i) => v === o[i]) ? q : o.slice(); kept.set(o, c); } else { c = o.slice(); for (const v of c) if (fields(v)) todo.push(v); }
+      all.set(o, c);
+    } return { root, all };
+  };
+  const restore = ({ all }) => { for (const [o, c] of all) if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; } else { for (const k in o) if (!(k in c)) o[k] = undefined; Object.assign(o, c); } };
+
+  const button = document.getElementById('run'), say = faces(button, ['Run', 'Pause', 'Replay']), label = document.createElement('label'), out = document.createElement('output'), bar = Object.assign(document.createElement('input'), { type: 'range', id: 'time', step: 1 }); label.append('Time ', out, bar); button.parentNode.after(label);
+  let sim = null, shots = [], at = 0, edge = 0, ui = '', on = false, gap = 1, still = null, end = null;      // steps: at is now, edge is the newest that was computed, end is where the run ended
+  const settings = () => JSON.stringify(A.ui()), over = () => end !== null && sim.steps >= end, picture = () => Math.max(1, Math.round(A.speed() / 60 / sim.p.dt));
+  const add = () => {
+    shots.push({ steps: sim.steps, ui, state: store({ sim, page: A.page ? A.page() : null }) }); if (shots.length <= N) return;
+    if (A.whole) { shots = shots.filter((q, i) => i % 2 === 0 || q.ui !== shots[i - 1].ui); gap = 2 * space(); } else shots.shift();
+  };
+  const cut = keep => { shots = shots.filter(keep); edge = at; end = end !== null && at >= end ? at : null; }, space = () => Math.max(gap, 2 * picture());
+  const show = () => { const t = sim.t.toFixed(3) + ' s'; say(over() ? 'Replay' : on ? 'Pause' : 'Run'); bar.min = shots[0].steps; bar.max = edge; bar.value = at; if (out.value !== t) { out.value = t; bar.setAttribute('aria-valuetext', t); } };
+  function mark() {                                                    // sees by itself that the page made a new simulation, that a setting changed, or that time went on
+    const s = A.sim(), u = settings(); if (s !== sim) { sim = s; shots = []; kept = new WeakMap(); at = edge = s.steps; still = end = null; gap = 1; ui = u; add(); }
+    if (u !== ui) { cut(q => q.steps < at); ui = u; add(); }                            // from here the future is another one
+    if (s.steps !== at) { if (s.steps <= edge && shots.some(q => q.steps > at && q.ui !== ui)) cut(q => q.steps <= at); at = s.steps; if (at > edge) { edge = at; if (at - shots[shots.length - 1].steps >= space()) add(); } }
+    if (A.ended && end === null && at === edge) { still = A.ended(s) ? still === null ? at : still : null; if (still !== null && (at - still) * s.p.dt >= A.rest) end = at; }
+    if (over()) on = false; show();
+  }
+  function advance(time) { mark(); A.run(Math.max(1, Math.round(time / sim.p.dt)), false); mark(); }
+  function seek(n) {
+    n = Math.max(shots[0].steps, Math.min(edge, Math.round(n))); let i = shots.length - 1; while (shots[i].steps > n) i--; const w = picture(); if (i && shots[i].steps > n - w && shots[i - 1].ui === shots[i].ui) i--;
+    const q = shots[i], m = n - q.steps; if (settings() !== q.ui) A.put(JSON.parse(q.ui)); restore(q.state); if (A.back) A.back(q.state.root.page); ui = q.ui; still = null; if (m > w) A.run(m - w, true); A.run(Math.min(m, w), true); at = n; show();      // the forces shown are the means over the last picture, as in a run
+  }
+  bar.oninput = () => { on = false; seek(+bar.value); };
+  bar.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); on = false; seek(at + d * picture()); } };      // one picture for each stroke
+  const play = v => { on = v; mark(); }; button.onclick = () => { if (over()) { A.start(); play(true); } else play(!on); };
+  return { play, advance, seek, tick: dt => { if (on) { if (end !== null) dt = Math.min(dt, (end - at) * sim.p.dt / A.speed()); advance(dt * A.speed()); } else mark(); }, ends: !!A.ended, get on() { return on; }, get over() { return over(); }, get range() { return [shots[0].steps, at, edge]; } };
+}
+// ---------- end of timeline ----------
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 6000), lin = c => new THREE.Color(c).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a6a72, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-190, 250, 380); sun.target.position.set(-90, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 200, bottom: -200, near: 50, far: 1000 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5; scene.add(sun, sun.target);
+const inkMat = new THREE.LineBasicMaterial({ color: lin(COL.ink) });
+function part(geo, color, parent, edge = 32) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: lin(color), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide }));
+  m.castShadow = m.receiveShadow = true; if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), inkMat)); parent.add(m); return m;
+}
+const mm = Object.fromEntries(Object.entries(G).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => x * M) : v * M])), Bx = mm.B[0], By = mm.B[1];
+const cyl = (r, a, b, x = 0, r2 = r) => { const g = new THREE.CylinderGeometry(r2, r, b - a, 40); g.translate(x, (a + b) / 2, 0); return g; };          // along y
+const cylZ = (r, a, b, x = 0, y = 0) => { const g = new THREE.CylinderGeometry(r, r, b - a, 40); g.rotateX(PI / 2); g.translate(x, y, (a + b) / 2); return g; };
+const box = (x0, x1, y0, y1, z0, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return g; };
+const ext = (s, z0, z1) => { const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 32 }); g.translate(0, 0, z0); return g; };
+const poly = pts => { const s = new THREE.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](p[0], p[1])); s.closePath(); return s; };
+// ring along y (ri may be 0); half keeps only the rear, z < 0
+function tube(ri, ro, a, b, half, x = 0) {
+  const s = new THREE.Shape();
+  if (half) { s.absarc(0, 0, ro, 0, PI, false); if (ri) s.absarc(0, 0, ri, PI, 0, true); s.closePath(); }
+  else { s.absarc(0, 0, ro, 0, 2 * PI, false); if (ri) { const h = new THREE.Path(); h.absarc(0, 0, ri, 0, 2 * PI, true); s.holes.push(h); } }
+  const g = new THREE.ExtrudeGeometry(s, { depth: b - a, bevelEnabled: false, curveSegments: 40 }); g.rotateX(-PI / 2); g.translate(x, a, 0); return g;
+}
+const cutA = [], cutB = [], both = (ri, ro, a, b, col, parent, x = 0) => [true, false].map(h => { const m = part(tube(ri, ro, a, b, h, x), col, parent); (h ? cutA : cutB).push(m); return m; });
+const oilMat = (o = 0.8) => new THREE.MeshStandardMaterial({ color: lin(COL.oil), transparent: true, opacity: o, roughness: 0.25, depthWrite: false });
+const wet = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 2; scene.add(m); return m; };
+/* ---------- housings, sectioned on the plane of the drawing ---------- */
+const frame = new THREE.Group(); scene.add(frame);
+const wall = (pts, t = 5) => pts.slice(1).forEach((q, i) => { const p = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), g = new THREE.BoxGeometry(l + t * 0.8, t, 18); g.rotateZ(Math.atan2(dy, dx)); g.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -9); part(g, COL.frame, frame); });
+part(ext(poly([[-54, 40], [88, 40], [62, -90], [46, -172], [-52, -172], [-56, -50]]), -22, -18), COL.frame, frame);
+wall([[-44, 38], [-53, 38], [-54, -48], [-51, -152]]); wall([[45, 38], [86, 38], [60, -90], [44, -152]]);
+part(ext(poly([[-53, -172], [46, -172], [46, -146], [6, -146], [6, -140], [-18, -140], [-18, -146], [-53, -146]]), -18, -5), COL.frame, frame, 0);
+part(ext(poly([[-53, -172], [46, -172], [46, -146], ...[...Array(17)].map((_, i) => [mm.seat7[0] + 5.05 * Math.cos(i * PI / 16), mm.seat7[1] - 5.05 * Math.sin(i * PI / 16)]), [6, -146], [6, -140], [-1, -140], [-1, -146], [-11, -146], [-11, -140], [-18, -140], [-18, -146], [-53, -146]]), -5, 0), COL.frame, frame);      // with the seat of the valve and of spring 7
+part(ext(poly([[-242, 40], [-126, 40], [-126, -60], [-134, -172], [-220, -172]]), -22, -18), COL.frame, frame);
+wall([[-236, 38], [-241, 38], [-238, 0], [-218, -168]]); wall([[-160, 38], [-128, 38], [-128, -58]]);
+part(ext(poly([[-220, -172], [-134, -172], [-134, -138], [-172, -138], [-172, -166], [-220, -166]]), -18, 0), COL.frame, frame);
+for (const [x, y] of [[-66, -14], [92, -10], [-252, -10], [-116, -30]]) { const s = new THREE.Shape(); s.absarc(x, y, 9, 0, 2 * PI, false); const h = new THREE.Path(); h.absarc(x, y, 4, 0, 2 * PI, true); s.holes.push(h); part(ext(s, -20, -10), COL.frame, frame); }
+both(mm.r, 16, mm.floor4, -50, COL.frame, frame, mm.x4); both(mm.r, 16, -138, -52, COL.frame, frame, mm.x5);
+for (const y of mm.vg) { part(tube(2.6, 6, y - 3, y + 3, true, mm.vx), COL.frame, frame); part(box(-19, -11, y - 3, y + 3, -6, 0), COL.frame, frame); }
+{ const [x, y] = mm.seat8, g = new THREE.LatheGeometry([[0, -7], [8, -7], [8, -2.5], ...[...Array(13)].map((_, i) => { const a = -0.516 - (PI / 2 - 0.516) * i / 12; return [5.05 * Math.cos(a), 5.05 * Math.sin(a)]; })].map(p => new THREE.Vector2(Math.max(0, p[0]), p[1])), 40); g.translate(x, y, 0); part(g, COL.frame, frame); }      // cup that holds the ball of spring 8
+for (const x of [mm.x4, mm.x5]) for (const [a, b, r] of [[-184, -172, 12], [-196, -184, 9]]) { const g = new THREE.CylinderGeometry(r, r, b - a, 6); g.translate(x, (a + b) / 2, 0); part(g, COL.steel, frame); }
+{ const P = (x, y) => new THREE.Vector3(x, y, 0), c = new THREE.CurvePath(), a = mm.x4, b = mm.x5, y = -216, q = 12;
+  c.add(new THREE.LineCurve3(P(a, -190), P(a, y + q))); c.add(new THREE.QuadraticBezierCurve3(P(a, y + q), P(a, y), P(a - q, y))); c.add(new THREE.LineCurve3(P(a - q, y), P(b + q, y))); c.add(new THREE.QuadraticBezierCurve3(P(b + q, y), P(b, y), P(b, y + q))); c.add(new THREE.LineCurve3(P(b, y + q), P(b, -190)));
+  part(new THREE.TubeGeometry(c, 90, 3.6, 16), COL.steel, frame, 0); }
+for (const [x, y] of [[0, 0], [Bx, By]]) part(cylZ(mm.pin - 0.05, -18, 9, x, y), COL.steel, frame);
+/* ---------- oil ---------- */
+const oilHi = oilMat(0.9), oilHi5 = oilMat(0.9), halfDisc = x => { const g = tube(0, mm.r - 0.1, 0, 1, true, 0); return wet(g, x); };
+const oil4 = halfDisc(oilHi), oil5 = halfDisc(oilHi5); oil4.position.set(mm.x4, mm.floor4, 0); oil5.position.set(mm.x5, -138, 0);
+for (const b of [[-37, -31, -173, -146], [-31, -2, -160, -154], [-10.5, -1.5, -154, -140.2]]) wet(box(b[0], b[1], b[2], b[3], -4, 0.4), oilHi); wet(box(mm.x5 - 3, mm.x5 + 3, -173, -138, -4, 0.4), oilHi5);
+wet(ext(poly([[-17.5, -139.8], [6, -139.8], [6, -145.8], [44, -145.8], [58, -86], [-17.5, -86]]), -17.8, -1), oilMat(0.45));
+/* ---------- moving parts ---------- */
+const V = {}; for (const k of ['lever1', 'lever3', 'rod2', 'rod6', 'pis2', 'pis6', 'foot7', 'eye7', 'foot8', 'eye8', 'stem']) { V[k] = new THREE.Group(); scene.add(V[k]); }
+const holes = (s, list) => { for (const [x, y, r] of list) { const h = new THREE.Path(); h.absarc(x, y, r, 0, 2 * PI, true); s.holes.push(h); } return s; };
+const nose = [], small = [];                                                       // pins and balls drawn at bore radius minus clearance
+const link = (g, x, y) => { const m = part(cylZ(mm.pinS, -7.5, 7.5), COL.steel, g); m.position.set(x, y, 0); small.push([m, mm.pinS]); };
+{ const [ax, ay] = mm.a2, [bx, by] = mm.a7, s = new THREE.Shape(); s.moveTo(60.9, 101.5); s.lineTo(27.3, 25.5); s.quadraticCurveTo(33, 4, bx + 6.7, by + 2); s.absarc(bx, by, 7, 0.3, -2.3, true); s.quadraticCurveTo(8, -13, 0, -12.4); s.quadraticCurveTo(-9, -12, -11.5, -4); s.quadraticCurveTo(-18, 7, ax + 4, ay - 6.5); s.absarc(ax, ay, 7.6, -1.02, 2.2, true); s.quadraticCurveTo(-18, 46, 4, 37); s.lineTo(44.8, 109.5); s.closePath();
+  part(ext(holes(s, [[0, 0, mm.pin], [ax, ay, mm.pinS], [bx, by, mm.pinS]]), -3, 3), COL.l1, V.lever1); link(V.lever1, ax, ay); link(V.lever1, bx, by);
+  const st = cyl(5, 108, 140); st.rotateZ(-0.464); part(st, COL.steel, V.lever1); const kn = part(new THREE.SphereGeometry(21, 40, 28), COL.l1, V.lever1, 0); kn.position.set(0.448 * 156, 0.894 * 156, 0);
+  const q = -PI / 2 + Math.asin((G.vx + G.nose0) / G.noseA); nose.push(part(cylZ(mm.noseR, -3, 3, mm.noseA * Math.cos(q), mm.noseA * Math.sin(q)), COL.l1, V.lever1), part(ext(poly([[-7.5, -11], [0, -12], [-2.4, -15], [-5.8, -14.4]]), -2.9, 2.9), COL.l1, V.lever1, 0)); }
+{ const [ax, ay] = mm.a6, [bx, by] = mm.a8, s = new THREE.Shape(); s.absarc(25, 100, 9.5, -0.25, PI - 0.25, false); s.lineTo(-5, 24); s.lineTo(bx - 1, by + 7.4); s.absarc(bx, by, 7.4, 1.7, 4.45, false); s.quadraticCurveTo(-14, 0, -8, -9); s.lineTo(ax - 6, ay - 5); s.absarc(ax, ay, 7.6, 3.85, 6.95, false); s.lineTo(14.5, 17); s.closePath();
+  part(ext(holes(s, [[0, 0, mm.pin], [ax, ay, mm.pinS], [bx, by, mm.pinS]]), -3, 3), COL.l3, V.lever3); link(V.lever3, ax, ay); link(V.lever3, bx, by); }
+// forked eye at local (0,y): two cheeks and a bridge, with shank below
+const fork = (g, y, col) => { for (const z of [3.2, -6.2]) { const s = new THREE.Shape(); s.absarc(0, y, 6.4, 0, PI, false); s.lineTo(-5, y - 15); s.lineTo(5, y - 15); s.closePath(); part(ext(holes(s, [[0, y, mm.pinS]]), z, z + 3), col, g); } part(box(-5, 5, y - 15, y - 10, -6.2, 6.2), col, g); };
+for (const [k, L] of [['2', L2 * M], ['6', L6 * M]]) {
+  const g = V['rod' + k]; fork(g, L / 2, COL.rod); part(cyl(mm.rr, -L / 2, L / 2 - 14), COL.rod, g, 0); const b = part(new THREE.SphereGeometry(mm.ball, 32, 20), COL.rod, g, 0); b.position.y = -L / 2; small.push([b, mm.ball, 1]);
+  const p = V['pis' + k], top = k === '2' ? mm.sk2 : mm.sk6; both(mm.ri, mm.r - 0.05, -5.6, top, COL.piston, p); both(0, mm.r - 0.05, -mm.crown, -5.6, COL.piston, p); both(5.6, mm.ri, -5.6, 3.5, COL.piston, p);
+}
+const coils = ['7', '8'].map(n => {
+  const f = V['foot' + n], e = V['eye' + n], tl = mm['t' + n], el = mm['e' + n]; part(new THREE.SphereGeometry(5, 28, 18), COL.steel, f, 0); part(tube(mm.rt, 5.6, 1, tl), COL.steel, f); part(cyl(12, 1, 4), COL.steel, f);
+  fork(e, 0, COL.steel); part(cyl(mm.rt - 0.05, -el, -14), COL.steel, e, 0); part(cyl(12, -17, -14), COL.steel, e);
+  const rad = 1.5;
+  // wire drawn as a real swept tube; vertices are rebuilt each frame from the current spring length
+  const N = 13 * 24, K = 8, pos = new Float32Array((N + 1) * K * 3), idx = []; for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * K + j, b = i * K + (j + 1) % K; idx.push(a, a + K, b, b, a + K, b + K); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(COL.spring), roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide })); m.castShadow = true; m.frustumCulled = false; m.userData.open = true; f.add(m);
+  m.userData.set = len => { for (let i = 0; i <= N; i++) { const a = i / 24 * 2 * PI, y = 4 + rad + i / N * (len - 2 * rad); for (let j = 0; j < K; j++) { const b = j / K * 2 * PI, r = 9 + rad * Math.cos(b), o = (i * K + j) * 3; pos[o] = r * Math.cos(a); pos[o + 1] = y + rad * Math.sin(b); pos[o + 2] = r * Math.sin(a); } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
+  return m;
+});
+part(cyl(5, -26, mm.capY, 0, mm.capW), COL.valve, V.stem); part(cyl(2.45, mm.vseat, -26), COL.valve, V.stem); part(cyl(4.4, mm.vseat - 4, mm.vseat, 0, 2.5), COL.valve, V.stem);
+const arrows = {}, arrowMat = new THREE.MeshBasicMaterial({ color: lin(COL.hot), depthTest: false, transparent: true });
+for (const id of ['A', 'B', 'pin2', 'pin6', 'pin7', 'pin8', 'pis2', 'pis6']) { const g = new THREE.Group(), sh = new THREE.CylinderGeometry(1, 1, 1, 12); sh.translate(0, 0.5, 0); const co = new THREE.ConeGeometry(3.2, 8, 16); co.translate(0, 4, 0); g.add(new THREE.Mesh(sh, arrowMat), new THREE.Mesh(co, arrowMat)); g.children.forEach(m => m.renderOrder = 9); g.visible = false; scene.add(g); arrows[id] = g; }
+const TAGS = ['1', '2', '3', '4', '5', '6', '7', '8', 'A', 'B', 'valve'].map(t => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = t; stage.append(d); return d; });
+
+/* ---------- camera ---------- */
+// view.q, the attitude of the camera, is the only record of the rotation. There are no angles, so no angle can have a limit. view.dir points from the model to the camera
+const view = { q: new THREE.Quaternion(), zoom: 1, at: [-85, -34, 0], get dir() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.q); } }, VIEWS = { drawn: [0, 0], persp: [-0.38, 0.2] }; let labels = true, forces = false;
+const title = stage.querySelector('h1');
+function aim() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  cam.aspect = w / h; const t = Math.tan(cam.fov * PI / 360), d = Math.max(400 / 2 / t / cam.aspect, (w < 520 ? 670 : 500) / 2 / t) / view.zoom;
+  cam.quaternion.copy(view.q); cam.position.set(0, w < 520 ? (title.offsetTop + title.offsetHeight) * t * d / h : 0, d).applyQuaternion(view.q).add(new THREE.Vector3(...view.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+const ball = ([px, py]) => {                                          // the point under the pointer on a ball around the model. Outside the ball a sheet goes on without an edge
+  const b = stage.getBoundingClientRect(), c = new THREE.Vector3(...view.at).project(cam), R = 0.45 * Math.min(b.width, b.height), x = (px - b.left - (1 + c.x) / 2 * b.width) / R, y = (b.top + (1 - c.y) / 2 * b.height - py) / R, q = x * x + y * y; return new THREE.Vector3(x, y, q < 0.5 ? Math.sqrt(1 - q) : 0.5 / Math.sqrt(q)).normalize();
+};
+const markView = k => document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+const look = k => { let az, el; [az, el, view.zoom = 1] = VIEWS[k]; view.q.setFromEuler(new THREE.Euler(-el, az, 0, 'YXZ')); markView(k); aim(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => look(b.dataset.v));
+const zoom = f => { view.zoom = Math.min(8, Math.max(0.5, view.zoom * f)); aim(); };
+$('zin').onclick = () => zoom(1.3); $('zout').onclick = () => zoom(1 / 1.3);
+{
+  const cv = renderer.domElement, pts = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  cv.addEventListener('pointermove', e => {
+    const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
+    if (pts.size === 1) { view.q.multiply(new THREE.Quaternion().setFromUnitVectors(ball(n), ball(o))).normalize(); markView(''); aim(); }
+    else { const q = [...pts.entries()].find(k => k[0] !== e.pointerId)[1], f = p => Math.hypot(p[0] - q[0], p[1] - q[1]); zoom(f(n) / Math.max(1, f(o))); }
+    pts.set(e.pointerId, n);
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => pts.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.004)); } }, { passive: false });
+}
+{ const o = new ResizeObserver(aim); o.observe(stage); o.observe(title); }
+
+/* ---------- controls ---------- */
+const setCut = v => { cutA.forEach(m => m.visible = v); cutB.forEach(m => m.visible = !v); }; setCut(true);
+const params = () => ({ w: +$('spd').value / DEG, mu: +$('mu').value, leak: +$('leak').value * 1e-12, auto, goal: +$('pos').value / DEG, spring7: s7, valve });
+function start() { sim = new Sim({ ...params(), clr: target.clr, dt: 2e-5 }); loopT = []; press = []; oil = 0; accReset(); }
+const FACES = [['s7', () => s7, 'Spring 7 on', 'Spring 7 off'], ['val', () => valve, 'Valve on', 'Valve blocked']], say = Object.fromEntries(FACES.map(([id, , ...t]) => [id, faces($(id), t)]));
+function readUI() {
+  target.clr = +$('clr').value / M; if (sim) Object.assign(sim.p, params());
+  $('oPos').value = auto ? 'auto' : (+$('pos').value).toFixed(1) + '°'; $('oSpd').value = $('spd').value + '°/s'; $('oClr').value = (+$('clr').value).toFixed(2) + ' mm'; $('oMu').value = (+$('mu').value).toFixed(2);
+  const l = +$('leak').value; $('oLeak').value = l ? l + ' mm³/s per kPa' : 'none'; const s = PLAY[+$('play').value]; $('oPlay').value = s === 1 ? 'real time' : '1/' + Math.round(1 / s) + ' speed';
+  for (const [id, v, a, b] of FACES) { $(id).setAttribute('aria-pressed', v()); say[id](v() ? a : b); } $('auto').setAttribute('aria-pressed', auto);
+}
+function preset(k) { const p = PRE[k]; $('spd').value = p[0]; $('play').value = p[1]; $('leak').value = p[2]; s7 = !!p[3]; valve = !!p[4]; $('clr').value = 0.05; $('mu').value = 0.1; auto = true; readUI(); start(); }
+const custom = () => { $('preset').value = 'c'; };
+const goAuto = v => { auto = v; if (v && sim) { sim.phase = sim.lever1.a > G.sweep / 2 ? 2 : 0; sim.wait = 0.05; } readUI(); };
+$('preset').onchange = e => { if (PRE[e.target.value]) { preset(e.target.value); time.play(true); } };
+for (const id of ['spd', 'clr', 'mu', 'leak']) $(id).oninput = () => { custom(); readUI(); }; $('play').oninput = readUI;
+$('pos').oninput = () => { goAuto(false); time.play(true); }; $('auto').onclick = () => { if (auto) $('pos').value = sim.lever1.a * DEG; goAuto(!auto); };
+$('s7').onclick = () => { s7 = !s7; custom(); readUI(); }; $('val').onclick = () => { valve = !valve; custom(); readUI(); start(); };
+$('again').onclick = () => { start(); time.play(true); };
+$('bF').onclick = e => { forces = !forces; e.target.setAttribute('aria-pressed', forces); }; $('bL').onclick = e => { labels = !labels; e.target.setAttribute('aria-pressed', labels); };
+$('bC').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); setCut(v); };
+
+/* ---------- advance the solver, averaging contact forces over the frame ---------- */
+let acc; const accReset = () => { acc = { n: 0, q: 0, p: 0, c: {} }; for (const k of REC) acc.c[k] = { n: 0, fx: 0, fy: 0, on: 0 }; };
+const near = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
+function run(n, all) {
+  const t0 = performance.now(); accReset();
+  for (let i = 0; i < n; i++) {
+    sim.p.clr = near(sim.p.clr, target.clr, 2e-8); sim.step(); acc.n++; acc.q += sim.torque; acc.p += sim.p4; oil += sim.p4;
+    for (const k of REC) { const r = sim.C[k]; if (r.n) { const a = acc.c[k]; a.n += r.n; a.fx += r.fx; a.fy += r.fy; a.on++; } }
+    if (sim.steps % 100 === 0) { loopT.push([sim.lever1.a * DEG, sim.lever3.a * DEG]); if (loopT.length > 2600) loopT.shift(); press.push([sim.t, oil / 1e5]); if (press.length > 2600) press.shift(); oil = 0; }      // each 2 ms, not each picture: a run that is seen again draws the same points
+    if (!all && (i & 127) === 127 && performance.now() - t0 > 14) break;        // slow device: play slower, never skip physics
+  }
+}
+
+const RANGES = ['pos', 'spd', 'leak', 'clr', 'mu', 'preset'], time = timeline({ sim: () => sim, run, start, speed: () => PLAY[+$('play').value], ui: () => [...RANGES.map(k => $(k).value), auto, s7, valve], put: u => { RANGES.forEach((k, i) => $(k).value = u[i]); [auto, s7, valve] = u.slice(RANGES.length); readUI(); }, page: () => ({ loopT, press, oil }), back: o => { ({ loopT, press, oil } = o); } });
+
+/* ---------- drawing ---------- */
+const v3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), cLow = lin(0xcfe6f5), cHi = lin(0x1f6fc4), cVac = lin(0xffffff);
+function put(i, x, y, z, ox = 0, oy = 0) {
+  const t = TAGS[i]; t.style.display = labels ? '' : 'none'; if (!labels) return; v3.set(x, y, z).project(cam);
+  t.style.transform = `translate(${(v3.x + 1) / 2 * stage.clientWidth + ox - 5}px,${(1 - v3.y) / 2 * stage.clientHeight + oy - 13}px)`;
+}
+const tint = (m, p) => { if (p < 0) m.color.copy(cLow).lerp(cVac, Math.min(1, -p / 9e4)); else m.color.copy(cLow).lerp(cHi, Math.min(1, p / 2.6e5)); };
+const tidy = () => {                                                   // a label that would cover the title, the state text or an earlier label is left out. The labels are in order of importance
+  const placed = [stage.querySelector('h1'), $('state')].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]);
+  for (const d of Object.values(TAGS)) { if (d.style.display === 'none') continue; const [x, y] = d.style.transform.match(/-?\d[\d.e-]*/g).map(Number), n = d.textContent.length * 10 + 4; if (placed.some(e => Math.min(x + n, e[2]) - Math.max(x, e[0]) > 2 && Math.min(y + 25, e[3]) - Math.max(y, e[1]) > 6)) d.style.display = 'none'; else placed.push([x, y, x + n, y + 25]); }
+};
+function draw3D() {
+  const c = sim.p.clr * M; for (const k in V) { const b = sim[k]; V[k].position.set(b.x * M, b.y * M, 0); V[k].rotation.z = b.a; }
+  for (const m of nose) m.visible = valve;      // a blocked valve: the nose is taken off, so nothing can open it
+  for (const [m, r, ball] of small) { const s = (r - c) / r; m.scale.set(s, s, ball ? s : 1); }
+  oil4.scale.y = Math.max(0.01, sim.pis2.y * M - mm.crown - mm.floor4); oil5.scale.y = Math.max(0.01, sim.pis6.y * M - mm.crown + 138); tint(oilHi, acc.n ? acc.p / acc.n : sim.p4); tint(oilHi5, sim.p5);
+  ['7', '8'].forEach((n, i) => { const e = sim['eye' + n], f = sim['foot' + n]; coils[i].visible = n === '8' || s7; coils[i].userData.set(Math.hypot(e.x - f.x, e.y - f.y) * M - 21); });
+  for (const id in arrows) {
+    const a = acc.c[id], g = arrows[id], r = sim.C[id], f = acc.n ? Math.hypot(a.fx, a.fy) / acc.n : 0; g.visible = forces && f > 0.5; if (!g.visible) continue;
+    const len = 7 * Math.log2(1 + f / 2); if (r.n) g.position.set(r.x * M, r.y * M, 9); v3.set(a.fx, a.fy, 0).normalize(); g.quaternion.setFromUnitVectors(up, v3); g.children[0].scale.y = len; g.children[1].position.y = len;
+  }
+  const at = (b, x, y) => { const p = sim.at(b, x / M, y / M); return [p[0] * M, p[1] * M]; };
+  put(0, ...at(sim.lever1, 33, 72), 4); put(1, mm.x4 + 14, sim.pis2.y * M + 12, 0, 5); put(2, ...at(sim.lever3, 17, 66), 4); put(3, mm.x4 - 16, -120, 0); put(4, mm.x5 + 14, -122, 0, 12); put(5, mm.x5, sim.pis6.y * M + 26, 0, 24);
+  put(6, 24, -96, 12, 24); put(7, -200, -96, 12, -26); put(8, 0, 0, 9); put(9, Bx, By, 9); put(10, mm.vx, -100, 3, -4);
+  tidy(); renderer.render(scene, cam);
+}
+const DN = { A: 'Lever 1 on pivot A', pin2: 'Lever 1 to rod 2', ball2: 'Rod 2 in piston 2', pis2: 'Piston 2 in bore 4', seat: 'Valve on seat', B: 'Lever 3 on pivot B', pin6: 'Lever 3 to rod 6', ball6: 'Rod 6 in piston 6', pis6: 'Piston 6 in bore 5', pin8: 'Lever 3 to spring 8' };
+$('dials').innerHTML = Object.values(DN).map(n => `<figure><canvas></canvas><b>${n}</b><span></span></figure>`).join('');
+const dials = Object.keys(DN).map((id, i) => [id, $('dials').children[i].children[0], $('dials').children[i].children[2]]);
+function ctxOf(cv) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+let ink, mute, line, hot; const probe = document.createElement('i'); document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }, theme = () => { ink = css('--ink'); mute = css('--mute'); line = css('--line'); hot = css('--hot'); }; theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function arrow2(g, x, y, fx, fy, U) {
+  const F = Math.hypot(fx, fy); if (F < 0.05) return; const dx = fx / F, dy = -fy / F, len = Math.min(U * 0.6, U * 0.12 * Math.log2(1 + F)), X = x + dx * len, Y = y + dy * len;
+  g.strokeStyle = g.fillStyle = hot; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.moveTo(X + dx * 7, Y + dy * 7); g.lineTo(X - dy * 5, Y + dx * 5); g.lineTo(X + dy * 5, Y - dx * 5); g.fill();
+}
+function drawDials() {
+  const c = sim.p.clr, n = acc.n || 1;
+  for (const [id, cv, out] of dials) {
+    const [g, w] = ctxOf(cv), o = w / 2, U = w * 0.42, th = w * 0.045, r = sim.C[id], a = acc.c[id], f = a.n / n, on = a.on > 0, cl = v => Math.max(-1.12, Math.min(1.12, v / c)), fx = a.fx / n, fy = a.fy / n;
+    out.textContent = !on ? (id === 'seat' ? 'open ' + (Math.max(0, -sim.stem.y) * M).toFixed(1) + ' mm' : 'floating') : f < 0.05 ? '<0.1 N' : f.toFixed(f < 10 ? 1 : 0) + ' N';
+    if (id === 'pis2' || id === 'pis6') {
+      const gap = U * 0.2, hw = U * 0.45, W = hw + gap, e0 = cl(r.e0) * gap, e1 = cl(r.e1) * gap, hh = U * 0.75; g.fillStyle = ink; for (const k of [0, 1]) g.fillRect(k ? o + W : o - W - th, o - U, th, 2 * U);
+      g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o - hw + e1, o - hh); g.lineTo(o + hw + e1, o - hh); g.lineTo(o + hw + e0, o + hh); g.lineTo(o - hw + e0, o + hh); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hot; for (const [e, y] of [[r.e1, o - hh], [r.e0, o + hh]]) if (Math.abs(e) > c) { g.beginPath(); g.arc(e > 0 ? o + W : o - W, y, th, 0, 7); g.fill(); } arrow2(g, o, o, fx, fy, U);
+    } else if (id === 'seat') {
+      const d = Math.min(U * 0.55, Math.max(0, -sim.stem.y) / 0.6e-3 * U * 0.5), y = o - U * 0.1; g.fillStyle = ink; g.fillRect(o - U, y - th * 1.5, U * 0.62, th * 1.5); g.fillRect(o + U * 0.38, y - th * 1.5, U * 0.62, th * 1.5);
+      g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o - U * 0.2, o - U); g.lineTo(o + U * 0.2, o - U); g.lineTo(o + U * 0.2, y + d); g.lineTo(o + U * 0.6, y + d); g.lineTo(o + U * 0.6, y + d + U * 0.34); g.lineTo(o - U * 0.6, y + d + U * 0.34); g.lineTo(o - U * 0.6, y + d); g.lineTo(o - U * 0.2, y + d); g.closePath(); g.fill(); g.stroke();
+      if (on) { g.fillStyle = hot; for (const k of [-1, 1]) g.fillRect(o + k * U * 0.49 - U * 0.11, y - 2, U * 0.22, 4); }
+    } else {
+      const ex = r.ex / c, ey = r.ey / c, k = Math.min(1, 1.12 / (Math.hypot(ex, ey) || 1)) * U * 0.34, x = o + ex * k, y = o - ey * k; g.lineWidth = th; g.strokeStyle = ink; g.beginPath(); g.arc(o, o, U + th / 2, 0, 7); g.stroke();
+      g.fillStyle = line; g.beginPath(); g.arc(x, y, U * 0.66, 0, 7); g.fill(); g.lineWidth = 1.5; g.strokeStyle = mute; g.stroke();
+      if (on) { const t = Math.atan2(-ey, ex); g.lineWidth = th; g.strokeStyle = hot; g.beginPath(); g.arc(o, o, U + th / 2, t - 0.42, t + 0.42); g.stroke(); } arrow2(g, x, y, fx, fy, U);
+    }
+  }
+}
+function axes(cv, x0, x1, xt, lo, hi, ticks, fx, fy, name) {
+  const [g, w, h] = ctxOf(cv), l = 76, r = w - 12, t = 12, b = h - 42, X = v => l + (v - x0) / (x1 - x0) * (r - l), Y = v => b - (v - lo) / (hi - lo) * (b - t);
+  g.font = '14px Barlow,sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (const v of ticks) { g.strokeStyle = line; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(r, Y(v)); g.stroke(); g.fillStyle = mute; g.fillText(fy(v), l - 8, Y(v)); }
+  g.textAlign = 'center'; for (const v of xt) g.fillText(fx(v), Math.min(X(v), r - 8), b + 14); g.fillText(name, (l + r) / 2, b + 33); return [g, X, Y, r, l];
+}
+const dots = (g, X, Y, data, j, s, col) => { g.fillStyle = col; for (const p of data) { g.beginPath(); g.arc(X(p[0]), Y(p[j]), s, 0, 7); g.fill(); } };
+const IDEAL = [...Array(115)].map((_, i) => [i / 2, idealOut(i / 2 / DEG) * DEG]);
+function drawPlots() {
+  let [g, X, Y, r] = axes($('p1'), 0, 60, [0, 15, 30, 45, 60], -10, 65, [0, 20, 40, 60], v => v + '°', v => v + '°', 'Lever 1 angle'); g.lineWidth = 2; g.strokeStyle = ink; g.beginPath(); IDEAL.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke();
+  dots(g, X, Y, loopT, 1, 2.2, '#e5482d'); g.fillStyle = mute; g.textAlign = 'left'; g.fillText('valve open, lever 3 waits', X(1), Y(-6));
+  let m = 300; for (const p of press) m = Math.max(m, p[1]); const hi = [400, 800, 1600, 3200].find(v => v >= m) || 6400, end = Math.max(3, sim.t), beg = Math.max(0, end - 6, press.length ? press[0][0] : 0), xt = []; for (let v = Math.ceil(beg); v <= end; v++) xt.push(v);
+  [g, X, Y, r] = axes($('p2'), Math.min(beg, end - 0.5), end, xt.length ? xt : [beg], -hi / 3, hi, [0, hi / 2, hi], v => v, v => v + ' kPa', 'Time, seconds'); g.setLineDash([4, 4]); g.strokeStyle = hot; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(Math.min(beg, end - 0.5)), Y(-98)); g.lineTo(r, Y(-98)); g.stroke(); g.setLineDash([]); g.fillStyle = hot; g.textAlign = 'right'; g.fillText('vacuum limit', r, Y(-98) + 13);
+  g.strokeStyle = '#2f97c1'; g.lineWidth = 2; g.beginPath(); press.filter(p => p[0] >= beg).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke();
+}
+function readouts() {
+  const m = sim.measure(), st = $('state'), v = sim.void4 + sim.void5 > 2e-8 && sim.w < 0, lag = (m.out - m.ideal) * DEG, w = sim.w;
+  const txt = v ? 'Vacuum in the line: lever 1 is outrunning spring 8' : lag > 6 ? 'Lever 3 has fallen behind and is catching up' : m.lift > 5e-5 ? 'Valve open: line joined to the reservoir' : w > 0.01 ? 'Piston 2 pushes oil across, lever 3 turns' : w < -0.01 ? 'Spring 8 pushes the oil back' : 'Holding position';
+  if (st.textContent !== txt) { st.textContent = txt; st.className = v || lag > 6 ? 'bad' : ''; }
+  $('r1').textContent = (m.in * DEG).toFixed(1) + '°'; $('r3').textContent = (m.out * DEG).toFixed(1) + '°'; $('rE').textContent = lag.toFixed(2) + '°'; $('rP').textContent = (Math.round(acc.n ? acc.p / acc.n / 1e3 : 0) + 0) + ' kPa'; $('rQ').textContent = (acc.n ? acc.q / acc.n : 0).toFixed(2) + ' N·m';
+}
+let last = 0, tick = 0;
+function render() { draw3D(); drawDials(); if (tick % 3 === 0) drawPlots(); if (tick % 5 === 0) readouts(); tick++; }
+function loop(t) { const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; time.tick(dt); render(); if (!window.__hold) requestAnimationFrame(loop); }
+preset('n'); time.play(!matchMedia('(prefers-reduced-motion:reduce)').matches); look('persp'); window.__m = { cam, view, time, advance: time.advance, solids: { frame, ...V }, render() { tick = 0; render(); }, get sim() { return sim; } };
+requestAnimationFrame(loop);
+
+}
+</script></body></html>

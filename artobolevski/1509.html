@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism 1509: Offset slider-crank mechanism with a parallelogram</title>
+<meta name="claude:search" content="Interactive 3D model of mechanism 1509, an offset slider-crank with a parallelogram linkage. The crank turns at constant speed and a rigid-body contact solver moves every other part through pins in clearance holes and a slider block between guide walls. Change speed, clearance, friction and gravity, orbit the view, and watch magnified joints, contact forces and error plots.">
+<style>
+/* machine-enamel palette: petrol stage, ivory casting, one colour per link */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2227);--ink:light-dark(#0f2b31,#e9f1ef);--mute:light-dark(#4d666b,#9fb8b9);--line:light-dark(#c9d5d4,#29474d);--field:light-dark(#e4eeec,#12333a);--stage:#17505a;--red:#e5482d;--hot:light-dark(#d01464,#ff5c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:600;text-wrap:balance}h2{font-size:24px}p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+</head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(700px,92vh)}
+#stage{position:relative;background:var(--stage);color:#fff;min-height:430px;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#stage h1{position:relative;margin:18px 20px 9px;font-size:clamp(24px,3vw,34px);pointer-events:none;z-index:2;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-weight:600;font-size:17px;font-style:italic;text-shadow:0 0 4px #0b2f36,0 0 4px #0b2f36,0 0 2px #0b2f36}
+.views{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:#0e3a42;border-color:#4a8089;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#0f2b31}
+#state{position:relative;width:fit-content;margin-left:20px;z-index:2;padding:5px 11px;border-radius:5px;background:#0e3a42;font-weight:500;max-width:calc(100% - 40px)}
+#state.bad{background:#fff;color:#a3112f}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;padding:0 10px}
+.panel label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.panel output{font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--red)}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;border-top:1px solid var(--line);padding-top:12px}
+.panel dt{color:var(--mute)}.panel dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top{display:block}#stage{height:max(430px,58vh)}}
+@media(max-width:860px) and (max-height:500px){#stage{height:80vh;min-height:0}}
+</style>
+<div class="top">
+<section id="stage" aria-label="3D view of the mechanism"><h1>Mechanism 1509: Offset slider-crank mechanism with a parallelogram</h1><div id="state" role="status">Loading 3D view…</div>
+<div class="views" id="views"><button data-v="drawn">As drawn</button><button data-v="persp" aria-pressed="true">Perspective</button><button data-v="top">Layers</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="bF" aria-pressed="true">Forces</button><button id="bL" aria-pressed="true">Labels</button></div></section>
+<section class="panel" aria-label="Controls">
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Reassemble</button><button id="dir">Reverse</button></div>
+<select id="preset" aria-label="Preset"><option value="n">Normal running, 150 rpm</option><option value="f">Too slow: gravity folds it, 60 rpm</option><option value="z">Slow without gravity, 30 rpm</option><option value="w">Worn joints, 0.30 mm clearance</option><option value="c" hidden>Custom settings</option></select>
+<label for="rpm">Crank speed <output id="oRpm"></output><input id="rpm" type="range" min="10" max="300" step="5"></label>
+<label for="play">Playback <output id="oPlay"></output><input id="play" type="range" min="0" max="6" step="1"></label>
+<label for="clr">Radial clearance <output id="oClr"></output><input id="clr" type="range" min="0.01" max="0.3" step="0.01"></label>
+<label for="mu">Friction coefficient <output id="oMu"></output><input id="mu" type="range" min="0" max="0.3" step="0.01"></label>
+<button id="grav" aria-pressed="true">Gravity on</button>
+<dl><dt>Crank turns</dt><dd id="rT"></dd><dt>Slider position on x-x</dt><dd id="rS"></dd><dt>Off the ideal position by</dt><dd id="rE"></dd><dt>Link 3 to rod 4 angle</dt><dd id="rP"></dd><dt>Drive torque</dt><dd id="rQ"></dd></dl>
+</section></div>
+<style>
+.band{padding:30px max(20px,calc((100% - 1240px)/2)) 34px}.tint{background:var(--field)}
+.band>p{margin-top:8px}
+#dials{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 12px;margin-top:20px}
+#dials figure{margin:0;text-align:center}#dials canvas{width:100%;aspect-ratio:1;display:block}
+#dials b{display:block;font-weight:600;line-height:1.2}#dials span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.plot canvas{width:100%;height:250px;display:block;margin-top:10px}.two p{margin-top:8px}
+@media(max-width:860px){#dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.views{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:4px 16px}.views button{flex:none}}
+</style>
+<section class="band tint"><h2>Seven contacts, gaps magnified</h2>
+<p>Each pin floats in its hole until the surfaces meet. Pink marks touching surfaces, the arrow is the force on the pin, and the figure is the average force over the last frame.</p><div id="dials"></div></section>
+<section class="band two">
+<div class="plot"><h2>Slider travel</h2><p>Simulated position (red dots) over the ideal zero-clearance curve (line).</p><canvas id="p1" role="img" aria-label="Slider position against crank angle, simulated and ideal"></canvas></div>
+<div class="plot"><h2>Departure from ideal</h2><p>Simulated minus ideal slider position. All of it comes from clearance and contact flex.</p><canvas id="p2" role="img" aria-label="Slider position error against crank angle"></canvas></div></section>
+<section class="band tint two">
+<div><h2>Why it can fold</h2><p>Twice per turn A, B, C and D fall on one line. There the geometry no longer decides which way link 3 goes: it can stay parallel to rod 4 or cross over, and it can uncross at a later dead centre. The caption’s “always remaining parallel” holds only on the first branch.</p><p>Inertia carries the link through. With 0.05 mm clearance and gravity on, test runs held for 80 turns at 110 rpm and above in both directions, and folded at 100 rpm. That threshold belongs to the masses assumed here.</p></div>
+<div><h2>What is simulated</h2><p>Only the crank’s rotation is imposed. Its bearing, both bores at C, the pins at A, B and D, and the four slider corners are contact pairs with stiffness, damping and Coulomb friction, stepped every 10 µs. There are no joint constraints. The closed-form solution sets the starting pose and draws the reference curve, and never moves a part.</p><p>The solver works in the plane of motion; parts are assumed held in their layers. Proportions are scaled from the drawing at AB = 48, BC = 155, e = 92 mm. Steel-like masses, contact stiffness (2 kN/mm) and damping are assumed values.</p><p>The crank has a second web in front so link 3 can turn on axis A: at the inner dead centre a plain shaft would hit rod 4, or pin C would hit link 3.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Planar rigid-body dynamics with unilateral compliant contact.
+// There are NO joint constraints here. SI units (m, kg, s, N).
+const GEO = {
+  r: 0.048, l: 0.155, e: 0.092, tilt: -Math.PI / 6,   // x-x falls to the right by 30 deg
+  slotMin: 0.026, slotMax: 0.209,                     // guide slot ends, measured along x-x from foot of A
+  slHalfL: 0.018, slHalfH: 0.011,                     // slider block half length / half height
+  boreMain: 0.0085, bore: 0.0050,                     // hole radii
+};
+const G = GEO, ux = Math.cos(G.tilt), uy = Math.sin(G.tilt), nx = -uy, ny = ux;
+const AXIS = { ux, uy, nx, ny };
+
+// Closed-form pose. Used ONLY to place parts at t=0 and as an independent reference to compare against.
+function ideal(th) {
+  const bx = G.r * Math.cos(th), by = G.r * Math.sin(th);
+  const bs = bx * ux + by * uy, bn = bx * nx + by * ny;
+  const s = bs + Math.sqrt(G.l * G.l - (G.e - bn) ** 2);
+  const cx = s * ux + G.e * nx, cy = s * uy + G.e * ny;
+  return { bx, by, cx, cy, s, phi: Math.atan2(cy - by, cx - bx) };
+}
+
+const CONTACTS = ['A-frame', 'A-link3', 'B', 'C-rod', 'C-link', 'D', 'guide'];
+
+class Sim {
+  constructor(p = {}) {
+    this.p = Object.assign({ rpm: 60, dir: 1, clr: 0.05e-3, mu: 0.05, g: 9.81, k: 2e6, zeta: 0.35, vs: 0.003, dt: 1e-5 }, p);
+    this.reset();
+  }
+  get omega() { return this.p.dir * this.p.rpm * Math.PI / 30; }
+  reset(th0 = Math.atan2(45, 18)) {
+    const q = ideal(th0), w = this.omega, h = 1e-6, a = ideal(th0 - h), b = ideal(th0 + h);
+    const d = k => (b[k] - a[k]) / (2 * h) * w;
+    const body = (m, I, x, y, a, vx, vy, w) => ({ m, I, im: 1 / m, iI: 1 / I, x, y, a, vx, vy, w, fx: 0, fy: 0, t: 0 });
+    const L = G.l, wr = d('phi'), c = Math.cos(q.phi), s = Math.sin(q.phi);
+    const vbx = -w * q.by, vby = w * q.bx, dx = q.cx - q.bx, dy = q.cy - q.by;
+    const vcx = d('cx'), vcy = d('cy');
+    this.t = 0; this.steps = 0;
+    this.crank = body(0.35, 1, 0, 0, th0, 0, 0, w);           // angle is imposed, x/y float in the bearing
+    this.crank.iI = 0;
+    this.rod = body(0.085, 0.085 * L * L / 10, (q.bx + q.cx) / 2, (q.by + q.cy) / 2, q.phi, (vbx + vcx) / 2, (vby + vcy) / 2, wr);
+    this.link3 = body(0.085, 0.085 * L * L / 10, dx / 2, dy / 2, q.phi, -wr * dy / 2, wr * dx / 2, wr);
+    this.cd = body(0.045, 0.045 * G.r * G.r / 6, q.cx - q.bx / 2, q.cy - q.by / 2, th0, vcx - vbx / 2, vcy - vby / 2, w);
+    this.slider = body(0.12, 0.12 * (4 * G.slHalfL ** 2 + 4 * G.slHalfH ** 2) / 12, q.cx, q.cy, G.tilt, vcx, vcy, 0);
+    this.bodies = [this.crank, this.rod, this.link3, this.cd, this.slider];
+    this.ground = { im: 0, iI: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, fx: 0, fy: 0, t: 0 };
+    // pin on body P at local (px,0), bore on body H at local (hx,0)
+    const j = (id, P, px, H, hx, R) => ({ id, P, px, H, hx, R, n: 0, fx: 0, fy: 0, x: 0, y: 0, pen: 0 });
+    const g0 = this.ground;
+    this.journals = [
+      j('A-frame', this.crank, 0, g0, 0, G.boreMain),
+      j('A-link3', this.crank, 0, this.link3, -L / 2, G.bore),
+      j('B', this.crank, G.r, this.rod, -L / 2, G.bore),
+      j('C-rod', this.slider, 0, this.rod, L / 2, G.bore),
+      j('C-link', this.slider, 0, this.cd, G.r / 2, G.bore),
+      j('D', this.cd, -G.r / 2, this.link3, L / 2, G.bore),
+    ];
+    this.corners = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([i, k]) => ({ lx: i * G.slHalfL, ly: k * G.slHalfH, n: 0, x: 0, y: 0, fx: 0, fy: 0 }));
+    this.stop = 0; this.maxPen = 0;
+    this.peak = {}; this.hits = {};
+    for (const c of CONTACTS) { this.peak[c] = 0; this.hits[c] = 0; }
+  }
+  // Contact response at world point (x,y): body b is pushed along unit normal n (out of a), penetration pen.
+  _hit(a, b, x, y, nx, ny, pen, c) {
+    const p = this.p, ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y;
+    const rvx = b.vx - b.w * by - a.vx + a.w * ay, rvy = b.vy + b.w * bx - a.vy - a.w * ax;
+    const vn = rvx * nx + rvy * ny, tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
+    const ca = ax * ny - ay * nx, cb = bx * ny - by * nx, da = ax * ty - ay * tx, db = bx * ty - by * tx;
+    const mn = 1 / (a.im + b.im + ca * ca * a.iI + cb * cb * b.iI), mt = 1 / (a.im + b.im + da * da * a.iI + db * db * b.iI);
+    const N = p.k * pen - 2 * p.zeta * Math.sqrt(p.k * mn) * vn;
+    if (N <= 0) return 0;                                       // surfaces can push, never pull
+    let T = -p.mu * N * vt / Math.sqrt(vt * vt + p.vs * p.vs);  // regularised Coulomb friction
+    const lim = 0.5 * mt * Math.abs(vt) / p.dt; if (T > lim) T = lim; else if (T < -lim) T = -lim;
+    const fx = N * nx + T * tx, fy = N * ny + T * ty;
+    a.fx -= fx; a.fy -= fy; a.t -= ax * fy - ay * fx;
+    b.fx += fx; b.fy += fy; b.t += bx * fy - by * fx;
+    c.x = x; c.y = y; c.fx = fx; c.fy = fy; c.n = N;
+    if (pen > this.maxPen) this.maxPen = pen;
+    return N;
+  }
+  step() {
+    const p = this.p, dt = p.dt;
+    for (const b of this.bodies) { b.fx = 0; b.fy = -p.g * b.m; b.t = 0; }
+    for (const j of this.journals) {
+      const P = j.P, H = j.H, was = j.n > 0; j.n = 0;
+      const qx = P.x + j.px * Math.cos(P.a), qy = P.y + j.px * Math.sin(P.a);
+      const hx = H.x + j.hx * Math.cos(H.a), hy = H.y + j.hx * Math.sin(H.a);
+      const dx = qx - hx, dy = qy - hy, d = Math.sqrt(dx * dx + dy * dy); j.ecc = d; j.dx = dx; j.dy = dy;
+      const pen = d - p.clr;                                    // pin circle vs bore circle
+      if (pen > 0) this._hit(P, H, hx + dx / d * j.R, hy + dy / d * j.R, dx / d, dy / d, pen, j);
+      if (j.n > this.peak[j.id]) this.peak[j.id] = j.n;
+      if (j.n > 0 && !was) this.hits[j.id]++;
+    }
+    const S = this.slider, cs = Math.cos(S.a), sn = Math.sin(S.a), H = G.slHalfH + p.clr, g0 = this.ground;
+    let tot = 0;
+    for (const c of this.corners) {
+      const was = c.n > 0; c.n = 0;
+      const x = S.x + c.lx * cs - c.ly * sn, y = S.y + c.lx * sn + c.ly * cs;
+      const s = x * ux + y * uy, n = x * nx + y * ny - G.e;
+      if (n > H) this._hit(g0, S, x, y, -nx, -ny, n - H, c);
+      else if (n < -H) this._hit(g0, S, x, y, nx, ny, -H - n, c);
+      if (s > G.slotMax) { if (this._hit(g0, S, x, y, -ux, -uy, s - G.slotMax, c)) this.stop++; }
+      else if (s < G.slotMin) { if (this._hit(g0, S, x, y, ux, uy, G.slotMin - s, c)) this.stop++; }
+      if (c.n > 0 && !was) this.hits.guide++;
+      tot += c.n;
+    }
+    this.guideN = tot; if (tot > this.peak.guide) this.peak.guide = tot;
+    for (const b of this.bodies) {
+      b.vx += dt * b.fx * b.im; b.vy += dt * b.fy * b.im; b.w += dt * b.t * b.iI;
+      b.x += dt * b.vx; b.y += dt * b.vy; b.a += dt * b.w;
+    }
+    this.crank.w = this.omega;                                  // the one imposed motion
+    this.torque = -this.crank.t;
+    this.t += dt; this.steps++;
+  }
+  // Measured from simulated body positions only.
+  measure() {
+    const S = this.slider, id = ideal(this.crank.a);
+    const s = S.x * ux + S.y * uy;
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    return { s, sIdeal: id.s, err: s - id.s, par: wrap(this.link3.a - this.rod.a), crankPar: wrap(this.cd.a - this.crank.a) };
+  }
+}
+
+const $ = id => document.getElementById(id), M = 1000, stage = $('stage');
+const COL = { crank: 0xe5482d, rod: 0xf4c542, link3: 0x7fd0ea, cd: 0xf0935a, slider: 0xb9c4c8, frame: 0xece6d6, ink: 0x0b2b31, hot: 0xff3d8b };
+const PLAY = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+const PRE = { n: [150, 4, 0.05, 0.05, 1], f: [60, 5, 0.05, 0.05, 1], z: [30, 6, 0.05, 0.05, 0], w: [150, 4, 0.3, 0.05, 1] };
+let sim, dir = 1, grav = true, folded = false, folds = 0, trace = [], thStart = 0, seen = 0;
+const target = {};
+
+/* ---------- 3D scene ---------- */
+// ---------- timeline ----------
+// The Run button, the time slider, and buttons of constant width. One text for all pages of the series. Change it in the skill, then run tools/sync.js.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.faces{display:inline-grid;place-items:center}.faces>span{grid-area:1/1;visibility:hidden}.faces>.on{visibility:visible}' }));
+// A button that shows one text of a list. All texts lie in one cell of a grid, so the button always has the width of the longest. Returns the function that chooses the text
+const faces = (b, texts) => { b.classList.add('faces'); b.replaceChildren(...texts.map(t => Object.assign(document.createElement('span'), { textContent: t }))); return t => { if (!texts.includes(t)) throw new Error('button text is not in its list: ' + t); for (const s of b.children) s.classList.toggle('on', s.textContent === t); }; };
+/* The slider goes back to a stored state and computes from there. It draws nothing that was not computed.
+sim()        the simulation: { p: { dt }, t, steps, ... }. All that a next step depends on is reachable from it. The restore test (tools/watch.js) fails when it is not
+run(n, all)  make n steps and average the forces over them. all: do not stop early on a slow device. n = 0 clears the averages
+start()      a new simulation with the settings of the panel          speed()  playback, model seconds for each second
+ui(), put(list)      the settings of the panel as a flat list, and back. Not the playback: it does not change the motion
+page(), back(o)      what the page keeps outside the simulation: traces, counters. Left out when there is nothing
+ended(sim), rest     nothing more happens in this run, and has not for "rest" seconds: the run stops, and the button says Replay. Left out when a run has no end
+whole        keep the run from its start. Without it, the slider covers the last 20 seconds of watching */
+function timeline(A) {
+  const N = 600, LONG = 48, fields = o => o !== null && typeof o === 'object';
+  // the complete state: each object that can be reached, with a copy of its values. A list of more than LONG objects is a trace or a curve: its entries never change, so only the list is copied, and only when it is new
+  let kept = new WeakMap(); const store = root => {
+    const all = new Map(), todo = [root];
+    while (todo.length) {
+      const o = todo.pop(); if (all.has(o)) continue; if (o.isObject3D || o.nodeType) throw new Error('the state holds a part of the drawing'); let c;
+      if (ArrayBuffer.isView(o)) c = o.slice(); else if (!Array.isArray(o)) { c = { ...o }; for (const k in c) if (fields(c[k])) todo.push(c[k]); }
+      else if (o.length > LONG && fields(o[0])) { const q = kept.get(o); c = q && q.length === o.length && q.every((v, i) => v === o[i]) ? q : o.slice(); kept.set(o, c); } else { c = o.slice(); for (const v of c) if (fields(v)) todo.push(v); }
+      all.set(o, c);
+    } return { root, all };
+  };
+  const restore = ({ all }) => { for (const [o, c] of all) if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; } else { for (const k in o) if (!(k in c)) o[k] = undefined; Object.assign(o, c); } };
+
+  const button = document.getElementById('run'), say = faces(button, ['Run', 'Pause', 'Replay']), label = document.createElement('label'), out = document.createElement('output'), bar = Object.assign(document.createElement('input'), { type: 'range', id: 'time', step: 1 }); label.append('Time ', out, bar); button.parentNode.after(label);
+  let sim = null, shots = [], at = 0, edge = 0, ui = '', on = false, gap = 1, still = null, end = null;      // steps: at is now, edge is the newest that was computed, end is where the run ended
+  const settings = () => JSON.stringify(A.ui()), over = () => end !== null && sim.steps >= end, picture = () => Math.max(1, Math.round(A.speed() / 60 / sim.p.dt));
+  const add = () => {
+    shots.push({ steps: sim.steps, ui, state: store({ sim, page: A.page ? A.page() : null }) }); if (shots.length <= N) return;
+    if (A.whole) { shots = shots.filter((q, i) => i % 2 === 0 || q.ui !== shots[i - 1].ui); gap = 2 * space(); } else shots.shift();
+  };
+  const cut = keep => { shots = shots.filter(keep); edge = at; end = end !== null && at >= end ? at : null; }, space = () => Math.max(gap, 2 * picture());
+  const show = () => { const t = sim.t.toFixed(3) + ' s'; say(over() ? 'Replay' : on ? 'Pause' : 'Run'); bar.min = shots[0].steps; bar.max = edge; bar.value = at; if (out.value !== t) { out.value = t; bar.setAttribute('aria-valuetext', t); } };
+  function mark() {                                                    // sees by itself that the page made a new simulation, that a setting changed, or that time went on
+    const s = A.sim(), u = settings(); if (s !== sim) { sim = s; shots = []; kept = new WeakMap(); at = edge = s.steps; still = end = null; gap = 1; ui = u; add(); }
+    if (u !== ui) { cut(q => q.steps < at); ui = u; add(); }                            // from here the future is another one
+    if (s.steps !== at) { if (s.steps <= edge && shots.some(q => q.steps > at && q.ui !== ui)) cut(q => q.steps <= at); at = s.steps; if (at > edge) { edge = at; if (at - shots[shots.length - 1].steps >= space()) add(); } }
+    if (A.ended && end === null && at === edge) { still = A.ended(s) ? still === null ? at : still : null; if (still !== null && (at - still) * s.p.dt >= A.rest) end = at; }
+    if (over()) on = false; show();
+  }
+  function advance(time) { mark(); A.run(Math.max(1, Math.round(time / sim.p.dt)), false); mark(); }
+  function seek(n) {
+    n = Math.max(shots[0].steps, Math.min(edge, Math.round(n))); let i = shots.length - 1; while (shots[i].steps > n) i--; const w = picture(); if (i && shots[i].steps > n - w && shots[i - 1].ui === shots[i].ui) i--;
+    const q = shots[i], m = n - q.steps; if (settings() !== q.ui) A.put(JSON.parse(q.ui)); restore(q.state); if (A.back) A.back(q.state.root.page); ui = q.ui; still = null; if (m > w) A.run(m - w, true); A.run(Math.min(m, w), true); at = n; show();      // the forces shown are the means over the last picture, as in a run
+  }
+  bar.oninput = () => { on = false; seek(+bar.value); };
+  bar.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); on = false; seek(at + d * picture()); } };      // one picture for each stroke
+  const play = v => { on = v; mark(); }; button.onclick = () => { if (over()) { A.start(); play(true); } else play(!on); };
+  return { play, advance, seek, tick: dt => { if (on) { if (end !== null) dt = Math.min(dt, (end - at) * sim.p.dt / A.speed()); advance(dt * A.speed()); } else mark(); }, ends: !!A.ended, get on() { return on; }, get over() { return over(); }, get range() { return [shots[0].steps, at, edge]; } };
+}
+// ---------- end of timeline ----------
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 5000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a6a72, 0.72));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-90, 260, 330); sun.target.position.set(105, 0, 0); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -230, right: 230, top: 190, bottom: -190, near: 50, far: 800 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4;
+scene.add(sun, sun.target);
+const inkMat = new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink).convertSRGBToLinear() });
+function part(geo, color, parent, z = 0) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color(color).convertSRGBToLinear(), roughness: 0.55, metalness: 0.05 }));
+  m.castShadow = m.receiveShadow = true; m.position.z = z; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 32), inkMat)); parent.add(m); return m;
+}
+const ext = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 40 });
+const circ = (P, x, y, r) => { const p = new P(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p; };
+// two bosses joined by a bar, along local x from x0 to x1, holes listed as [x, radius]
+function linkShape(x0, x1, R0, R1, w, holes) {
+  const a = Math.asin(w / R0), b = Math.asin(w / R1), s = new THREE.Shape();
+  s.absarc(x0, 0, R0, a, 2 * Math.PI - a, false); s.absarc(x1, 0, R1, Math.PI + b, Math.PI * 3 - b, false); s.closePath();
+  for (const [x, r] of holes) s.holes.push(circ(THREE.Path, x, 0, r));
+  return s;
+}
+const pinGeo = (r, z0, z1) => { const g = new THREE.CylinderGeometry(r, r, z1 - z0, 40); g.rotateX(Math.PI / 2); g.translate(0, 0, (z0 + z1) / 2); return g; };
+const L = GEO.l * M, R = GEO.r * M, E0 = GEO.e * M, bore = GEO.bore * M, boreA = GEO.boreMain * M;
+const grp = {}; for (const k of ['crank', 'rod', 'link3', 'cd', 'slider', 'frame']) { grp[k] = new THREE.Group(); scene.add(grp[k]); }
+// frame: plate with real bearing hole, foot, guide housing
+{
+  const s = new THREE.Shape(); s.moveTo(-34, -64); s.lineTo(-19, 8); s.absarc(0, 0, 20.6, 2.74, 0.35, true);
+  s.lineTo(24, -14); s.quadraticCurveTo(30, -28, 40, -14); s.lineTo(66, 74); s.lineTo(100, 60); s.lineTo(236, -18); s.lineTo(250, -64); s.closePath();
+  s.holes.push(circ(THREE.Path, 0, 0, boreA)); part(ext(s, 10), COL.frame, grp.frame, -14);
+  const foot = new THREE.BoxGeometry(302, 10, 60); foot.translate(108, -69, -9); part(foot, COL.frame, grp.frame);
+  const ring = circ(THREE.Shape, 0, 0, 15); ring.holes.push(circ(THREE.Path, 0, 0, boreA)); part(ext(ring, 13), COL.frame, grp.frame, -4);
+}
+const guide = new THREE.Group(); guide.position.set(AXIS.nx * E0, AXIS.ny * E0, 0); guide.rotation.z = GEO.tilt; grp.frame.add(guide);
+part(ext(linkShape(0, R, 13, 10, 7, [[0, bore * 0]].slice(1)), 6), COL.crank, grp.crank, 12);
+part(ext(linkShape(0, R, 10, 9, 6, []), 6), COL.crank, grp.crank, 28);
+part(ext(linkShape(-L / 2, L / 2, 10, 10, 5, [[-L / 2, bore], [L / 2, bore]]), 6), COL.rod, grp.rod, 20);
+part(ext(linkShape(-L / 2, L / 2, 10, 10, 5, [[-L / 2, bore], [L / 2, bore]]), 6), COL.link3, grp.link3, 36);
+part(ext(linkShape(-R / 2, R / 2, 9.5, 9.5, 5, [[R / 2, bore]]), 6), COL.cd, grp.cd, 28);
+{ const g = new THREE.BoxGeometry(GEO.slHalfL * 2 * M, GEO.slHalfH * 2 * M, 12); g.translate(0, 0, 3); part(g, COL.slider, grp.slider); }
+const headGeo = z => pinGeo(6.4, z, z + 1.4);
+part(headGeo(42.3), COL.slider, grp.crank); part(headGeo(42.3), COL.slider, grp.cd).position.x = -R / 2; part(headGeo(34.2), COL.slider, grp.slider);
+// parts whose size depends on clearance: pins (bore - c) and slot (block + c)
+let sized = [], sizedAt = -1;
+function resize3D(c) {
+  if (Math.abs(c - sizedAt) < 1e-7) return; sizedAt = c; const cm = c * M;
+  for (const m of sized) { m.parent.remove(m); m.geometry.dispose(); m.children[0].geometry.dispose(); } sized = [];
+  const pin = (g, x, r, a, b) => { const m = part(pinGeo(r - cm, a, b), COL.slider, g); m.position.x = x; sized.push(m); };
+  pin(grp.crank, 0, boreA, -26, 12.5); pin(grp.crank, R, bore, 17, 29); pin(grp.crank, 0, bore, 33, 42.5);
+  pin(grp.slider, 0, bore, 8, 34.4); pin(grp.cd, -R / 2, bore, 33, 42.5);
+  const s0 = GEO.slotMin * M, s1 = GEO.slotMax * M, h = GEO.slHalfH * M + cm, W = 24, m = 15, q = 10, s = new THREE.Shape();
+  s.absarc(s1 + m - q, W - q, q, 0, Math.PI / 2, false); s.absarc(s0 - m + q, W - q, q, Math.PI / 2, Math.PI, false);
+  s.absarc(s0 - m + q, -W + q, q, Math.PI, Math.PI * 1.5, false); s.absarc(s1 + m - q, -W + q, q, Math.PI * 1.5, Math.PI * 2, false); s.closePath();
+  const p = new THREE.Path(); p.moveTo(s0, -h); p.lineTo(s0, h); p.lineTo(s1, h); p.lineTo(s1, -h); p.closePath(); s.holes.push(p);
+  sized.push(part(ext(s, 14), COL.frame, guide, -4));
+}
+// construction lines
+const deco = new THREE.Group(); scene.add(deco);
+{
+  const dash = (pts, z) => { const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p[0], p[1], z))); const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 7, gapSize: 4 })); l.computeLineDistances(); deco.add(l); };
+  const at = (s, n) => [s * AXIS.ux + n * AXIS.nx, s * AXIS.uy + n * AXIS.ny];
+  dash([at(-22, E0), at(248, E0)], 10.5); dash([[0, 0], at(0, E0)], 10.5);
+  dash([...Array(97)].map((_, i) => [R * Math.cos(i * Math.PI / 48), R * Math.sin(i * Math.PI / 48)]), 11);
+}
+const arrows = {}, arrowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.hot).convertSRGBToLinear(), depthTest: false, transparent: true });
+for (const id of CONTACTS) {
+  const g = new THREE.Group(), sh = new THREE.CylinderGeometry(1.1, 1.1, 1, 12); sh.translate(0, 0.5, 0);
+  const co = new THREE.ConeGeometry(3.2, 8, 16); co.translate(0, 4, 0);
+  g.add(new THREE.Mesh(sh, arrowMat), new THREE.Mesh(co, arrowMat)); g.children.forEach(m => m.renderOrder = 9); g.visible = false; scene.add(g); arrows[id] = g;
+}
+const AZ = { 'A-frame': 0, 'A-link3': 44, 'B': 24, 'C-rod': 24, 'C-link': 32, 'D': 44, 'guide': 10 };
+const TAGS = ['A', 'B', 'C', 'D', '1', '2', '3', '4', 'e', 'x', 'x'].map(t => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = t; stage.append(d); return d; });
+
+/* ---------- camera ---------- */
+// view.q, the attitude of the camera, is the only record of the rotation. There are no angles, so no angle can have a limit. view.dir points from the model to the camera
+const view = { q: new THREE.Quaternion(), zoom: 1, at: [106, 12, 14], get dir() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.q); } }, VIEWS = { drawn: [0, 0], persp: [-0.42, 0.3], top: [0, 1.35] };
+let labels = true, forces = true;
+const title = stage.querySelector('h1');
+function aim() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  cam.aspect = w / h; const t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(345 / 2 / t / cam.aspect, 290 / 2 / t) / view.zoom;
+  cam.quaternion.copy(view.q); cam.position.set(0, w < 520 ? (title.offsetTop + title.offsetHeight) * t * d / h : 0, d).applyQuaternion(view.q).add(new THREE.Vector3(...view.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();      // phone: lower by half the height of the title, so the model stands between the state text and the buttons
+}
+const ball = ([px, py]) => {                                          // the point under the pointer on a ball around the model. Outside the ball a sheet goes on without an edge
+  const b = stage.getBoundingClientRect(), c = new THREE.Vector3(...view.at).project(cam), R = 0.45 * Math.min(b.width, b.height), x = (px - b.left - (1 + c.x) / 2 * b.width) / R, y = (b.top + (1 - c.y) / 2 * b.height - py) / R, q = x * x + y * y; return new THREE.Vector3(x, y, q < 0.5 ? Math.sqrt(1 - q) : 0.5 / Math.sqrt(q)).normalize();
+};
+const markView = k => document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+const look = k => { let az, el; [az, el, view.zoom = 1] = VIEWS[k]; view.q.setFromEuler(new THREE.Euler(-el, az, 0, 'YXZ')); markView(k); aim(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => look(b.dataset.v));
+const zoom = f => { view.zoom = Math.min(8, Math.max(0.5, view.zoom * f)); aim(); };
+$('zin').onclick = () => zoom(1.3); $('zout').onclick = () => zoom(1 / 1.3);
+{
+  const cv = renderer.domElement, pts = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  cv.addEventListener('pointermove', e => {
+    const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY];
+    if (pts.size === 1) { view.q.multiply(new THREE.Quaternion().setFromUnitVectors(ball(n), ball(o))).normalize(); markView(''); aim(); }
+    else { const q = [...pts.entries()].find(k => k[0] !== e.pointerId)[1], f = p => Math.hypot(p[0] - q[0], p[1] - q[1]); zoom(f(n) / Math.max(1, f(o))); }
+    pts.set(e.pointerId, n);
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => pts.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.004)); } }, { passive: false });
+}
+{ const o = new ResizeObserver(aim); o.observe(stage); o.observe(title); }
+
+/* ---------- controls ---------- */
+function start() {
+  sim = new Sim({ rpm: target.rpm, dir, clr: target.clr, mu: +$('mu').value, g: grav ? 9.81 : 0 });
+  folded = false; folds = 0; trace = []; thStart = sim.crank.a; seen = 1e9; accReset();
+}
+const say = faces($('grav'), ['Gravity on', 'Gravity off']);
+function readUI() {
+  target.rpm = +$('rpm').value; target.clr = +$('clr').value / M;
+  if (sim) { sim.p.mu = +$('mu').value; sim.p.g = grav ? 9.81 : 0; }
+  $('oRpm').value = target.rpm + ' rpm'; $('oClr').value = (+$('clr').value).toFixed(2) + ' mm'; $('oMu').value = (+$('mu').value).toFixed(2);
+  const s = PLAY[+$('play').value]; $('oPlay').value = s === 1 ? 'real time' : '1/' + Math.round(1 / s) + ' speed';
+  $('grav').setAttribute('aria-pressed', grav); say(grav ? 'Gravity on' : 'Gravity off');
+}
+function preset(k) { const p = PRE[k]; $('rpm').value = p[0]; $('play').value = p[1]; $('clr').value = p[2]; $('mu').value = p[3]; grav = !!p[4]; readUI(); start(); }
+const custom = () => { $('preset').value = 'c'; };
+$('preset').onchange = e => { if (PRE[e.target.value]) { preset(e.target.value); time.play(true); } };
+for (const id of ['rpm', 'clr', 'mu']) $(id).oninput = () => { custom(); readUI(); };
+$('play').oninput = readUI; $('grav').onclick = () => { grav = !grav; custom(); readUI(); };
+$('again').onclick = start; $('dir').onclick = () => { dir = -dir; start(); };
+$('bF').onclick = e => { forces = !forces; e.target.setAttribute('aria-pressed', forces); };
+$('bL').onclick = e => { labels = !labels; e.target.setAttribute('aria-pressed', labels); };
+
+/* ---------- advance the solver, averaging contact forces over the frame ---------- */
+let acc; const accReset = () => { acc = { n: 0, q: 0 }; for (const c of CONTACTS) acc[c] = { fx: 0, fy: 0, n: 0, on: 0 }; };
+const near = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
+function run(n, all) {
+  const t0 = performance.now(); accReset();
+  for (let i = 0; i < n; i++) {
+    sim.p.rpm = near(sim.p.rpm, target.rpm, 0.006); sim.p.clr = near(sim.p.clr, target.clr, 1e-8);
+    sim.step(); acc.n++; acc.q += sim.torque;
+    for (const j of sim.journals) if (j.n) { const a = acc[j.id]; a.fx += j.fx; a.fy += j.fy; a.n += j.n; a.on++; }
+    const g = acc.guide; let on = 0; for (const c of sim.corners) if (c.n) { g.fx += c.fx; g.fy += c.fy; g.n += c.n; on = 1; } g.on += on;
+    if (Math.abs(sim.crank.a - seen) > 0.035) { seen = sim.crank.a; sample(); }      // each 2 degrees, not each picture: a run that is seen again draws the same points
+    if (!all && (i & 255) === 255 && performance.now() - t0 > 14) break;   // slow device: play slower, never skip physics
+  }
+}
+function sample() {
+  const m = sim.measure(), A = sim.crank, C = sim.slider, cx = C.x - A.x, cy = C.y - A.y, k = Math.hypot(cx, cy);
+  const bx = GEO.r * Math.cos(A.a), by = GEO.r * Math.sin(A.a), D = pinD(), sB = (cx * by - cy * bx) / k, sD = (cx * (D[1] - A.y) - cy * (D[0] - A.x)) / k;
+  if (Math.abs(sB) > 0.006 && Math.abs(sD) > 0.006) { const f = sB * sD > 0; if (f && !folded) folds++; folded = f; }
+  const deg = ((A.a * 180 / Math.PI) % 360 + 360) % 360; trace.push([deg, m.s * M, m.err * M]); if (trace.length > 900) trace.shift();
+}
+const RANGES = ['rpm', 'clr', 'mu', 'preset'], time = timeline({ sim: () => sim, run, start, speed: () => PLAY[+$('play').value], ui: () => [...RANGES.map(k => $(k).value), dir, grav], put: u => { RANGES.forEach((k, i) => $(k).value = u[i]); [dir, grav] = u.slice(RANGES.length); readUI(); }, page: () => ({ folded, folds, trace, thStart, seen }), back: o => { ({ folded, folds, trace, thStart, seen } = o); } });
+const pinD = () => { const b = sim.cd; return [b.x - GEO.r / 2 * Math.cos(b.a), b.y - GEO.r / 2 * Math.sin(b.a)]; };
+
+/* ---------- drawing ---------- */
+const v3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+function put(i, x, y, z, ox = 0, oy = 0) {
+  const t = TAGS[i]; t.style.display = labels ? '' : 'none'; if (!labels) return; v3.set(x, y, z).project(cam);
+  t.style.transform = `translate(${(v3.x + 1) / 2 * stage.clientWidth + ox - 6}px,${(1 - v3.y) / 2 * stage.clientHeight + oy - 13}px)`;
+}
+const tidy = () => {                                                   // a label that would cover the title, the state text or an earlier label is left out. The labels are in order of importance
+  const placed = [stage.querySelector('h1'), $('state')].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]);
+  for (const d of Object.values(TAGS)) { if (d.style.display === 'none') continue; const [x, y] = d.style.transform.match(/-?\d[\d.e-]*/g).map(Number), n = d.textContent.length * 10 + 4; if (placed.some(e => Math.min(x + n, e[2]) - Math.max(x, e[0]) > 2 && Math.min(y + 25, e[3]) - Math.max(y, e[1]) > 6)) d.style.display = 'none'; else placed.push([x, y, x + n, y + 25]); }
+};
+function draw3D() {
+  resize3D(sim.p.clr);
+  for (const k of ['crank', 'rod', 'link3', 'cd', 'slider']) { const b = sim[k]; grp[k].position.set(b.x * M, b.y * M, 0); grp[k].rotation.z = b.a; }
+  deco.visible = labels;
+  for (const id of CONTACTS) {
+    const a = acc[id], g = arrows[id], f = acc.n ? Math.hypot(a.fx, a.fy) / acc.n : 0; g.visible = forces && f > 0.15; if (!g.visible) continue;
+    let x, y; if (id === 'guide') { x = sim.slider.x; y = sim.slider.y; } else { const j = sim.journals.find(q => q.id === id); x = j.P.x + j.px * Math.cos(j.P.a); y = j.P.y + j.px * Math.sin(j.P.a); }
+    const len = 14 * Math.log2(1 + f / 2); g.position.set(x * M, y * M, AZ[id]); v3.set(a.fx, a.fy, 0).normalize(); g.quaternion.setFromUnitVectors(up, v3); g.children[0].scale.y = len; g.children[1].position.y = len;
+  }
+  const c = sim.crank, B = [c.x + GEO.r * Math.cos(c.a), c.y + GEO.r * Math.sin(c.a)], D = pinD(), S = sim.slider, ca = Math.cos(c.a), sa = Math.sin(c.a);
+  put(0, 0, 0, 44, -20, 14); put(1, B[0] * M, B[1] * M, 34, 0, -20); put(2, S.x * M, S.y * M, 34, 4, -22); put(3, D[0] * M, D[1] * M, 44, 12, 18);
+  put(4, R / 2 * ca, R / 2 * sa, 34, -16, 0); put(5, S.x * M + 14 * AXIS.ux, S.y * M + 14 * AXIS.uy, 9, 26, -10); put(6, sim.link3.x * M, sim.link3.y * M, 42, 0, 18); put(7, sim.rod.x * M, sim.rod.y * M, 26, 0, -16);
+  put(8, AXIS.nx * E0 * 0.72, AXIS.ny * E0 * 0.72, 10, -14, 0);
+  put(9, -28 * AXIS.ux + E0 * AXIS.nx, -28 * AXIS.uy + E0 * AXIS.ny, 10); put(10, 256 * AXIS.ux + E0 * AXIS.nx, 256 * AXIS.uy + E0 * AXIS.ny, 10);
+  tidy(); renderer.render(scene, cam);
+}
+const NAMES = { 'A-frame': 'A, crank in frame', 'A-link3': 'A, link 3', 'B': 'B, rod 4', 'C-rod': 'C, rod 4', 'C-link': 'C, link CD', 'D': 'D, link 3', 'guide': 'Slider in guide' };
+$('dials').innerHTML = CONTACTS.map(c => `<figure><canvas></canvas><b>${NAMES[c]}</b><span>0 N</span></figure>`).join('');
+const dials = [...$('dials').children].map((f, i) => ({ id: CONTACTS[i], cv: f.children[0], out: f.children[2] }));
+function ctxOf(cv) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+let ink, mute, line, hot; const probe = document.createElement('i'); document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const theme = () => { ink = css('--ink'); mute = css('--mute'); line = css('--line'); hot = css('--hot'); }; theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function arrow2(g, x, y, dx, dy, len) { const X = x + dx * len, Y = y + dy * len; g.strokeStyle = g.fillStyle = hot; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.moveTo(X + dx * 7, Y + dy * 7); g.lineTo(X - dy * 5, Y + dx * 5); g.lineTo(X + dy * 5, Y - dx * 5); g.fill(); }
+function drawDials() {
+  const c = sim.p.clr;
+  for (const d of dials) {
+    const [g, w] = ctxOf(d.cv), o = w / 2, U = w * 0.42, a = acc[d.id], n = acc.n || 1, f = a.n / n, on = a.on > 0;
+    d.out.textContent = !on ? 'floating' : f < 0.05 ? '<0.1 N' : f.toFixed(f < 10 ? 1 : 0) + ' N';
+    const F = Math.hypot(a.fx, a.fy) / n, len = Math.min(U * 0.62, U * 0.13 * Math.log2(1 + F));
+    if (d.id !== 'guide') {
+      const j = sim.journals.find(q => q.id === d.id), gap = U * 0.34, pr = U - gap, q = Math.min(1.12, (j.ecc || 0) / c), k = j.ecc ? q * gap / j.ecc : 0, x = o + (j.dx || 0) * k, y = o - (j.dy || 0) * k;
+      g.lineWidth = w * 0.045; g.strokeStyle = ink; g.beginPath(); g.arc(o, o, U + g.lineWidth / 2, 0, 7); g.stroke();
+      g.fillStyle = line; g.beginPath(); g.arc(x, y, pr, 0, 7); g.fill(); g.lineWidth = 1.5; g.strokeStyle = mute; g.stroke();
+      if (on && j.ecc) { const t = Math.atan2(-j.dy, j.dx); g.lineWidth = w * 0.045; g.strokeStyle = hot; g.beginPath(); g.arc(o, o, U + g.lineWidth / 2, t - 0.42, t + 0.42); g.stroke(); }
+      if (F > 0.05) arrow2(g, x, y, a.fx / n / F, -a.fy / n / F, len);
+    } else {
+      g.save(); g.translate(o, o); g.rotate(-GEO.tilt); const S = sim.slider, gap = U * 0.2, hw = U * 0.62, hh = U * 0.36, wall = hh + gap;
+      const m = (S.x * AXIS.nx + S.y * AXIS.ny - GEO.e) / c, tl = (S.a - GEO.tilt) * GEO.slHalfL / c;   // offset and tilt in units of clearance
+      const at = (i, k) => [i * hw, -(k * hh + (m + i * tl) * gap)];
+      g.fillStyle = ink; for (const k of [1, -1]) g.fillRect(-U * 0.98, k > 0 ? -wall - w * 0.045 : wall, U * 1.96, w * 0.045);
+      g.fillStyle = line; g.strokeStyle = mute; g.lineWidth = 1.5; g.beginPath(); [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(...p))); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hot; for (const q of sim.corners) if (q.n > 0) { const p = at(Math.sign(q.lx), Math.sign(q.ly)); g.beginPath(); g.arc(p[0], p[1], w * 0.045, 0, 7); g.fill(); }
+      g.restore(); if (F > 0.05) arrow2(g, o, o, a.fx / n / F, -a.fy / n / F, len);
+    }
+  }
+}
+const DC = [GEO.tilt + Math.asin(GEO.e / (GEO.l + GEO.r)), GEO.tilt + Math.asin(GEO.e / (GEO.l - GEO.r)) + Math.PI].map(a => (a * 180 / Math.PI + 360) % 360);
+const IDEAL = [...Array(181)].map((_, i) => [i * 2, ideal(i * Math.PI / 90).s * M]);
+function plot(cv, lo, hi, ticks, col, curve, fmt) {
+  const [g, w, h] = ctxOf(cv), l = 58, r = w - 10, t = 24, b = h - 42, X = d => l + d / 360 * (r - l), Y = v => b - (v - lo) / (hi - lo) * (b - t);
+  g.font = '14px Barlow,sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (const v of ticks) { g.strokeStyle = line; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(r, Y(v)); g.stroke(); g.fillStyle = mute; g.fillText(fmt(v), l - 8, Y(v)); }
+  g.textAlign = 'center'; for (let d = 0; d <= 360; d += 90) g.fillText(d + '°', Math.min(X(d), r - 10), b + 14); g.fillText('Crank angle, anticlockwise from horizontal', (l + r) / 2, b + 33);
+  g.setLineDash([3, 4]); g.strokeStyle = mute; for (const d of DC) { g.beginPath(); g.moveTo(X(d), t); g.lineTo(X(d), b); g.stroke(); g.textAlign = d > 300 ? 'right' : 'center'; g.fillText('dead centre', d > 300 ? r : X(d), 10); } g.setLineDash([]);
+  if (curve) { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); IDEAL.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); g.stroke(); }
+  g.fillStyle = '#e5482d'; trace.forEach((p, i) => { if (curve && i % 3) return; g.beginPath(); g.arc(X(p[0]), Y(p[col]), curve ? 2.6 : 1.8, 0, 7); g.fill(); });
+}
+let lim = 1;
+function drawPlots() {
+  plot($('p1'), 40, 200, [50, 100, 150, 200], 1, true, v => v + ' mm');
+  let m = 0.05; for (const p of trace) m = Math.max(m, Math.abs(p[2])); lim = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(v => v >= m) || 50;
+  plot($('p2'), -lim, lim, [-lim, 0, lim], 2, false, v => (v > 0 ? '+' : '') + v + ' mm');
+}
+function readouts() {
+  const m = sim.measure(), st = $('state'), f = folded, times = folds === 1 ? 'once' : folds + ' times'; const txt = f ? `Folded: link 3 has crossed over (${times} so far)` : folds ? `Parallelogram again, after folding ${times}` : 'ABCD is a parallelogram';
+  if (st.textContent !== txt) { st.textContent = txt; st.className = f ? 'bad' : ''; }
+  $('rT').textContent = (Math.abs(sim.crank.a - thStart) / 2 / Math.PI).toFixed(1); $('rS').textContent = (m.s * M).toFixed(2) + ' mm';
+  $('rE').textContent = (m.err * M).toFixed(2) + ' mm'; $('rP').textContent = (m.par * 180 / Math.PI).toFixed(2) + '°'; $('rQ').textContent = (acc.n ? acc.q / acc.n : 0).toFixed(2) + ' N·m';
+}
+let last = 0, frame = 0;
+function render() { draw3D(); drawDials(); if (frame % 3 === 0) drawPlots(); if (frame % 5 === 0) readouts(); frame++; }
+function loop(t) { const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; time.tick(dt); render(); if (!window.__hold) requestAnimationFrame(loop); }
+preset('n'); time.play(!matchMedia('(prefers-reduced-motion:reduce)').matches); look('persp'); window.__m = { cam, view, time, advance: time.advance, solids: grp, render() { frame = 0; render(); }, get sim() { return sim; } };
+requestAnimationFrame(loop);
+}
+</script></body></html>

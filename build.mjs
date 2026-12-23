@@ -224,6 +224,7 @@ md.core.ruler.push('number_groups', (state) => {
 function imageSize(file) {
   const b = fs.readFileSync(file);
   if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.toString('latin1', 0, 4) === 'GIF8') return [b.readUInt16LE(6), b.readUInt16LE(8)];
   if (b.readUInt16BE(0) === 0xffd8) {
     for (let p = 2; p < b.length; p += 2 + b.readUInt16BE(p + 2)) {
       const m = b[p + 1];
