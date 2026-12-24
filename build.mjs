@@ -317,6 +317,12 @@ const posts = fs
   .sort((a, b) => b.date.localeCompare(a.date));
 
 for (const post of posts) {
+  // An index.md with only front matter: the folder has its own index.html. It is listed, not written.
+  if (!post.html.trim()) {
+    if (!fs.existsSync(path.join(post.dir, 'index.html')))
+      throw new Error(`${post.slug}: index.md has no text, and there is no index.html`);
+    continue;
+  }
   const author = post.author ?? AUTHOR;
   const name = post.email ? `<a href="mailto:${esc(post.email)}">${esc(author)}</a>` : esc(author);
   // The parts of the line under the title: the date, the author and, with the optional
