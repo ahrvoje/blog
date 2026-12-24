@@ -1,18 +1,18 @@
 ---
-title: Artobolevski mechanisms
+title: The mechanisms of Artobolevsky
 date: 2026-12-23
 author: Hrvoje Abraham, Claude Opus 5.6
 ---
 
-Ten mechanisms from Artobolevski's handbook now run in the browser. You give the input motion. Contact, friction, springs and gravity do the rest.
+Ten mechanisms from Ivan Ivanovich Artobolevsky's handbook now run in the browser. You give the input motion. Contact, friction, springs and gravity do the rest.
 
 [![The page of mechanism 3194: a 3D model with a red cam and a yellow pin wheel, a column of sliders, and a row of dials that show contacts](page.png)](3194.html)
 
 *The page of mechanism 3194, with cam 1 at 60 rpm. The sliders change the speed, two lengths, the clearance and the friction. Each dial shows one contact with its gap magnified. The violet parts differ from the drawing.*
 
-## Artobolevski and his handbook
+## Artobolevsky and his handbook
 
-[Ivan Ivanovich Artobolevski](https://en.wikipedia.org/wiki/Ivan_Artobolevsky) (1905–1977) was a Soviet scientist. His field was the theory of machines and mechanisms. He was a member of the Academy of Sciences of the USSR. In 1969 he helped to found [IFToMM](https://en.wikipedia.org/wiki/International_Federation_for_the_Promotion_of_Mechanism_and_Machine_Science), the international federation of this field, and became its first president [[1]](#references). His books in English spell the name Artobolevsky.
+[Artobolevsky](https://en.wikipedia.org/wiki/Ivan_Artobolevsky) (1905–1977) was a Soviet scientist. His field was the theory of machines and mechanisms. He was a member of the Academy of Sciences of the USSR. In 1969 he helped to found [IFToMM](https://en.wikipedia.org/wiki/International_Federation_for_the_Promotion_of_Mechanism_and_Machine_Science), the international federation of this field, and became its first president [[1]](#references).
 
 From 1947 to 1952 he published a collection of 4000 mechanisms. He then revised and extended it into *Mechanisms in Modern Engineering Design*, a handbook for engineers, designers and inventors [[2]](#references). The English edition has five volumes in seven books. Its 4745 numbered entries go from a simple joint to electric relays and brakes.
 

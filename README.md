@@ -19,7 +19,7 @@ The blog is a static site for GitHub Pages. GitHub serves the files as they are 
 
 The build writes `index.html` into each post folder and the list of posts into the root `index.html`. Do not edit these files by hand.
 
-A post can also be a finished page. Then `index.md` has only the front matter, and the page is the `index.html` of the folder. The build puts it into the list and does not change it. Example: `artobolevski_curves`.
+A post can also be a finished page. Then `index.md` has only the front matter, and the page is the `index.html` of the folder. The build puts it into the list and does not change it. Example: `artobolevsky_curves`.
 
 ## Markdown rules
 
